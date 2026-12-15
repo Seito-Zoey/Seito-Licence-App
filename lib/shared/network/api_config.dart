@@ -11,6 +11,9 @@ abstract final class ApiConfig {
       ? const String.fromEnvironment('API_BASE_URL')
       : _default;
 
+  /// Socket.IO 命名空间地址：由 baseUrl 的 origin 派生（/api → /ws）
+  static String get wsUrl => Uri.parse(baseUrl).replace(path: '/ws').toString();
+
   static String get _default =>
       Platform.isAndroid ? _defaultAndroid : _defaultOther;
 }

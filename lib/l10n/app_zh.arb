@@ -12,6 +12,14 @@
   "btnRetry": "重試",
   "btnSync": "同步",
   "listFilterAll": "全部",
+  "jobEventCreated": "新工單 {jobNo} 已送達",
+  "@jobEventCreated": {
+    "placeholders": {
+      "jobNo": {
+        "type": "String"
+      }
+    }
+  },
   "btnLogout": "登出",
   "btnBack": "返回",
   "errorUnknown": "未知錯誤",

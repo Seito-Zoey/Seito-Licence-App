@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../../../shared/network/api_client.dart';
+import '../../../../shared/network/job_event_gateway.dart';
 import '../../domain/entities/job.dart';
 import '../../domain/entities/job_category.dart';
 import '../../domain/entities/job_status.dart';
@@ -11,9 +12,50 @@ import '../../domain/repositories/jobs_repository.dart';
 /// 状态流转（depart / arrive / submit）在服务端走 `/sync/batch`，接口尚未实现，
 /// 因此这里显式抛 [UnsupportedError]，避免静默失败。
 class ApiJobsRepository implements JobsRepository {
-  ApiJobsRepository(this._api);
+  ApiJobsRepository(this._api, {JobEventSource? eventSource})
+    : _eventSource = eventSource {
+    // TODO(push): 服务端暂不按 assigneeId 过滤，任何设备都会收到全部事件；
+    // 接入登录后应改为按 staffId 分房间投递。
+    _eventSource?.events.listen((_) => _scheduleRefresh());
+    // 首次连接不重复拉（初始化已拉过）；断线重连后补拉一次
+    _eventSource?.connection.listen((online) {
+      if (!online) return;
+      if (_hasConnected) _scheduleRefresh();
+      _hasConnected = true;
+    });
+  }
 
   final ApiClient _api;
+  final JobEventSource? _eventSource;
+  bool _hasConnected = false;
+  Timer? _refreshDebounce;
+  bool _refreshInFlight = false;
+  bool _refreshQueued = false;
+
+  /// 合并 300ms 内的多条事件；刷新进行中则排队，完成后补拉一次。
+  void _scheduleRefresh() {
+    _refreshDebounce?.cancel();
+    _refreshDebounce = Timer(const Duration(milliseconds: 300), _runRefresh);
+  }
+
+  Future<void> _runRefresh() async {
+    if (_refreshInFlight) {
+      _refreshQueued = true;
+      return;
+    }
+    _refreshInFlight = true;
+    try {
+      await refresh();
+    } on Object {
+      // 静默失败：后续事件或手动刷新再试
+    } finally {
+      _refreshInFlight = false;
+      if (_refreshQueued) {
+        _refreshQueued = false;
+        _scheduleRefresh();
+      }
+    }
+  }
   final _changes = StreamController<List<Job>>.broadcast();
   List<Job> _cache = const [];
 
@@ -34,6 +76,7 @@ class ApiJobsRepository implements JobsRepository {
 
   @override
   Future<void> refresh() => fetchTodayJobs();
+
 
   @override
   Future<void> depart(String jobId) => _unsupported('job.depart');

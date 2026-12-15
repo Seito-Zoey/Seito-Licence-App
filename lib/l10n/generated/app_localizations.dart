@@ -173,6 +173,12 @@ abstract class AppLocalizations {
   /// **'All'**
   String get listFilterAll;
 
+  /// No description provided for @jobEventCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'New job {jobNo} received'**
+  String jobEventCreated(String jobNo);
+
   /// No description provided for @btnLogout.
   ///
   /// In en, this message translates to:

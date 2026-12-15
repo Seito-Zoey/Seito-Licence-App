@@ -47,6 +47,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listFilterAll => 'All';
 
   @override
+  String jobEventCreated(String jobNo) {
+    return 'New job $jobNo received';
+  }
+
+  @override
   String get btnLogout => 'Sign out';
 
   @override

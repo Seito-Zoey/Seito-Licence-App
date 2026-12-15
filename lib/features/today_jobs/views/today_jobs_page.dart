@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +8,7 @@ import '../../../shared/error/failure.dart';
 import '../../../shared/l10n/failure_l10n.dart';
 import '../../../shared/widgets/failure_snack_bar.dart';
 import '../../../shared/l10n/l10n_x.dart';
+import '../../notifications/bloc/notifications_cubit.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../bloc/today_jobs_bloc.dart';
@@ -14,8 +17,35 @@ import '../bloc/today_jobs_state.dart';
 import 'today_jobs_view.dart';
 
 /// P04 页面装配：Bloc → View；失败/空态在这里分支。
-class TodayJobsPage extends StatelessWidget {
+class TodayJobsPage extends StatefulWidget {
   const TodayJobsPage({super.key});
+
+  @override
+  State<TodayJobsPage> createState() => _TodayJobsPageState();
+}
+
+class _TodayJobsPageState extends State<TodayJobsPage> {
+  StreamSubscription<NotificationsState>? _eventSub;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 提示由 NotificationsCubit 编排，页面只消费状态
+    _eventSub ??= context.read<NotificationsCubit>().stream.listen((state) {
+      final jobNo = state.lastCreatedJobNo;
+      if (jobNo == null || !mounted) return;
+      // 不 hideCurrentSnackBar：多条新单按顺序排队展示
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.jobEventCreated(jobNo))),
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _eventSub?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -47,6 +47,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get listFilterAll => '全部';
 
   @override
+  String jobEventCreated(String jobNo) {
+    return '新工單 $jobNo 已送達';
+  }
+
+  @override
   String get btnLogout => '登出';
 
   @override
@@ -711,6 +716,11 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get listFilterAll => '全部';
 
   @override
+  String jobEventCreated(String jobNo) {
+    return '新工单 $jobNo 已送达';
+  }
+
+  @override
   String get btnLogout => '登出';
 
   @override
@@ -1373,6 +1383,11 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get listFilterAll => '全部';
+
+  @override
+  String jobEventCreated(String jobNo) {
+    return '新工單 $jobNo 已送達';
+  }
 
   @override
   String get btnLogout => '登出';

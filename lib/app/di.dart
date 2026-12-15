@@ -25,6 +25,7 @@ import '../features/today_jobs/data/repositories/api_jobs_repository.dart';
 import '../features/today_jobs/domain/repositories/jobs_repository.dart';
 import '../shared/logging/app_logger.dart';
 import '../shared/network/api_client.dart';
+import '../shared/network/job_event_gateway.dart';
 
 /// 装配入口：Repository → UseCase → 全局 Bloc。
 /// MOCK 仓库在接入真实接口时换成 Http/Drift 实现（见各 fake 文件头）。
@@ -46,12 +47,19 @@ class AppDependencies extends StatelessWidget {
       providers: [
         RepositoryProvider<AppLogger>.value(value: logger),
         RepositoryProvider<ApiClient>.value(value: apiClient),
+        RepositoryProvider<JobEventSource>(
+          create: (_) => JobEventGateway()..connect(),
+          dispose: (gateway) => gateway.dispose(),
+        ),
         RepositoryProvider<AuthRepository>(
           // ignore: deprecated_member_use
           create: (_) => FakeAuthRepository(),
         ),
         RepositoryProvider<JobsRepository>(
-          create: (context) => ApiJobsRepository(context.read<ApiClient>()),
+          create: (context) => ApiJobsRepository(
+            context.read<ApiClient>(),
+            eventSource: context.read<JobEventSource>(),
+          ),
         ),
         RepositoryProvider<PositionSource>(
           create: (_) => const GeolocatorPositionSource(),
@@ -89,6 +97,7 @@ class AppDependencies extends StatelessWidget {
             create: (context) => NotificationsCubit(
               gateway: context.read<PushGateway>(),
               todayJobsBloc: context.read<TodayJobsBloc>(),
+              jobEvents: context.read<JobEventSource>(),
               logger: logger,
             ),
           ),

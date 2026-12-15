@@ -84,13 +84,13 @@ void main() {
     expect(find.text('J-NOR'), findsOneWidget);
 
     // 第 1 个 chip 是「全部」，第 2 个是「緊急」
-    await tester.tap(find.byType(ChoiceChip).at(1));
+    await tester.tap(find.text('緊急 1'));
     await tester.pumpAndSettle();
 
     expect(find.text('J-URG'), findsOneWidget);
     expect(find.text('J-NOR'), findsNothing);
 
-    await tester.tap(find.byType(ChoiceChip).first);
+    await tester.tap(find.text('全部 2'));
     await tester.pumpAndSettle();
 
     expect(find.text('J-NOR'), findsOneWidget);

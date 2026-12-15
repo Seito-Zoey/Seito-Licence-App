@@ -12,6 +12,14 @@
   "btnRetry": "Retry",
   "btnSync": "Sync",
   "listFilterAll": "All",
+  "jobEventCreated": "New job {jobNo} received",
+  "@jobEventCreated": {
+    "placeholders": {
+      "jobNo": {
+        "type": "String"
+      }
+    }
+  },
   "btnLogout": "Sign out",
   "btnBack": "Back",
   "errorUnknown": "Unknown error",
