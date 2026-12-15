@@ -1,0 +1,339 @@
+{
+  "@@locale": "en",
+  "appName": "Seito Licence",
+  "appSubtitle": "Repair Service Management Platform",
+  "langTitle": "Language / 語言 / 语言",
+  "langEn": "English",
+  "langZhTw": "繁體中文",
+  "langZhCn": "简体中文",
+  "themeToggle": "Toggle dark / light mode",
+  "btnConfirm": "Confirm",
+  "btnCancel": "Cancel",
+  "btnRetry": "Retry",
+  "btnSync": "Sync",
+  "btnLogout": "Sign out",
+  "btnBack": "Back",
+  "errorUnknown": "Unknown error",
+  "errorNetwork": "Network unavailable. Please check your connection and retry.",
+  "errorUnauthorized": "Session expired. Please sign in again.",
+  "errorServer": "Server error. Please try again later.",
+  "errorPhotoRequired": "Take the Machine and After-repair photos first (at least one each)",
+  "errorBadRequest": "Invalid request. Please try again.",
+  "errorSessionRevoked": "This account signed in on another device. Please sign in again.",
+  "errorSessionExpired": "Session expired. Please sign in again.",
+  "errorGeofenceReject": "You are not within 100m of the shop.",
+  "errorJobReassigned": "This job has been reassigned to another technician.",
+  "errorJobNotFound": "Job not found.",
+  "errorIllegalTransition": "This action is not allowed in the current status.",
+  "errorIdempotentConflict": "Data conflict. Please refresh and try again.",
+  "errorNotFound": "Record not found.",
+  "errorUnknownWithCode": "Something went wrong. Please try again later. ({code})",
+  "@errorUnknownWithCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "loginSubmit": "Sign in with Microsoft account",
+  "loginHint": "Please use your company Microsoft account",
+  "loginFooter": "Seito Licence — Repair Service Management Platform",
+  "sessionTitle": "Session expired",
+  "sessionKicked": "One account per device only. A new device has signed in, so this device's session is no longer valid.",
+  "sessionExpired0200": "All sessions expire daily at 02:00. Please sign in again.",
+  "sessionNote": "Saved repair data is kept and will sync after you sign in again.",
+  "sessionRelogin": "Sign in again",
+  "tabHome": "Home",
+  "tabOrders": "Orders",
+  "listTitle": "{date} Work List",
+  "@listTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "listUpdatedAt": "Updated {time}",
+  "@listUpdatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "listPendingCount": "Pending {count}",
+  "@listPendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listCompletedCount": "Done {count}",
+  "@listCompletedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listEmpty": "No jobs today",
+  "listPendingSync": "{count} pending upload",
+  "@listPendingSync": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jobExpectedArrive": "Expected arrive:",
+  "jobCreatedAt": "Job create time {time}",
+  "@jobCreatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "jobDistanceM": "{m} m away",
+  "@jobDistanceM": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "jobDistanceKm": "{km} km away",
+  "@jobDistanceKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "jobEnRoute": "En route",
+  "jobCompleted": "Completed",
+  "jobCatUrgent": "Urgent",
+  "jobCatBookedToday": "Booked",
+  "jobCatNoMa": "No MA",
+  "jobCatBookedFuture": "Booked later",
+  "jobCatNormal": "Normal",
+  "detailReadOnly": "READ ONLY",
+  "detailGoNow": "I'm heading there now",
+  "detailGoConfirmTitle": "Confirm departure",
+  "detailGoConfirmMessage": "Head to this job now?",
+  "detailGoConfirm": "Confirm departure",
+  "detailCancelDepart": "Cancel departure",
+  "detailConflictTitle": "Upcoming booking",
+  "detailConflictMessage": "You have bookings starting within 1 hour:",
+  "arrivalTitle": "Arrival check-in",
+  "arrivalConfirm": "Confirm arrival",
+  "arrivalCancelArrive": "Cancel arrival",
+  "arrivalOutOfFence": "Currently outside the 100m range",
+  "arrivalDistance": "Currently {m}m from the shop",
+  "@arrivalDistance": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "arrivalDialogMessage": "You are {m}m from the shop. Confirm arrival?",
+  "@arrivalDialogMessage": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "arrivalLocating": "Locating…",
+  "arrivalLowAccuracy": "GPS accuracy too low — move to an open area",
+  "arrivalGpsDenied": "Location unavailable — check permission & service",
+  "arrivalArrived": "Arrived",
+  "arrivalNoShopLocation": "No shop coordinates on this job — cannot check in",
+  "arrivalEnterShop": "Enter shop",
+  "shopTitle": "Shop hardware",
+  "shopOwnershipCustomer": "Customer device",
+  "shopOwnershipSeito": "Seito Equipment",
+  "shopHardwareEmpty": "No registered devices at this shop",
+  "shopSnTitle": "Scan SN",
+  "shopSnHint": "Scan a Barcode / QR Code, or enter the SN manually",
+  "shopSnInputHint": "Enter SN, e.g. XD7R005035",
+  "shopSnResults": "Recent repair records",
+  "shopSnNotFound": "No repair records found for this SN",
+  "shopRecordTitle": "Repair record",
+  "shopRecordFieldModel": "Model",
+  "shopRecordFieldSn": "SN",
+  "shopRecordFieldProblem": "Problem",
+  "shopRecordFieldProblemSet": "Problem set",
+  "shopRecordFieldProblemCause": "Problem cause",
+  "shopRecordFieldSolution": "Solution",
+  "shopRecordFieldRemark": "Remark",
+  "shopRecordViewRecords": "View repair records",
+  "shopRecordsTitle": "Repair records",
+  "shopRecordsTabRepair": "Repair",
+  "shopRecordsTabInstall": "Install",
+  "shopRecordsEmpty": "No records",
+  "shopPartsTitle": "Parts search",
+  "shopPartsHint": "Search by Chinese / English name or part no.",
+  "shopPartsMinStock": "Min. stock {n}",
+  "@shopPartsMinStock": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "shopPartsPrice": "Price ${price}",
+  "@shopPartsPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "shopPartsEmpty": "No matching parts",
+  "shopStartRepair": "Start repair",
+  "repairTitle": "Repair",
+  "repairHardwareList": "Hardware under repair",
+  "repairAddHardware": "+ Add hardware",
+  "repairStatusFinished": "Done",
+  "repairStatusUnfinished": "Pending",
+  "repairFees": "Special fees",
+  "repairAddFee": "+ Add fee",
+  "repairFeeCatMaClient": "MA client fee",
+  "repairFeeCatMaTime": "MA time fee",
+  "repairFeeCatTransport": "Transport",
+  "repairFeeCatMisc": "Misc",
+  "repairFeeAmount": "Amount",
+  "repairSignee": "Person in charge",
+  "repairSigneeRole": "Position",
+  "repairNext": "Next",
+  "repairPrevPage": "< Back",
+  "repairTabPhotos": "Photos",
+  "repairTabProblem": "Problem",
+  "repairTabLends": "Lend records",
+  "repairPhotoCatMachine": "Machine",
+  "repairPhotoCatBefore": "Before",
+  "repairPhotoCatAfter": "After",
+  "repairPhotoCatParts": "Spare parts",
+  "repairPhotoRequired": "*required",
+  "repairPhotoCamera": "Take photo",
+  "repairPhotoGallery": "Pick from gallery",
+  "repairPhotoDeleteTitle": "Delete photo",
+  "repairPhotoDeleteMessage": "Delete this photo? It will be removed from the draft.",
+  "repairCancelRepair": "Cancel repair",
+  "repairFinish": "Finish repair",
+  "repairProblemSave": "Save problem",
+  "repairLendAdd": "+ Add lend",
+  "repairLendReplace": "Swap lend unit",
+  "repairLendTakeBack": "Take back customer unit",
+  "repairLendLentAt": "Lent on",
+  "repairLendExpectedReturn": "Expected return",
+  "repairLendStatus": "Status",
+  "repairLendReturned": "Returned",
+  "repairLendLending": "On loan",
+  "repairLendEmpty": "No lend records",
+  "repairPartsSelected": "Selected parts",
+  "repairPartsAdd": "+ Add part",
+  "repairPartsRemove": "Remove part",
+  "repairPartsPickTitle": "Pick a part",
+  "repairPartsQty": "Qty {n}",
+  "@repairPartsQty": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "repairAddHwTitle": "Add hardware",
+  "repairAddHwHint": "Take or pick a Barcode photo — SN is detected automatically",
+  "repairAddHwSnDetected": "SN detected",
+  "repairAddHwNotDetected": "Barcode not detected — enter manually",
+  "repairAddHwModelNo": "Model no.",
+  "repairAddHwName": "Device name",
+  "repairAddHwSn": "SN",
+  "repairAddHwRecord": "Add to repair list",
+  "repairAddHwSeito": "Seito Equipment",
+  "repairSeitoQuestion": "Take back the lend unit?",
+  "repairSeitoRepairLend": "Repair lend unit",
+  "repairSeitoTakeBack": "Take back lend",
+  "detailFieldShopName": "Shop Name",
+  "detailFieldAddress": "Shop Address",
+  "detailFieldContact": "Contact / Tel",
+  "detailFieldOrderTime": "Order Time",
+  "detailFieldProblem": "Reported Problem",
+  "detailFieldWarranty": "Warranty Type",
+  "detailFieldRepairNote": "Repair Note",
+  "detailFieldServiceTime": "Service Time",
+  "ordersEmpty": "No completed orders yet",
+  "signPreviewTitle": "Interim Service Sheet",
+  "signPreviewReadonly": "Please confirm the details, then proceed to signing",
+  "signPreviewHardwareCount": "{n} hardware item(s)",
+  "@signPreviewHardwareCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "signPreviewPhotos": "{n} photo(s)",
+  "@signPreviewPhotos": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "signPreviewFees": "Special fees",
+  "signPreviewFeeTotal": "Total ${total}",
+  "@signPreviewFeeTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "signPreviewBack": "Back to edit",
+  "signPreviewNext": "Go to signing",
+  "signTitle": "Customer signature",
+  "signName": "Contact name",
+  "signRole": "Position",
+  "signPadHint": "Sign here",
+  "signClear": "Clear",
+  "signSubmit": "Submit",
+  "signNeedName": "Please fill in the contact name",
+  "signNeedSignature": "Customer signature required",
+  "signOutOfRange": "Must be within {m}m of the shop to submit",
+  "@signOutOfRange": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "signLocating": "Locating…",
+  "signDoneTitle": "Submitted",
+  "signDoneMessage": "Repair completed. Back to today's calls",
+  "dlvTitle": "Send service sheet",
+  "dlvSheet": "Service sheet (JPG)",
+  "dlvQrTitle": "Download QR Code",
+  "dlvQrExpiresIn": "Valid for {m}m {s}s",
+  "@dlvQrExpiresIn": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      },
+      "s": {
+        "type": "String"
+      }
+    }
+  },
+  "dlvQrExpired": "QR Code expired",
+  "dlvQrRegen": "Regenerate QR Code",
+  "dlvSendWhatsapp": "Send via WhatsApp",
+  "dlvSendEmail": "Send via Email",
+  "dlvShareSheet": "Share sheet",
+  "dlvDone": "Done",
+  "dlvBackHome": "Back to today's calls"
+}

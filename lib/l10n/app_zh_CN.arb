@@ -1,0 +1,339 @@
+{
+  "@@locale": "zh_CN",
+  "appName": "Seito Licence",
+  "appSubtitle": "维修服务管理平台",
+  "langTitle": "语言 / Language",
+  "langEn": "English",
+  "langZhTw": "繁體中文",
+  "langZhCn": "简体中文",
+  "themeToggle": "切换深色 / 浅色模式",
+  "btnConfirm": "确定",
+  "btnCancel": "取消",
+  "btnRetry": "重试",
+  "btnSync": "同步",
+  "btnLogout": "登出",
+  "btnBack": "返回",
+  "errorUnknown": "未知错误",
+  "errorNetwork": "网络不可用，请检查连接后重试。",
+  "errorUnauthorized": "会话已失效，请重新登录。",
+  "errorServer": "服务器错误，请稍后再试。",
+  "errorPhotoRequired": "请先拍摄「机器」与「维修后」相片（各至少一张）",
+  "errorBadRequest": "请求无效，请重试。",
+  "errorSessionRevoked": "帐号已在其他设备登录，请重新登录。",
+  "errorSessionExpired": "会话已过期，请重新登录。",
+  "errorGeofenceReject": "您不在店铺 100 米范围内。",
+  "errorJobReassigned": "此单已转派其他师傅。",
+  "errorJobNotFound": "找不到此工单。",
+  "errorIllegalTransition": "当前状态不允许此操作。",
+  "errorIdempotentConflict": "数据冲突，请刷新后重试。",
+  "errorNotFound": "找不到资料。",
+  "errorUnknownWithCode": "发生错误，请稍后再试。（{code}）",
+  "@errorUnknownWithCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "loginSubmit": "使用 Microsoft 帐户 登录",
+  "loginHint": "请使用公司 Microsoft 帐户",
+  "loginFooter": "Seito Licence — 维修服务管理平台",
+  "sessionTitle": "登录已失效",
+  "sessionKicked": "同一帐户只限一部设备 — 新设备已登录，此设备的会话已失效。",
+  "sessionExpired0200": "所有登录会话于每日 02:00 失效，请重新登录。",
+  "sessionNote": "已成功保存的维修资料会保留，重新登录后同步最新状态。",
+  "sessionRelogin": "重新登录",
+  "tabHome": "主页",
+  "tabOrders": "工单",
+  "listTitle": "{date}工作清单",
+  "@listTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "listUpdatedAt": "更新时间 {time}",
+  "@listUpdatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "listPendingCount": "待处理 {count}",
+  "@listPendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listCompletedCount": "已完成 {count}",
+  "@listCompletedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listEmpty": "今日暂无工单",
+  "listPendingSync": "待上传 {count} 项",
+  "@listPendingSync": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jobExpectedArrive": "预计到达：",
+  "jobCreatedAt": "Job create time {time}",
+  "@jobCreatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "jobDistanceM": "距离 {m}m",
+  "@jobDistanceM": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "jobDistanceKm": "距离 {km}km",
+  "@jobDistanceKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "jobEnRoute": "前往途中",
+  "jobCompleted": "已完成",
+  "jobCatUrgent": "紧急",
+  "jobCatBookedToday": "有预订时间",
+  "jobCatNoMa": "没有保养客户",
+  "jobCatBookedFuture": "有预订时间但不是今天",
+  "jobCatNormal": "普通维修项目",
+  "detailReadOnly": "只读",
+  "detailGoNow": "我现在过去",
+  "detailGoConfirmTitle": "确认前往",
+  "detailGoConfirmMessage": "确认现在前往此工单？",
+  "detailGoConfirm": "确认前往",
+  "detailCancelDepart": "取消前往",
+  "detailConflictTitle": "预订时间提醒",
+  "detailConflictMessage": "您还有 1 小时内开始的预订单：",
+  "arrivalTitle": "到场确认",
+  "arrivalConfirm": "确认到达",
+  "arrivalCancelArrive": "取消到达",
+  "arrivalOutOfFence": "目前位于100米范围外",
+  "arrivalDistance": "目前距离店铺 {m} 米",
+  "@arrivalDistance": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "arrivalDialogMessage": "目前距离店铺 {m} 米，确认到达？",
+  "@arrivalDialogMessage": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "arrivalLocating": "定位中…",
+  "arrivalLowAccuracy": "定位精度不足，请移动到开阔位置后重试",
+  "arrivalGpsDenied": "无法取得定位，请检查定位权限与定位服务",
+  "arrivalArrived": "已到达",
+  "arrivalNoShopLocation": "此工单缺少店铺坐标，无法确认到达",
+  "arrivalEnterShop": "进入店铺",
+  "shopTitle": "店铺设备",
+  "shopOwnershipCustomer": "客户设备",
+  "shopOwnershipSeito": "Seito 设备",
+  "shopHardwareEmpty": "此店铺暂无登记设备",
+  "shopSnTitle": "扫描 SN",
+  "shopSnHint": "扫描 Barcode / QR Code，或手动输入 SN",
+  "shopSnInputHint": "输入 SN，例如 XD7R005035",
+  "shopSnResults": "最近维修记录",
+  "shopSnNotFound": "找不到此 SN 的维修记录",
+  "shopRecordTitle": "维修单详情",
+  "shopRecordFieldModel": "设备型号",
+  "shopRecordFieldSn": "SN",
+  "shopRecordFieldProblem": "问题",
+  "shopRecordFieldProblemSet": "问题集",
+  "shopRecordFieldProblemCause": "问题成因",
+  "shopRecordFieldSolution": "解决方案",
+  "shopRecordFieldRemark": "备注",
+  "shopRecordViewRecords": "查看维修记录",
+  "shopRecordsTitle": "维修记录",
+  "shopRecordsTabRepair": "维修",
+  "shopRecordsTabInstall": "装机",
+  "shopRecordsEmpty": "暂无记录",
+  "shopPartsTitle": "零件搜索",
+  "shopPartsHint": "输入中/英文零件名称或零件号",
+  "shopPartsMinStock": "最少存量 {n}",
+  "@shopPartsMinStock": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "shopPartsPrice": "售价 ${price}",
+  "@shopPartsPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "shopPartsEmpty": "没有符合的零件",
+  "shopStartRepair": "开始维修",
+  "repairTitle": "维修",
+  "repairHardwareList": "已维修硬件清单",
+  "repairAddHardware": "+ 新增维修硬件",
+  "repairStatusFinished": "已完",
+  "repairStatusUnfinished": "未完",
+  "repairFees": "特别费用",
+  "repairAddFee": "+ 新增费用",
+  "repairFeeCatMaClient": "保养客户费用",
+  "repairFeeCatMaTime": "保养时间费用",
+  "repairFeeCatTransport": "运输费",
+  "repairFeeCatMisc": "杂费",
+  "repairFeeAmount": "金额",
+  "repairSignee": "负责人姓名",
+  "repairSigneeRole": "岗位",
+  "repairNext": "下一步",
+  "repairPrevPage": "< 上一页",
+  "repairTabPhotos": "相片",
+  "repairTabProblem": "问题",
+  "repairTabLends": "借机记录",
+  "repairPhotoCatMachine": "机器",
+  "repairPhotoCatBefore": "维修前",
+  "repairPhotoCatAfter": "维修后",
+  "repairPhotoCatParts": "备件",
+  "repairPhotoRequired": "*必须输入",
+  "repairPhotoCamera": "开启手机拍摄",
+  "repairPhotoGallery": "从相簿选取",
+  "repairPhotoDeleteTitle": "确认删除照片",
+  "repairPhotoDeleteMessage": "确定要删除这张照片吗？删除后将从草稿移除。",
+  "repairCancelRepair": "取消维修",
+  "repairFinish": "维修完成",
+  "repairProblemSave": "记录问题",
+  "repairLendAdd": "+ 添加借机",
+  "repairLendReplace": "更换另一台借机",
+  "repairLendTakeBack": "收回客户机器",
+  "repairLendLentAt": "借出日期",
+  "repairLendExpectedReturn": "预计归还",
+  "repairLendStatus": "状态",
+  "repairLendReturned": "已归还",
+  "repairLendLending": "借出中",
+  "repairLendEmpty": "暂无借机记录",
+  "repairPartsSelected": "选择零件",
+  "repairPartsAdd": "+ 添加零件",
+  "repairPartsRemove": "取消零件",
+  "repairPartsPickTitle": "选择零件",
+  "repairPartsQty": "数量 {n}",
+  "@repairPartsQty": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "repairAddHwTitle": "新增维修硬件",
+  "repairAddHwHint": "拍摄或从相簿选取 Barcode 照片，系统自动识别 SN",
+  "repairAddHwSnDetected": "识别到 SN",
+  "repairAddHwNotDetected": "未能识别条码，请手动输入",
+  "repairAddHwModelNo": "设备型号",
+  "repairAddHwName": "设备名称",
+  "repairAddHwSn": "SN",
+  "repairAddHwRecord": "记录到硬件清单",
+  "repairAddHwSeito": "Seito 设备",
+  "repairSeitoQuestion": "是否需要收回借机？",
+  "repairSeitoRepairLend": "开始维修借机",
+  "repairSeitoTakeBack": "需要收回借机",
+  "detailFieldShopName": "店铺名称",
+  "detailFieldAddress": "店铺地址",
+  "detailFieldContact": "联系人 / 电话",
+  "detailFieldOrderTime": "落单时间",
+  "detailFieldProblem": "报修问题",
+  "detailFieldWarranty": "保养类别",
+  "detailFieldRepairNote": "维修备注",
+  "detailFieldServiceTime": "保养时间",
+  "ordersEmpty": "暂无已完成工单",
+  "signPreviewTitle": "临时维修单",
+  "signPreviewReadonly": "以下内容确认无误后，请客户签署",
+  "signPreviewHardwareCount": "维修硬件 {n} 件",
+  "@signPreviewHardwareCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "signPreviewPhotos": "相片 {n} 张",
+  "@signPreviewPhotos": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "signPreviewFees": "特别费用",
+  "signPreviewFeeTotal": "合计 ${total}",
+  "@signPreviewFeeTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "signPreviewBack": "返回修改",
+  "signPreviewNext": "前往签署",
+  "signTitle": "客户签署",
+  "signName": "负责人姓名",
+  "signRole": "岗位",
+  "signPadHint": "请在此签名",
+  "signClear": "清除",
+  "signSubmit": "提交",
+  "signNeedName": "请填写负责人姓名",
+  "signNeedSignature": "请客户签名",
+  "signOutOfRange": "需回到店铺 {m}m 内才可提交",
+  "@signOutOfRange": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "signLocating": "定位中…",
+  "signDoneTitle": "提交成功",
+  "signDoneMessage": "维修单已完成，回今日Call",
+  "dlvTitle": "发送维修单",
+  "dlvSheet": "维修单 JPG",
+  "dlvQrTitle": "下载 QR Code",
+  "dlvQrExpiresIn": "有效：{m} 分 {s} 秒",
+  "@dlvQrExpiresIn": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      },
+      "s": {
+        "type": "String"
+      }
+    }
+  },
+  "dlvQrExpired": "QR Code 已过期",
+  "dlvQrRegen": "重新生成 QR Code",
+  "dlvSendWhatsapp": "WhatsApp 发送",
+  "dlvSendEmail": "Email 发送",
+  "dlvShareSheet": "分享维修单",
+  "dlvDone": "完成",
+  "dlvBackHome": "回今日Call"
+}

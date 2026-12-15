@@ -1,0 +1,33 @@
+import 'package:flutter/widgets.dart';
+
+import '../error/failure.dart';
+import 'l10n_x.dart';
+
+/// FailureCode → 用户可见文案。
+/// switch 穷举所有 code，新增 code 会编译报错逼补映射（编译期兜底）；
+/// 运行期兜底见 [messageForFailure]：未识别信封码附原始码展示便于报障。
+extension FailureL10n on BuildContext {
+  String messageFor(FailureCode code) => switch (code) {
+    FailureCode.network => l10n.errorNetwork,
+    FailureCode.badRequest => l10n.errorBadRequest,
+    FailureCode.unauthorized => l10n.errorUnauthorized,
+    FailureCode.sessionRevoked => l10n.errorSessionRevoked,
+    FailureCode.sessionExpired => l10n.errorSessionExpired,
+    FailureCode.geofenceReject => l10n.errorGeofenceReject,
+    FailureCode.jobReassigned => l10n.errorJobReassigned,
+    FailureCode.jobNotFound => l10n.errorJobNotFound,
+    FailureCode.illegalTransition => l10n.errorIllegalTransition,
+    FailureCode.requiredPhotoMissing => l10n.errorPhotoRequired,
+    FailureCode.idempotentConflict => l10n.errorIdempotentConflict,
+    FailureCode.notFound => l10n.errorNotFound,
+    FailureCode.server => l10n.errorServer,
+    FailureCode.unknown => l10n.errorUnknown,
+  };
+
+  /// 推荐入口：未知错误带 [Failure.rawCode]（信封原始码）便于用户报障。
+  String messageForFailure(Failure failure) => switch (failure.rawCode) {
+    final int raw when failure.code == FailureCode.unknown =>
+      l10n.errorUnknownWithCode('$raw'),
+    _ => messageFor(failure.code),
+  };
+}

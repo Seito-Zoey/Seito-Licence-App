@@ -1,0 +1,92 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../shared/error/failure.dart';
+import '../../../shared/l10n/failure_l10n.dart';
+import '../../../shared/l10n/l10n_x.dart';
+import '../../../shared/theme/app_theme_colors.dart';
+import '../../../shared/theme/app_tokens.dart';
+import '../bloc/today_jobs_bloc.dart';
+import '../bloc/today_jobs_event.dart';
+import '../bloc/today_jobs_state.dart';
+import 'today_jobs_view.dart';
+
+/// P04 页面装配：Bloc → View；失败/空态在这里分支。
+class TodayJobsPage extends StatelessWidget {
+  const TodayJobsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<TodayJobsBloc, TodayJobsState>(
+      listenWhen: (p, c) =>
+          c is TodayJobsLoadSuccess && c.failure != null && p != c,
+      listener: (context, state) {
+        final failure = (state as TodayJobsLoadSuccess).failure!;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.messageForFailure(failure))),
+        );
+      },
+      builder: (context, state) => switch (state) {
+        TodayJobsInitial() || TodayJobsLoadInProgress() => const _Loading(),
+        TodayJobsLoadFailure(:final failure) => _Failure(failure: failure),
+        TodayJobsLoadSuccess(
+          :final jobs,
+          :final stats,
+          :final syncedAt,
+          :final isSyncing,
+          :final pendingUploads,
+        ) =>
+          TodayJobsView(
+            jobs: jobs,
+            stats: stats,
+            syncedAt: syncedAt,
+            isSyncing: isSyncing,
+            pendingUploads: pendingUploads,
+            onSync: () => context.read<TodayJobsBloc>().add(
+              const TodayJobsSyncRequested(),
+            ),
+            onJobTap: (job) => context.push('/job/${job.jobId}', extra: job),
+          ),
+      },
+    );
+  }
+}
+
+class _Loading extends StatelessWidget {
+  const _Loading();
+
+  @override
+  Widget build(BuildContext context) =>
+      const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
+}
+
+class _Failure extends StatelessWidget {
+  const _Failure({required this.failure});
+
+  final Failure failure;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              context.messageForFailure(failure),
+              style: TextStyle(color: colors.textRegular),
+            ),
+            const SizedBox(height: Insets.lg),
+            OutlinedButton(
+              onPressed: () =>
+                  context.read<TodayJobsBloc>().add(const TodayJobsStarted()),
+              child: Text(context.l10n.btnRetry),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
