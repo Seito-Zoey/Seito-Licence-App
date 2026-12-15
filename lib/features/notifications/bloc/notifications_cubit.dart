@@ -43,16 +43,25 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     _sub = _gateway.messages.listen(_dispatch);
     // WebSocket 新工单 → 提示（列表刷新由 repository 负责）
     _jobSub = jobEvents?.events.listen((event) {
-      if (event.type != 'job.created') return;
-      // 重连重放同一事件时不重复提示
-      if (state.lastCreatedJobNo == event.jobNo) return;
-      emit(
-        NotificationsState(
-          lastMessage: state.lastMessage,
-          lastSeenAt: DateTime.now(),
-          lastCreatedJobNo: event.jobNo,
-        ),
-      );
+      if (event.type == 'job.created') {
+        // 重连重放同一事件时不重复提示
+        if (state.lastCreatedJobNo == event.jobNo) return;
+        emit(
+          NotificationsState(
+            lastMessage: state.lastMessage,
+            lastSeenAt: DateTime.now(),
+            lastCreatedJobNo: event.jobNo,
+          ),
+        );
+        return;
+      }
+
+      // 编辑/删除/转派：列表以服务端为准，重新拉取
+      if (event.type == 'job.updated' ||
+          event.type == 'job.deleted' ||
+          event.type == 'job.reassigned') {
+        _jobs.add(const TodayJobsSyncRequested());
+      }
     });
   }
 
