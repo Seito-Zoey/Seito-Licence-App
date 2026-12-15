@@ -60,6 +60,7 @@
   "sessionRelogin": "Sign in again",
   "tabHome": "Home",
   "tabOrders": "Orders",
+  "tabParts": "Parts",
   "listTitle": "{date} Work List",
   "@listTitle": {
     "placeholders": {
@@ -191,6 +192,7 @@
   "shopRecordsEmpty": "No records",
   "shopPartsTitle": "Parts search",
   "shopPartsHint": "Search by Chinese / English name or part no.",
+  "shopPartsLoadMore": "Load more",
   "shopPartsMinStock": "Min. stock {n}",
   "@shopPartsMinStock": {
     "placeholders": {

@@ -14,7 +14,7 @@ import '../features/notifications/data/noop_push_gateway.dart';
 import '../features/notifications/domain/repositories/push_gateway.dart';
 import '../features/repair/data/stores/in_memory_draft_store.dart';
 import '../features/repair/domain/repositories/draft_store.dart';
-import '../features/shop/data/repositories/fake_shop_repository.dart';
+import '../features/shop/data/repositories/api_shop_repository.dart';
 import '../features/shop/domain/repositories/shop_repository.dart';
 import '../features/sync/bloc/sync_bloc.dart';
 import '../features/sync/data/in_memory_outbox_store.dart';
@@ -65,8 +65,7 @@ class AppDependencies extends StatelessWidget {
           create: (_) => const GeolocatorPositionSource(),
         ),
         RepositoryProvider<ShopRepository>(
-          // ignore: deprecated_member_use
-          create: (_) => FakeShopRepository(),
+          create: (context) => ApiShopRepository(context.read<ApiClient>()),
         ),
         RepositoryProvider<DraftStore>(create: (_) => InMemoryDraftStore()),
         RepositoryProvider<DeliveryRepository>(

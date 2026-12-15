@@ -377,6 +377,12 @@ abstract class AppLocalizations {
   /// **'Orders'**
   String get tabOrders;
 
+  /// No description provided for @tabParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts'**
+  String get tabParts;
+
   /// No description provided for @listTitle.
   ///
   /// In en, this message translates to:
@@ -742,6 +748,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search by Chinese / English name or part no.'**
   String get shopPartsHint;
+
+  /// No description provided for @shopPartsLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get shopPartsLoadMore;
 
   /// No description provided for @shopPartsMinStock.
   ///

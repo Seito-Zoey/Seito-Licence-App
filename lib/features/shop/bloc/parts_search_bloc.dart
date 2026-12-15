@@ -14,6 +14,11 @@ sealed class PartsSearchEvent extends Equatable {
   List<Object?> get props => const [];
 }
 
+/// 首次进入页面：立即加载全部（不走 debounce）。
+final class PartsSearchStarted extends PartsSearchEvent {
+  const PartsSearchStarted();
+}
+
 /// 输入框防抖搜索。
 final class PartsQueryChanged extends PartsSearchEvent {
   const PartsQueryChanged(this.query);
@@ -69,20 +74,32 @@ class PartsSearchBloc extends Bloc<PartsSearchEvent, PartsSearchState> {
     : _repo = shopRepository,
       _logger = logger ?? const DevAppLogger(),
       super(const PartsSearchIdle()) {
+    on<PartsSearchStarted>(_onStarted);
     on<PartsQueryChanged>(_onQuery, transformer: _debounceRestartable());
   }
 
   final ShopRepository _repo;
   final AppLogger _logger;
 
+  Future<void> _onStarted(
+    PartsSearchStarted event,
+    Emitter<PartsSearchState> emit,
+  ) async {
+    emit(const PartsSearchInProgress());
+    try {
+      final parts = await _repo.searchParts('');
+      emit(PartsSearchSuccess(parts));
+    } catch (e, st) {
+      _logger.error('shop.parts_search_failed', {}, e, st);
+      emit(const PartsSearchFailure(Failure(FailureCode.network)));
+    }
+  }
+
   Future<void> _onQuery(
     PartsQueryChanged event,
     Emitter<PartsSearchState> emit,
   ) async {
-    if (event.query.trim().isEmpty) {
-      emit(const PartsSearchIdle());
-      return;
-    }
+    // 空查询表示「显示全部」，仓库会带 sort 请求全部零件
     emit(const PartsSearchInProgress());
     try {
       final parts = await _repo.searchParts(event.query);

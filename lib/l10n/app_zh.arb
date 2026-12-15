@@ -60,6 +60,7 @@
   "sessionRelogin": "重新登入",
   "tabHome": "主頁",
   "tabOrders": "工單",
+  "tabParts": "零件",
   "listTitle": "{date}工作清單",
   "@listTitle": {
     "placeholders": {
@@ -191,6 +192,7 @@
   "shopRecordsEmpty": "暫無記錄",
   "shopPartsTitle": "零件搜索",
   "shopPartsHint": "輸入中/英文零件名稱或零件號",
+  "shopPartsLoadMore": "載入更多",
   "shopPartsMinStock": "最少存量 {n}",
   "@shopPartsMinStock": {
     "placeholders": {

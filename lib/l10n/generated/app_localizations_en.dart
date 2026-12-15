@@ -165,6 +165,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabOrders => 'Orders';
 
   @override
+  String get tabParts => 'Parts';
+
+  @override
   String listTitle(String date) {
     return '$date Work List';
   }
@@ -370,6 +373,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shopPartsHint => 'Search by Chinese / English name or part no.';
+
+  @override
+  String get shopPartsLoadMore => 'Load more';
 
   @override
   String shopPartsMinStock(String n) {

@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../shared/l10n/l10n_x.dart';
 
-/// 底部导航壳：主頁 / 工單 两个分支（PRD P04/P25）。
+/// 底部导航壳：主頁 / 工單 / 零件 三个分支（PRD P04/P25 + P10）。
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key, required this.shell});
 
@@ -27,6 +27,11 @@ class HomeShell extends StatelessWidget {
             icon: const Icon(Icons.receipt_long_outlined),
             selectedIcon: const Icon(Icons.receipt_long),
             label: context.l10n.tabOrders,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.build_circle_outlined),
+            selectedIcon: const Icon(Icons.build_circle),
+            label: context.l10n.tabParts,
           ),
         ],
       ),

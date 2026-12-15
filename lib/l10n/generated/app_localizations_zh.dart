@@ -153,6 +153,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tabOrders => '工單';
 
   @override
+  String get tabParts => '零件';
+
+  @override
   String listTitle(String date) {
     return '$date工作清單';
   }
@@ -354,6 +357,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shopPartsHint => '輸入中/英文零件名稱或零件號';
+
+  @override
+  String get shopPartsLoadMore => '載入更多';
 
   @override
   String shopPartsMinStock(String n) {
@@ -822,6 +828,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get tabOrders => '工单';
 
   @override
+  String get tabParts => '零件';
+
+  @override
   String listTitle(String date) {
     return '$date工作清单';
   }
@@ -1023,6 +1032,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get shopPartsHint => '输入中/英文零件名称或零件号';
+
+  @override
+  String get shopPartsLoadMore => '加载更多';
 
   @override
   String shopPartsMinStock(String n) {
@@ -1491,6 +1503,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get tabOrders => '工單';
 
   @override
+  String get tabParts => '零件';
+
+  @override
   String listTitle(String date) {
     return '$date工作清單';
   }
@@ -1692,6 +1707,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get shopPartsHint => '輸入中/英文零件名稱或零件號';
+
+  @override
+  String get shopPartsLoadMore => '載入更多';
 
   @override
   String shopPartsMinStock(String n) {

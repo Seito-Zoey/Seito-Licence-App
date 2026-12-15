@@ -59,12 +59,7 @@ class _ShopView extends StatelessWidget {
                     label: context.l10n.shopSnTitle,
                     onTap: () => context.push('/job/${job.jobId}/shop/sn'),
                   ),
-                  const SizedBox(width: Insets.sm),
-                  _EntryButton(
-                    icon: Icons.build_circle_outlined,
-                    label: context.l10n.shopPartsTitle,
-                    onTap: () => context.push('/job/${job.jobId}/shop/parts'),
-                  ),
+
                   const SizedBox(width: Insets.sm),
                   _EntryButton(
                     icon: Icons.history,

@@ -137,10 +137,6 @@ GoRouter createRouter(AuthBloc authBloc) {
                             ),
                           ),
                           GoRoute(
-                            path: 'parts',
-                            builder: (_, _) => const PartsSearchPage(),
-                          ),
-                          GoRoute(
                             path: 'records',
                             builder: (_, state) {
                               final job = state.extra as Job;
@@ -172,6 +168,14 @@ GoRouter createRouter(AuthBloc authBloc) {
           StatefulShellBranch(
             routes: [
               GoRoute(path: '/orders', builder: (_, _) => const OrdersPage()),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/parts',
+                builder: (_, _) => const PartsSearchPage(),
+              ),
             ],
           ),
         ],
