@@ -41,7 +41,7 @@ class ApiShopRepository implements ShopRepository {
 
   @override
   Future<List<ShopHardware>> fetchShopHardware(String clientCode) =>
-      _unsupported('GET /shops/{clientCode}/hardware');
+      _unsupported('GET /clients/{clientCode}/hardware');
 
   @override
   Future<List<RepairRecord>> fetchRecordsBySn(String sn) =>
@@ -49,7 +49,7 @@ class ApiShopRepository implements ShopRepository {
 
   @override
   Future<List<RepairRecord>> fetchShopRecords(String clientCode) =>
-      _unsupported('GET /shops/{clientCode}/records');
+      _unsupported('GET /clients/{clientCode}/records');
 
   @override
   Future<RepairRecord?> fetchRecordDetail(String recordId) =>

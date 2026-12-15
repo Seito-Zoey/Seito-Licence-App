@@ -4,7 +4,7 @@ import '../entities/repair_record.dart';
 
 /// 店舖域数据源（P07-11）。实现：
 /// - `FakeShopRepository`（MOCK）
-/// - `HttpShopRepository`（GET /shops/:clientCode/hardware、/records、/parts/search）
+/// - `HttpShopRepository`（GET /clients/:clientCode/hardware、/records、/parts/search）
 abstract interface class ShopRepository {
   /// P07：店舖全部登记硬件。
   Future<List<ShopHardware>> fetchShopHardware(String clientCode);
