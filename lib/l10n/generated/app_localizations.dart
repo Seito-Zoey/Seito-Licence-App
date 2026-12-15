@@ -623,6 +623,18 @@ abstract class AppLocalizations {
   /// **'Seito Equipment'**
   String get shopOwnershipSeito;
 
+  /// No description provided for @shopWarrantyPartsAndLabour.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts & labour'**
+  String get shopWarrantyPartsAndLabour;
+
+  /// No description provided for @shopWarrantyLabourOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Labour only'**
+  String get shopWarrantyLabourOnly;
+
   /// No description provided for @shopHardwareEmpty.
   ///
   /// In en, this message translates to:
@@ -1120,6 +1132,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Take back lend'**
   String get repairSeitoTakeBack;
+
+  /// No description provided for @detailFieldClientName.
+  ///
+  /// In en, this message translates to:
+  /// **'Client Name'**
+  String get detailFieldClientName;
 
   /// No description provided for @detailFieldShopName.
   ///

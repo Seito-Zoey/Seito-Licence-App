@@ -63,10 +63,10 @@ final class ShopRecordsFailure extends ShopRecordsState {
 class ShopRecordsBloc extends Bloc<ShopRecordsEvent, ShopRecordsState> {
   ShopRecordsBloc({
     required ShopRepository shopRepository,
-    required String clientCode,
+    required String shopCode,
     AppLogger? logger,
   }) : _repo = shopRepository,
-       _clientCode = clientCode,
+       _shopCode = shopCode,
        _logger = logger ?? const DevAppLogger(),
        super(const ShopRecordsLoading()) {
     on<ShopRecordsStarted>(_onStarted);
@@ -74,7 +74,7 @@ class ShopRecordsBloc extends Bloc<ShopRecordsEvent, ShopRecordsState> {
   }
 
   final ShopRepository _repo;
-  final String _clientCode;
+  final String _shopCode;
   final AppLogger _logger;
 
   List<RepairRecord> _all = const [];
@@ -85,7 +85,7 @@ class ShopRecordsBloc extends Bloc<ShopRecordsEvent, ShopRecordsState> {
   ) async {
     emit(const ShopRecordsLoading());
     try {
-      _all = await _repo.fetchShopRecords(_clientCode);
+      _all = await _repo.fetchShopRecords(_shopCode);
       emit(
         ShopRecordsReady(
           records: _filter(RecordType.repair),
@@ -95,7 +95,7 @@ class ShopRecordsBloc extends Bloc<ShopRecordsEvent, ShopRecordsState> {
     } catch (e, st) {
       _logger.error(
         'shop.records_load_failed',
-        {'clientCode': _clientCode},
+        {'shopCode': _shopCode},
         e,
         st,
       );

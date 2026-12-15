@@ -112,6 +112,7 @@ class ApiJobsRepository implements JobsRepository {
   Job _parseJob(Map<String, dynamic> json) {
     final shop = json['shop'] as Map<String, dynamic>? ?? const {};
     final assignee = json['assignee'] as Map<String, dynamic>? ?? const {};
+    final client = json['client'] as Map<String, dynamic>? ?? const {};
 
     return Job(
       jobId: json['jobId'] as String? ?? '',
@@ -124,7 +125,9 @@ class ApiJobsRepository implements JobsRepository {
       category: _parseCategory(json['category'] as String?),
       distanceMeters: (json['distanceHintM'] as num?)?.toInt(),
       myStatus: _parseStatus(json['myStatus'] as String?),
+      shopCode: shop['shopCode'] as String?,
       clientCode: shop['clientCode'] as String?,
+      clientName: client['name'] as String?,
       shopAddress: shop['address'] as String?,
       contactName: shop['contact'] as String?,
       contactTel: shop['tel'] as String?,

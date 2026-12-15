@@ -17,11 +17,11 @@ import '../../../shared/widgets/app_back_button.dart';
 class ShopRecordsPage extends StatelessWidget {
   const ShopRecordsPage({
     super.key,
-    required this.clientCode,
+    required this.shopCode,
     required this.jobId,
   });
 
-  final String clientCode;
+  final String shopCode;
   final String? jobId;
 
   @override
@@ -29,7 +29,7 @@ class ShopRecordsPage extends StatelessWidget {
     return BlocProvider(
       create: (context) => ShopRecordsBloc(
         shopRepository: context.read<ShopRepository>(),
-        clientCode: clientCode,
+        shopCode: shopCode,
       )..add(const ShopRecordsStarted()),
       child: _ShopRecordsView(jobId: jobId),
     );

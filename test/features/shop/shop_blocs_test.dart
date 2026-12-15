@@ -18,6 +18,7 @@ const _hw = ShopHardware(
   modelNo: 'FEC PP-9755W',
   sn: 'SN1',
   ownership: HardwareOwnership.customer,
+  warrantyScope: WarrantyScope.partsAndLabour,
 );
 
 RepairRecord _record(String id, String no) => RepairRecord(
@@ -36,7 +37,7 @@ void main() {
     build: () {
       when(() => repo.fetchShopHardware('C1'))
           .thenAnswer((_) async => [_hw]);
-      return ShopHardwareBloc(shopRepository: repo, clientCode: 'C1');
+      return ShopHardwareBloc(shopRepository: repo, shopCode: 'C1');
     },
     act: (bloc) => bloc.add(const ShopHardwareStarted()),
     expect: () => [
@@ -80,7 +81,7 @@ void main() {
             _record('R2', 'RM300001'),
             _record('R3', 'SR300006'),
           ]);
-      return ShopRecordsBloc(shopRepository: repo, clientCode: 'C1');
+      return ShopRecordsBloc(shopRepository: repo, shopCode: 'C1');
     },
     act: (bloc) async {
       bloc.add(const ShopRecordsStarted());

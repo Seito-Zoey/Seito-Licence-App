@@ -5,7 +5,7 @@ import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../domain/entities/hardware.dart';
 
-/// P07 硬件卡片：名称 + 归属标签（右上）+ 型号 + SN。
+/// P07 硬件卡片：分类 + 保養範圍（右上）+ 型号 + SN；Seito 借機额外标记。
 class HardwareCard extends StatelessWidget {
   const HardwareCard({super.key, required this.hardware, this.onTap});
 
@@ -15,9 +15,11 @@ class HardwareCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final ownershipLabel = switch (hardware.ownership) {
-      HardwareOwnership.customer => context.l10n.shopOwnershipCustomer,
-      HardwareOwnership.seito => context.l10n.shopOwnershipSeito,
+    final isSeito = hardware.ownership == HardwareOwnership.seito;
+    final warrantyLabel = switch (hardware.warrantyScope) {
+      WarrantyScope.partsAndLabour =>
+        context.l10n.shopWarrantyPartsAndLabour,
+      WarrantyScope.labourOnly => context.l10n.shopWarrantyLabourOnly,
     };
 
     return Card(
@@ -48,13 +50,17 @@ class HardwareCard extends StatelessWidget {
                       vertical: Insets.xs,
                     ),
                     decoration: BoxDecoration(
-                      color: colors.infoSurface,
+                      color: hardware.warrantyScope == WarrantyScope.labourOnly
+                          ? colors.infoSurface
+                          : colors.successSurface,
                       borderRadius: BorderRadius.circular(Radii.sm),
                     ),
                     child: Text(
-                      ownershipLabel,
+                      warrantyLabel,
                       style: TextStyle(
-                        color: colors.info,
+                        color: hardware.warrantyScope == WarrantyScope.labourOnly
+                            ? colors.info
+                            : colors.success,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                       ),
@@ -68,9 +74,36 @@ class HardwareCard extends StatelessWidget {
                 style: TextStyle(color: colors.textRegular, fontSize: 13),
               ),
               const SizedBox(height: Insets.xs),
-              Text(
-                'SN: ${hardware.sn}',
-                style: TextStyle(color: colors.textSecondary, fontSize: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'SN: ${hardware.sn}',
+                      style: TextStyle(
+                        color: colors.textSecondary,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                  if (isSeito)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Insets.sm,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: colors.border),
+                        borderRadius: BorderRadius.circular(Radii.sm),
+                      ),
+                      child: Text(
+                        context.l10n.shopOwnershipSeito,
+                        style: TextStyle(
+                          color: colors.textSecondary,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ],
           ),

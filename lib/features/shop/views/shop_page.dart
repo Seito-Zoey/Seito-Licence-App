@@ -25,7 +25,7 @@ class ShopPage extends StatelessWidget {
     return BlocProvider(
       create: (context) => ShopHardwareBloc(
         shopRepository: context.read<ShopRepository>(),
-        clientCode: job.clientCode ?? job.jobId,
+        shopCode: job.shopCode ?? job.jobId,
       )..add(const ShopHardwareStarted()),
       child: _ShopView(job: job),
     );

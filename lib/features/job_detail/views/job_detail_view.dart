@@ -178,6 +178,7 @@ class _FieldList extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final rows = <(String, String)>[
+      (context.l10n.detailFieldClientName, job.clientName ?? '—'),
       (context.l10n.detailFieldShopName, job.shopName),
       (context.l10n.detailFieldAddress, job.shopAddress ?? '—'),
       (

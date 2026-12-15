@@ -141,7 +141,7 @@ GoRouter createRouter(AuthBloc authBloc) {
                             builder: (_, state) {
                               final job = state.extra as Job;
                               return ShopRecordsPage(
-                                clientCode: job.clientCode ?? job.jobId,
+                                shopCode: job.shopCode ?? job.jobId,
                                 jobId: state.pathParameters['id'],
                               );
                             },

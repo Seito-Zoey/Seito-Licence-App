@@ -312,6 +312,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shopOwnershipSeito => 'Seito Equipment';
 
   @override
+  String get shopWarrantyPartsAndLabour => 'Parts & labour';
+
+  @override
+  String get shopWarrantyLabourOnly => 'Labour only';
+
+  @override
   String get shopHardwareEmpty => 'No registered devices at this shop';
 
   @override
@@ -567,6 +573,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repairSeitoTakeBack => 'Take back lend';
+
+  @override
+  String get detailFieldClientName => 'Client Name';
 
   @override
   String get detailFieldShopName => 'Shop Name';

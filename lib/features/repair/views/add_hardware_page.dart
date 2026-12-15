@@ -62,7 +62,7 @@ class _AddHardwarePageState extends State<AddHardwarePage> {
   Future<void> _lookup(String sn) async {
     final repo = context.read<ShopRepository>();
     final list = await repo.fetchShopHardware(
-      widget.job.clientCode ?? widget.job.jobId,
+      widget.job.shopCode ?? widget.job.jobId,
     );
     if (!mounted) return;
     final hw = list.where((h) => h.sn == sn).firstOrNull;

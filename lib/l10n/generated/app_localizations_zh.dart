@@ -287,7 +287,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get arrivalEnterShop => '進入店舖';
 
   @override
-  String get shopTitle => '店舖設備';
+  String get shopTitle => '門店設備';
 
   @override
   String get shopOwnershipCustomer => '客戶設備';
@@ -296,7 +296,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shopOwnershipSeito => 'Seito 設備';
 
   @override
-  String get shopHardwareEmpty => '此店舖暫無登記設備';
+  String get shopWarrantyPartsAndLabour => '人工及零件';
+
+  @override
+  String get shopWarrantyLabourOnly => '只包人工';
+
+  @override
+  String get shopHardwareEmpty => '此門店暫無登記設備';
 
   @override
   String get shopSnTitle => '掃描 SN';
@@ -551,7 +557,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get repairSeitoTakeBack => '需要收回借機';
 
   @override
-  String get detailFieldShopName => '店舖名稱';
+  String get detailFieldClientName => '客戶名稱';
+
+  @override
+  String get detailFieldShopName => '門店名稱';
 
   @override
   String get detailFieldAddress => '店舖地址';
@@ -962,7 +971,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get arrivalEnterShop => '进入店铺';
 
   @override
-  String get shopTitle => '店铺设备';
+  String get shopTitle => '门店设备';
 
   @override
   String get shopOwnershipCustomer => '客户设备';
@@ -971,7 +980,13 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get shopOwnershipSeito => 'Seito 设备';
 
   @override
-  String get shopHardwareEmpty => '此店铺暂无登记设备';
+  String get shopWarrantyPartsAndLabour => '人工及零件';
+
+  @override
+  String get shopWarrantyLabourOnly => '只包人工';
+
+  @override
+  String get shopHardwareEmpty => '此门店暂无登记设备';
 
   @override
   String get shopSnTitle => '扫描 SN';
@@ -1226,7 +1241,10 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get repairSeitoTakeBack => '需要收回借机';
 
   @override
-  String get detailFieldShopName => '店铺名称';
+  String get detailFieldClientName => '客户名称';
+
+  @override
+  String get detailFieldShopName => '门店名称';
 
   @override
   String get detailFieldAddress => '店铺地址';
@@ -1637,7 +1655,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get arrivalEnterShop => '進入店舖';
 
   @override
-  String get shopTitle => '店舖設備';
+  String get shopTitle => '門店設備';
 
   @override
   String get shopOwnershipCustomer => '客戶設備';
@@ -1646,7 +1664,13 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get shopOwnershipSeito => 'Seito 設備';
 
   @override
-  String get shopHardwareEmpty => '此店舖暫無登記設備';
+  String get shopWarrantyPartsAndLabour => '人工及零件';
+
+  @override
+  String get shopWarrantyLabourOnly => '只包人工';
+
+  @override
+  String get shopHardwareEmpty => '此門店暫無登記設備';
 
   @override
   String get shopSnTitle => '掃描 SN';
@@ -1901,7 +1925,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get repairSeitoTakeBack => '需要收回借機';
 
   @override
-  String get detailFieldShopName => '店舖名稱';
+  String get detailFieldClientName => '客戶名稱';
+
+  @override
+  String get detailFieldShopName => '門店名稱';
 
   @override
   String get detailFieldAddress => '店舖地址';

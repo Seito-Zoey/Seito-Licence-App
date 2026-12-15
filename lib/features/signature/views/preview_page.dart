@@ -115,6 +115,9 @@ class _JobHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final df = DateFormat('yyyy-MM-dd HH:mm');
+    final client = job.clientName;
+    final clientShop =
+        client == null || client.isEmpty ? job.shopName : '$client · ${job.shopName}';
     Widget row(String label, String value) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
@@ -141,7 +144,7 @@ class _JobHeader extends StatelessWidget {
         padding: const EdgeInsets.all(Insets.md),
         child: Column(
           children: [
-            row(job.jobNo, job.shopName),
+            row(job.jobNo, clientShop),
             row(context.l10n.detailFieldProblem, job.problem),
             if (draft.startedAt != null)
               row(

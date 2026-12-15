@@ -51,17 +51,17 @@ final class ShopHardwareFailure extends ShopHardwareState {
 class ShopHardwareBloc extends Bloc<ShopHardwareEvent, ShopHardwareState> {
   ShopHardwareBloc({
     required ShopRepository shopRepository,
-    required String clientCode,
+    required String shopCode,
     AppLogger? logger,
   }) : _repo = shopRepository,
-       _clientCode = clientCode,
+       _shopCode = shopCode,
        _logger = logger ?? const DevAppLogger(),
        super(const ShopHardwareLoading()) {
     on<ShopHardwareStarted>(_onStarted);
   }
 
   final ShopRepository _repo;
-  final String _clientCode;
+  final String _shopCode;
   final AppLogger _logger;
 
   Future<void> _onStarted(
@@ -70,12 +70,12 @@ class ShopHardwareBloc extends Bloc<ShopHardwareEvent, ShopHardwareState> {
   ) async {
     emit(const ShopHardwareLoading());
     try {
-      final list = await _repo.fetchShopHardware(_clientCode);
+      final list = await _repo.fetchShopHardware(_shopCode);
       emit(ShopHardwareReady(list));
     } catch (e, st) {
       _logger.error(
         'shop.hardware_load_failed',
-        {'clientCode': _clientCode},
+        {'shopCode': _shopCode},
         e,
         st,
       );

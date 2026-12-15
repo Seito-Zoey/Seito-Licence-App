@@ -40,16 +40,16 @@ class ApiShopRepository implements ShopRepository {
   );
 
   @override
-  Future<List<ShopHardware>> fetchShopHardware(String clientCode) =>
-      _unsupported('GET /clients/{clientCode}/hardware');
+  Future<List<ShopHardware>> fetchShopHardware(String shopCode) =>
+      _unsupported('GET /shops/{shopCode}/hardware');
 
   @override
   Future<List<RepairRecord>> fetchRecordsBySn(String sn) =>
       _unsupported('GET /hardware/by-sn/{sn}');
 
   @override
-  Future<List<RepairRecord>> fetchShopRecords(String clientCode) =>
-      _unsupported('GET /clients/{clientCode}/records');
+  Future<List<RepairRecord>> fetchShopRecords(String shopCode) =>
+      _unsupported('GET /shops/{shopCode}/records');
 
   @override
   Future<RepairRecord?> fetchRecordDetail(String recordId) =>
