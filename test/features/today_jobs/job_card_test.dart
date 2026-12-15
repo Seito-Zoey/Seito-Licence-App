@@ -50,11 +50,11 @@ void main() {
     await _pumpCard(tester, _job());
 
     expect(find.text('2610-01024'), findsOneWidget);
-    expect(find.text('Urgent'), findsOneWidget);
+    expect(find.text('緊急'), findsOneWidget);
     expect(find.text('Frankie Chan'), findsOneWidget);
     expect(find.text('距離 320m'), findsOneWidget);
     expect(
-      find.textContaining('Expected arrive:'),
+      find.textContaining('預計到達：'),
       findsOneWidget,
     );
   });
@@ -76,7 +76,7 @@ void main() {
     await _pumpCard(tester, job);
 
     // 标签固定显示，时间与距离为空
-    expect(find.text('Expected arrive:'), findsOneWidget);
+    expect(find.text('預計到達：'), findsOneWidget);
     expect(find.textContaining('距離'), findsNothing);
   });
 }

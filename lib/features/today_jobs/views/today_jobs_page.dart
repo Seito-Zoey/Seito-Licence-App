@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../shared/error/failure.dart';
 import '../../../shared/l10n/failure_l10n.dart';
+import '../../../shared/widgets/failure_snack_bar.dart';
 import '../../../shared/l10n/l10n_x.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
@@ -23,9 +24,7 @@ class TodayJobsPage extends StatelessWidget {
           c is TodayJobsLoadSuccess && c.failure != null && p != c,
       listener: (context, state) {
         final failure = (state as TodayJobsLoadSuccess).failure!;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.messageForFailure(failure))),
-        );
+        showFailureSnackBar(context, failure);
       },
       builder: (context, state) => switch (state) {
         TodayJobsInitial() || TodayJobsLoadInProgress() => const _Loading(),

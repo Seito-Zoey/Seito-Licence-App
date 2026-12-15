@@ -191,6 +191,42 @@ abstract class AppLocalizations {
   /// **'Network unavailable. Please check your connection and retry.'**
   String get errorNetwork;
 
+  /// No description provided for @errorUnsupportedMediaType.
+  ///
+  /// In en, this message translates to:
+  /// **'Only image files (PNG / JPG / WEBP / GIF) are supported.'**
+  String get errorUnsupportedMediaType;
+
+  /// No description provided for @errorFileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'File exceeds 5 MB. Compress it and retry.'**
+  String get errorFileTooLarge;
+
+  /// No description provided for @errorRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Please try again later.'**
+  String get errorRateLimited;
+
+  /// No description provided for @errorForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to do that.'**
+  String get errorForbidden;
+
+  /// No description provided for @errorTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The request timed out. Please try again.'**
+  String get errorTimeout;
+
+  /// No description provided for @errorOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your device is offline. Turn on networking and retry.'**
+  String get errorOffline;
+
   /// No description provided for @errorUnauthorized.
   ///
   /// In en, this message translates to:

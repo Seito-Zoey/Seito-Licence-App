@@ -1,3 +1,4 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 
 import '../error/failure.dart';
@@ -10,19 +11,26 @@ import 'api_exception.dart';
 typedef TokenProvider = Future<String?> Function();
 
 /// dio 封装：统一 baseUrl、Bearer 注入、信封解析、错误收敛。
-/// 401 语义（互踢/02:00）由信封 code 判定，不走 HTTP status。
+///
+/// 后端所有业务错误都是「非 2xx + 信封」，因此这里放行所有状态码
+/// （`validateStatus: (_) => true`），再由信封 `code` 判定成败；
+/// 只有拿不到信封时才按 HTTP 状态码兜底。
 class ApiClient {
-  ApiClient({required TokenProvider tokenProvider, AppLogger? logger})
-    : _tokenProvider = tokenProvider,
-      _logger = logger ?? const DevAppLogger(),
-      _dio = Dio(
-        BaseOptions(
-          baseUrl: ApiConfig.baseUrl,
-          connectTimeout: const Duration(seconds: 10),
-          receiveTimeout: const Duration(seconds: 20),
-          headers: {'Content-Type': 'application/json'},
-        ),
-      ) {
+  ApiClient({
+    required TokenProvider tokenProvider,
+    AppLogger? logger,
+    Future<bool> Function()? isOnline,
+    Dio? dio,
+  }) : _tokenProvider = tokenProvider,
+       _logger = logger ?? const DevAppLogger(),
+       _isOnline = isOnline,
+       _dio = dio ?? Dio() {
+    _dio.options
+      ..baseUrl = ApiConfig.baseUrl
+      ..connectTimeout = const Duration(seconds: 10)
+      ..receiveTimeout = const Duration(seconds: 20)
+      ..headers['Content-Type'] = 'application/json'
+      ..validateStatus = (_) => true;
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
@@ -39,6 +47,7 @@ class ApiClient {
   final Dio _dio;
   final TokenProvider _tokenProvider;
   final AppLogger _logger;
+  final Future<bool> Function()? _isOnline;
 
   /// 发 GET 并剥信封，成功返回 `data`；失败抛 [ApiException]。
   Future<Object?> get(String path, {Map<String, dynamic>? query}) =>
@@ -60,23 +69,107 @@ class ApiClient {
         data: body,
         options: Options(method: method),
       );
-      final envelope = ApiEnvelope.parse(response.data);
-      if (envelope.isSuccess) return envelope.data;
+      return _unwrap(path, response);
+    } on DioException catch (e) {
+      throw await _mapDioException(e, path);
+    }
+  }
+
+  /// 剥信封：成功返回 data；失败抛带业务码的 [ApiException]。
+  Object? _unwrap(String path, Response<Object?> response) {
+    final envelope = ApiEnvelope.parse(response.data);
+
+    if (envelope.code == -1) {
+      // 不是信封（网关 HTML、空响应等），按 HTTP 状态兜底
+      final status = response.statusCode ?? 0;
+      _logger.warn('api.non_envelope_response', {
+        'path': path,
+        'status': status,
+      });
+      throw ApiException(
+        Failure(
+          status >= 500 ? FailureCode.server : FailureCode.badRequest,
+        ),
+      );
+    }
+
+    if (envelope.isSuccess) return envelope.data;
+
+    _logger.warn('api.business_error', {
+      'path': path,
+      'code': envelope.code,
+      'traceId': envelope.traceId,
+    });
+    throw ApiException(
+      Failure(
+        ApiException.failureCodeFrom(envelope.code),
+        rawCode: envelope.code,
+      ),
+      traceId: envelope.traceId,
+    );
+  }
+
+  /// dio 层异常分类：断网 / 超时 / 服务器不可用，不再一律当作 network。
+  Future<ApiException> _mapDioException(DioException e, String path) async {
+    final body = e.response?.data;
+    if (body is Map<String, dynamic> && body.containsKey('code')) {
+      final envelope = ApiEnvelope.parse(body);
       _logger.warn('api.business_error', {
         'path': path,
         'code': envelope.code,
         'traceId': envelope.traceId,
       });
-      throw ApiException(
+      return ApiException(
         Failure(
           ApiException.failureCodeFrom(envelope.code),
           rawCode: envelope.code,
         ),
         traceId: envelope.traceId,
       );
-    } on DioException catch (e) {
-      _logger.warn('api.network_error', {'path': path, 'type': '${e.type}'});
-      throw const ApiException(Failure(FailureCode.network));
+    }
+
+    switch (e.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+      case DioExceptionType.transformTimeout:
+        _logger.warn('api.timeout', {'path': path, 'type': '${e.type}'});
+        return const ApiException(Failure(FailureCode.timeout));
+      case DioExceptionType.badResponse:
+        final status = e.response?.statusCode ?? 0;
+        _logger.warn('api.bad_response', {'path': path, 'status': status});
+        return ApiException(
+          Failure(
+            status >= 500 ? FailureCode.server : FailureCode.badRequest,
+          ),
+        );
+      case DioExceptionType.connectionError:
+      case DioExceptionType.badCertificate:
+      case DioExceptionType.unknown:
+      case DioExceptionType.cancel:
+        final online = await _checkOnline();
+        _logger.warn('api.network_error', {
+          'path': path,
+          'type': '${e.type}',
+          'online': online,
+        });
+        return ApiException(
+          Failure(online ? FailureCode.network : FailureCode.offline),
+        );
+    }
+  }
+
+  /// 是否在线：可注入（测试），默认用 connectivity_plus 判定。
+  Future<bool> _checkOnline() async {
+    final injected = _isOnline;
+    if (injected != null) return injected();
+
+    try {
+      final results = await Connectivity().checkConnectivity();
+      return results.any((result) => result != ConnectivityResult.none);
+    } on Object {
+      // 拿不到连通性时按「有网但请求失败」处理，避免误报断网
+      return true;
     }
   }
 }

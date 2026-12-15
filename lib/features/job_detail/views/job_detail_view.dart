@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import '../../../shared/l10n/failure_l10n.dart';
 import '../../../shared/l10n/l10n_x.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
@@ -14,6 +13,7 @@ import '../bloc/job_detail_event.dart';
 import '../bloc/job_detail_state.dart';
 import '../../../shared/widgets/header_actions.dart';
 import '../../../shared/widgets/app_back_button.dart';
+import '../../../shared/widgets/failure_snack_bar.dart';
 
 /// P05 工單詳情：READ ONLY 字段 + 「我現在過去/取消前往」。
 /// 确认与 1h 预订冲突弹窗由 BlocListener 按状态触发（副作用不进 Widget 树）。
@@ -24,16 +24,15 @@ class JobDetailView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocConsumer<JobDetailBloc, JobDetailState>(
       listenWhen: (p, c) => c is JobDetailConfirming || c is JobDetailFailure,
-      listener: (context, state) => switch (state) {
-        JobDetailConfirming(:final conflicts) => _showDepartDialog(
-          context,
-          conflicts,
-        ),
-        JobDetailFailure(:final failure) =>
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.messageForFailure(failure))),
-          ),
-        _ => null,
+      listener: (context, state) {
+        switch (state) {
+          case JobDetailConfirming(:final conflicts):
+            _showDepartDialog(context, conflicts);
+          case JobDetailFailure(:final failure):
+            showFailureSnackBar(context, failure);
+          default:
+            break;
+        }
       },
       builder: (context, state) {
         final job = state.job;

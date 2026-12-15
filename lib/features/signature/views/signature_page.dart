@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:signature/signature.dart';
 
-import '../../../shared/l10n/failure_l10n.dart';
+import '../../../shared/widgets/failure_snack_bar.dart';
 import '../../../shared/l10n/l10n_x.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
@@ -139,9 +139,7 @@ class _SignatureViewState extends State<_SignatureView> {
             context.go('/job/${widget.job.jobId}/delivery', extra: widget.job);
           }
         } else if (state is SubmitFailed) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.messageForFailure(state.failure))),
-          );
+          showFailureSnackBar(context, state.failure);
         }
       },
       child: Scaffold(

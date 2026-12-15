@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../../shared/l10n/failure_l10n.dart';
+import '../../../shared/widgets/failure_snack_bar.dart';
 import '../../../shared/l10n/l10n_x.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
@@ -38,9 +38,7 @@ class HardwareWorkPage extends StatelessWidget {
       listenWhen: (p, c) => c is RepairDraftReady && c.notice != null && p != c,
       listener: (context, state) {
         final notice = (state as RepairDraftReady).notice!;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.messageForFailure(notice))),
-        );
+        showFailureSnackBar(context, notice);
       },
       builder: (context, state) {
         final colors = context.appColors;

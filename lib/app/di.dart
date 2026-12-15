@@ -21,7 +21,7 @@ import '../features/sync/data/in_memory_outbox_store.dart';
 import '../features/sync/domain/repositories/outbox_store.dart';
 import '../features/today_jobs/bloc/today_jobs_bloc.dart';
 import '../features/today_jobs/bloc/today_jobs_event.dart';
-import '../features/today_jobs/data/repositories/fake_jobs_repository.dart';
+import '../features/today_jobs/data/repositories/api_jobs_repository.dart';
 import '../features/today_jobs/domain/repositories/jobs_repository.dart';
 import '../shared/logging/app_logger.dart';
 import '../shared/network/api_client.dart';
@@ -46,14 +46,23 @@ class AppDependencies extends StatelessWidget {
       providers: [
         RepositoryProvider<AppLogger>.value(value: logger),
         RepositoryProvider<ApiClient>.value(value: apiClient),
-        RepositoryProvider<AuthRepository>(create: (_) => FakeAuthRepository()),
-        RepositoryProvider<JobsRepository>(create: (_) => FakeJobsRepository()),
+        RepositoryProvider<AuthRepository>(
+          // ignore: deprecated_member_use
+          create: (_) => FakeAuthRepository(),
+        ),
+        RepositoryProvider<JobsRepository>(
+          create: (context) => ApiJobsRepository(context.read<ApiClient>()),
+        ),
         RepositoryProvider<PositionSource>(
           create: (_) => const GeolocatorPositionSource(),
         ),
-        RepositoryProvider<ShopRepository>(create: (_) => FakeShopRepository()),
+        RepositoryProvider<ShopRepository>(
+          // ignore: deprecated_member_use
+          create: (_) => FakeShopRepository(),
+        ),
         RepositoryProvider<DraftStore>(create: (_) => InMemoryDraftStore()),
         RepositoryProvider<DeliveryRepository>(
+          // ignore: deprecated_member_use
           create: (_) => FakeDeliveryRepository(),
         ),
         // TODO(ops): flutterfire configure 生成 firebase_options.dart、

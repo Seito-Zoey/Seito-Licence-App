@@ -57,6 +57,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'Network unavailable. Please check your connection and retry.';
 
   @override
+  String get errorUnsupportedMediaType =>
+      'Only image files (PNG / JPG / WEBP / GIF) are supported.';
+
+  @override
+  String get errorFileTooLarge => 'File exceeds 5 MB. Compress it and retry.';
+
+  @override
+  String get errorRateLimited => 'Too many requests. Please try again later.';
+
+  @override
+  String get errorForbidden => 'You do not have permission to do that.';
+
+  @override
+  String get errorTimeout => 'The request timed out. Please try again.';
+
+  @override
+  String get errorOffline =>
+      'Your device is offline. Turn on networking and retry.';
+
+  @override
   String get errorUnauthorized => 'Session expired. Please sign in again.';
 
   @override

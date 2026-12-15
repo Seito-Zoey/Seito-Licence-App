@@ -3,6 +3,7 @@ import '../../domain/entities/delivery_info.dart';
 import '../../domain/repositories/delivery_repository.dart';
 
 /// MOCK：固定 JPG URL + 30 分钟时效 QR；regenerate 重置过期时间。
+@Deprecated('MOCK 实现：接入真实后端后删除（USE_FAKE_DATA=false 时改用 Api 实现）')
 class FakeDeliveryRepository implements DeliveryRepository {
   static const _ttl = Duration(minutes: 30);
 

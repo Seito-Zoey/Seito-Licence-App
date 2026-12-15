@@ -1,8 +1,7 @@
 import '../entities/job.dart';
 
 /// 今日工单数据源。实现：
-/// - `FakeJobsRepository`（MOCK）
-/// - `DriftJobsRepository`（快照落 drift + sync/snapshot 拉取，离线优先，见 docs/01 §5）
+/// - `ApiJobsRepository`（`GET /jobs/today`，服务端为准）
 abstract interface class JobsRepository {
   /// 响应式列表：本地库变化（推送/快照/本地状态迁移）都会推新值。
   Stream<List<Job>> watchTodayJobs();

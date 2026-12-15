@@ -56,6 +56,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorNetwork => '網絡不可用，請檢查連線後重試。';
 
   @override
+  String get errorUnsupportedMediaType => '只支援圖片檔（PNG / JPG / WEBP / GIF）。';
+
+  @override
+  String get errorFileTooLarge => '檔案超過 5MB，請壓縮後再上傳。';
+
+  @override
+  String get errorRateLimited => '操作過於頻繁，請稍後再試。';
+
+  @override
+  String get errorForbidden => '沒有權限執行此操作。';
+
+  @override
+  String get errorTimeout => '請求逾時，請稍後重試。';
+
+  @override
+  String get errorOffline => '裝置未連線，請開啟網絡後重試。';
+
+  @override
   String get errorUnauthorized => '工作階段已失效，請重新登入。';
 
   @override
@@ -699,6 +717,24 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get errorNetwork => '网络不可用，请检查连接后重试。';
 
   @override
+  String get errorUnsupportedMediaType => '只支持图片文件（PNG / JPG / WEBP / GIF）。';
+
+  @override
+  String get errorFileTooLarge => '文件超过 5MB，请压缩后再上传。';
+
+  @override
+  String get errorRateLimited => '操作过于频繁，请稍后再试。';
+
+  @override
+  String get errorForbidden => '没有权限执行此操作。';
+
+  @override
+  String get errorTimeout => '请求超时，请稍后重试。';
+
+  @override
+  String get errorOffline => '设备未联网，请开启网络后重试。';
+
+  @override
   String get errorUnauthorized => '会话已失效，请重新登录。';
 
   @override
@@ -1340,6 +1376,24 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get errorNetwork => '網絡不可用，請檢查連線後重試。';
+
+  @override
+  String get errorUnsupportedMediaType => '只支援圖片檔（PNG / JPG / WEBP / GIF）。';
+
+  @override
+  String get errorFileTooLarge => '檔案超過 5MB，請壓縮後再上傳。';
+
+  @override
+  String get errorRateLimited => '操作過於頻繁，請稍後再試。';
+
+  @override
+  String get errorForbidden => '沒有權限執行此操作。';
+
+  @override
+  String get errorTimeout => '請求逾時，請稍後重試。';
+
+  @override
+  String get errorOffline => '裝置未連線，請開啟網絡後重試。';
 
   @override
   String get errorUnauthorized => '工作階段已失效，請重新登入。';

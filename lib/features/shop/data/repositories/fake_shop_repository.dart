@@ -5,6 +5,7 @@ import '../../domain/entities/repair_record.dart';
 import '../../domain/repositories/shop_repository.dart';
 
 /// MOCK：按 PRD 示例覆盖三种硬件、SR/RM 记录、零件搜索结果。
+@Deprecated('MOCK 实现：接入真实后端后删除（USE_FAKE_DATA=false 时改用 Api 实现）')
 class FakeShopRepository implements ShopRepository {
   static const _delay = Duration(milliseconds: 300);
 

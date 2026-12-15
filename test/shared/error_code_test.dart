@@ -13,7 +13,7 @@ void main() {
       401100: FailureCode.unauthorized,
       401101: FailureCode.sessionRevoked,
       401102: FailureCode.sessionExpired,
-      403100: FailureCode.jobReassigned,
+      403100: FailureCode.forbidden,
       403101: FailureCode.geofenceReject,
       403102: FailureCode.illegalTransition,
       404100: FailureCode.jobNotFound,

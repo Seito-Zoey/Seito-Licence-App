@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../shared/l10n/failure_l10n.dart';
+import '../../../shared/widgets/failure_snack_bar.dart';
 import '../../../shared/l10n/l10n_x.dart';
 import '../../../shared/map/shop_map_view.dart';
 import '../../../shared/theme/app_theme_colors.dart';
@@ -28,9 +28,7 @@ class ArrivalView extends StatelessWidget {
       listenWhen: (p, c) => c is ArrivalFailure,
       listener: (context, state) {
         if (state is ArrivalFailure) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.messageForFailure(state.failure))),
-          );
+          showFailureSnackBar(context, state.failure);
         }
       },
       builder: (context, arrival) {
