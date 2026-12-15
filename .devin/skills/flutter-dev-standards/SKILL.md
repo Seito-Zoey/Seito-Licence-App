@@ -49,13 +49,18 @@ description: >-
 
 | 包 | 版本 | 用途 |
 |---|---|---|
-| Flutter SDK | 3.x（工程 `sdk: ^3.10.8`） | Dart 3 `sealed class` / 模式匹配 |
+| Flutter SDK | 3.41.2 / Dart 3.11.0（工程 `sdk: ^3.11.0`） | Dart 3 `sealed class` / 模式匹配 |
 | `flutter_bloc` | `^9.1.2` | 状态管理 |
 | `equatable` | `^3.0.0` | State / Entity 值相等 |
 | `bloc_test` | `^10.0.1` | dev，Bloc 单测 |
 | `bloc_lint` | 最新 | dev，官方 lint |
 | `mocktail` | 最新 | dev，Mock Repository |
 | `flutter_localizations` / `intl` | SDK 自带 / `any` | 国际化 |
+
+**Dart ≥ 3.11 是硬门槛**：`url_launcher ^6.3.3` 等依赖本身就要求 `^3.11.0`，
+把 `pubspec.yaml` 的 `sdk` 约束降下来救不了 `pub get`（会改报依赖不满足）。
+遇到 `requires SDK version ^3.11.0` 一律先确认 `flutter --version` 是不是 3.41.2+，
+不要动 `sdk` 约束。
 
 **不引入第三方 FSM 库**（`state_machine`、`dart_fsm`、`fsm2`、`immutable_fsm` 等）。
 bloc 本身就是「事件 → 状态」，再叠一层会产生两套状态源。状态机用
