@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+
+import '../../../shared/widgets/app_top_bar.dart';
 import 'package:intl/intl.dart';
 
 import '../../../shared/l10n/l10n_x.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
-import '../../../shared/widgets/account_actions.dart';
-import '../../../shared/widgets/header_actions.dart';
 import '../domain/entities/job.dart';
 import '../domain/entities/job_category.dart';
 import '../domain/entities/job_stats.dart';
@@ -77,16 +77,7 @@ class _TodayJobsViewState extends State<TodayJobsView> {
     ).format(DateTime.now());
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(context.l10n.appName),
-        actions: const [
-          HeaderActions(),
-          Padding(
-            padding: EdgeInsets.only(right: Insets.sm),
-            child: AccountActions(),
-          ),
-        ],
-      ),
+      appBar: const AppTopBar(),
       body: SafeArea(
         child: Column(
           children: [

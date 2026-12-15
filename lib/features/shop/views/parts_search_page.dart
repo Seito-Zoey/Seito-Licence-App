@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../shared/widgets/app_top_bar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
@@ -9,7 +11,6 @@ import '../../../shared/theme/app_tokens.dart';
 import '../bloc/parts_search_bloc.dart';
 import '../domain/entities/part.dart';
 import '../domain/repositories/shop_repository.dart';
-import '../../../shared/widgets/header_actions.dart';
 
 /// P10：零件搜索——中英文名模糊匹配，结果按最少存量升序。
 class PartsSearchPage extends StatelessWidget {
@@ -46,10 +47,7 @@ class _PartsSearchViewState extends State<_PartsSearchView> {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(context.l10n.shopPartsTitle),
-        actions: const [HeaderActions()],
-      ),
+      appBar: const AppTopBar(),
       body: SafeArea(
         child: Column(
           children: [
