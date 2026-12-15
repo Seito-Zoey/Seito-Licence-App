@@ -11,6 +11,7 @@
   "btnCancel": "取消",
   "btnRetry": "重試",
   "btnSync": "同步",
+  "listFilterAll": "全部",
   "btnLogout": "登出",
   "btnBack": "返回",
   "errorUnknown": "未知錯誤",

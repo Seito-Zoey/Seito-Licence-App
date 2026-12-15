@@ -11,6 +11,7 @@
   "btnCancel": "Cancel",
   "btnRetry": "Retry",
   "btnSync": "Sync",
+  "listFilterAll": "All",
   "btnLogout": "Sign out",
   "btnBack": "Back",
   "errorUnknown": "Unknown error",

@@ -167,6 +167,12 @@ abstract class AppLocalizations {
   /// **'Sync'**
   String get btnSync;
 
+  /// No description provided for @listFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get listFilterAll;
+
   /// No description provided for @btnLogout.
   ///
   /// In en, this message translates to:

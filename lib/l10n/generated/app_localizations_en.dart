@@ -44,6 +44,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get btnSync => 'Sync';
 
   @override
+  String get listFilterAll => 'All';
+
+  @override
   String get btnLogout => 'Sign out';
 
   @override

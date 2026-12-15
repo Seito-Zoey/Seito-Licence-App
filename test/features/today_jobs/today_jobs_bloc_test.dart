@@ -65,6 +65,8 @@ void main() {
     act: (bloc) async {
       bloc.add(const TodayJobsStarted());
       await Future<void>.delayed(Duration.zero);
+      // 初始化会自动刷新一次，先清掉计数，只看重复 sync 是否被丢弃
+      clearInteractions(repo);
       bloc
         ..add(const TodayJobsSyncRequested())
         ..add(const TodayJobsSyncRequested());

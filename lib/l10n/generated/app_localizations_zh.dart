@@ -44,6 +44,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get btnSync => '同步';
 
   @override
+  String get listFilterAll => '全部';
+
+  @override
   String get btnLogout => '登出';
 
   @override
@@ -705,6 +708,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get btnSync => '同步';
 
   @override
+  String get listFilterAll => '全部';
+
+  @override
   String get btnLogout => '登出';
 
   @override
@@ -1364,6 +1370,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get btnSync => '同步';
+
+  @override
+  String get listFilterAll => '全部';
 
   @override
   String get btnLogout => '登出';

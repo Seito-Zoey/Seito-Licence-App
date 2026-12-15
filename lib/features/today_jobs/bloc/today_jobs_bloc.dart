@@ -33,6 +33,8 @@ class TodayJobsBloc extends Bloc<TodayJobsEvent, TodayJobsState> {
   ) async {
     emit(const TodayJobsLoadInProgress());
     await _jobsSub?.cancel();
+    // 初始化后自动刷新一次；失败不阻塞列表（仍显示缓存/空态）
+    unawaited(_autoRefresh());
     // emit.forEach 让 stream 每次推新值都落成 Success 状态
     return emit.forEach<List<Job>>(
       _repo.watchTodayJobs(),
@@ -46,6 +48,14 @@ class TodayJobsBloc extends Bloc<TodayJobsEvent, TodayJobsState> {
         return const TodayJobsLoadFailure(Failure(FailureCode.network));
       },
     );
+  }
+
+  Future<void> _autoRefresh() async {
+    try {
+      await _repo.refresh();
+    } on Object catch (e) {
+      _logger.warn('today_jobs.auto_refresh_failed', {'error': '$e'});
+    }
   }
 
   Future<void> _onSync(

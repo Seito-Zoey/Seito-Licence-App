@@ -45,6 +45,17 @@ class TodayJobsPage extends StatelessWidget {
             onSync: () => context.read<TodayJobsBloc>().add(
               const TodayJobsSyncRequested(),
             ),
+            onRefresh: () async {
+              final bloc = context.read<TodayJobsBloc>();
+              final done = bloc.stream.firstWhere(
+                (s) => s is TodayJobsLoadSuccess && !s.isSyncing,
+              );
+              bloc.add(const TodayJobsSyncRequested());
+              await done.timeout(
+                const Duration(seconds: 15),
+                onTimeout: () => bloc.state,
+              );
+            },
             onJobTap: (job) => context.push('/job/${job.jobId}', extra: job),
           ),
       },

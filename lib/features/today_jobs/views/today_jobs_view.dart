@@ -7,13 +7,14 @@ import '../../../shared/theme/app_tokens.dart';
 import '../../../shared/widgets/account_actions.dart';
 import '../../../shared/widgets/header_actions.dart';
 import '../domain/entities/job.dart';
+import '../domain/entities/job_category.dart';
 import '../domain/entities/job_stats.dart';
 import '../widgets/job_card.dart';
 import '../widgets/stat_pill.dart';
 
 /// P04 今日 Call 列表：标题（日期）+ 统计胶囊 + 同步 + 卡片列表。
 /// 纯展示，不知道 Bloc。
-class TodayJobsView extends StatelessWidget {
+class TodayJobsView extends StatefulWidget {
   const TodayJobsView({
     super.key,
     required this.jobs,
@@ -22,6 +23,7 @@ class TodayJobsView extends StatelessWidget {
     required this.isSyncing,
     required this.pendingUploads,
     required this.onSync,
+    required this.onRefresh,
     required this.onJobTap,
   });
 
@@ -31,10 +33,41 @@ class TodayJobsView extends StatelessWidget {
   final bool isSyncing;
   final int pendingUploads;
   final VoidCallback onSync;
+
+  /// 下拉刷新：由页面注入，完成时 Future 结束（RefreshIndicator 依赖）
+  final Future<void> Function() onRefresh;
   final ValueChanged<Job> onJobTap;
 
   @override
+  State<TodayJobsView> createState() => _TodayJobsViewState();
+}
+
+class _TodayJobsViewState extends State<TodayJobsView> {
+  /// null = 全部；否则只看该分类
+  JobCategory? _filter;
+
+  String _categoryLabel(BuildContext context, JobCategory category) =>
+      switch (category) {
+        JobCategory.urgent => context.l10n.jobCatUrgent,
+        JobCategory.bookedToday => context.l10n.jobCatBookedToday,
+        JobCategory.noMa => context.l10n.jobCatNoMa,
+        JobCategory.bookedFuture => context.l10n.jobCatBookedFuture,
+        JobCategory.normal => context.l10n.jobCatNormal,
+      };
+
+  @override
   Widget build(BuildContext context) {
+    final jobs = widget.jobs;
+    final stats = widget.stats;
+    final syncedAt = widget.syncedAt;
+    final isSyncing = widget.isSyncing;
+    final pendingUploads = widget.pendingUploads;
+    final onSync = widget.onSync;
+    final onRefresh = widget.onRefresh;
+    final onJobTap = widget.onJobTap;
+    final visibleJobs = _filter == null
+        ? jobs
+        : jobs.where((job) => job.category == _filter).toList(growable: false);
     final colors = context.appColors;
     final localeName = Localizations.localeOf(context).toString();
     final date = DateFormat(
@@ -70,8 +103,11 @@ class TodayJobsView extends StatelessWidget {
                 ),
               ),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.all(Insets.lg),
+              child: RefreshIndicator(
+                onRefresh: onRefresh,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.all(Insets.lg),
                 children: [
                   Center(
                     child: Text(
@@ -119,8 +155,32 @@ class TodayJobsView extends StatelessWidget {
                       ),
                     ],
                   ),
+                  const SizedBox(height: Insets.sm),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        ChoiceChip(
+                          label: Text('${context.l10n.listFilterAll} ${jobs.length}'),
+                          selected: _filter == null,
+                          onSelected: (_) => setState(() => _filter = null),
+                        ),
+                        for (final category in JobCategory.values) ...[
+                          const SizedBox(width: Insets.sm),
+                          ChoiceChip(
+                            label: Text(
+                              '${_categoryLabel(context, category)} '
+                              '${jobs.where((job) => job.category == category).length}',
+                            ),
+                            selected: _filter == category,
+                            onSelected: (_) => setState(() => _filter = category),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                   const SizedBox(height: Insets.lg),
-                  if (jobs.isEmpty)
+                  if (visibleJobs.isEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: Insets.xxl),
                       child: Center(
@@ -131,11 +191,12 @@ class TodayJobsView extends StatelessWidget {
                       ),
                     )
                   else
-                    for (final job in jobs) ...[
+                    for (final job in visibleJobs) ...[
                       JobCard(job: job, onTap: () => onJobTap(job)),
                       const SizedBox(height: Insets.md),
                     ],
                 ],
+                ),
               ),
             ),
           ],
