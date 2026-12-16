@@ -10,7 +10,7 @@ import '../domain/entities/job.dart';
 import '../domain/entities/job_category.dart';
 import '../domain/entities/job_stats.dart';
 import '../widgets/job_card.dart';
-import '../widgets/job_category_style.dart';
+// import '../widgets/job_category_style.dart';
 import '../widgets/stat_pill.dart';
 
 /// P04 今日 Call 列表：标题（日期）+ 统计胶囊 + 同步 + 卡片列表。
@@ -47,15 +47,16 @@ class _TodayJobsViewState extends State<TodayJobsView> {
   /// null = 全部；否则只看该分类
   JobCategory? _filter;
 
-  String _categoryLabel(BuildContext context, JobCategory category) =>
-      switch (category) {
-        JobCategory.urgent => context.l10n.jobCatUrgent,
-        JobCategory.bookedToday => context.l10n.jobCatBookedToday,
-        JobCategory.noMa => context.l10n.jobCatNoMa,
-        JobCategory.bookedFuture => context.l10n.jobCatBookedFuture,
-        JobCategory.normal => context.l10n.jobCatNormal,
-      };
-
+  //   String _categoryLabel(BuildContext context, JobCategory category) =>
+  //       switch (category) {
+  //         JobCategory.urgent => context.l10n.jobCatUrgent,
+  //         JobCategory.bookedToday => context.l10n.jobCatBookedToday,
+  //         JobCategory.noMa => context.l10n.jobCatNoMa,
+  //         JobCategory.bookedFuture => context.l10n.jobCatBookedFuture,
+  //         JobCategory.normal => context.l10n.jobCatNormal,
+  //       };
+  //
+  //
   @override
   Widget build(BuildContext context) {
     final jobs = widget.jobs;
@@ -148,29 +149,30 @@ class _TodayJobsViewState extends State<TodayJobsView> {
                     ],
                   ),
                   const SizedBox(height: Insets.sm),
-                  Wrap(
-                    spacing: Insets.sm,
-                    runSpacing: Insets.sm,
-                    children: [
-                      _CategoryChip(
-                        label: '${context.l10n.listFilterAll} ${jobs.length}',
-                        accent: colors.primary,
-                        surface: colors.surface,
-                        selected: _filter == null,
-                        onTap: () => setState(() => _filter = null),
-                      ),
-                      for (final category in JobCategory.values)
-                        _CategoryChip(
-                          label:
-                              '${_categoryLabel(context, category)} '
-                              '${jobs.where((job) => job.category == category).length}',
-                          accent: jobCategoryStyle(colors, category).accent,
-                          surface: jobCategoryStyle(colors, category).surface,
-                          selected: _filter == category,
-                          onTap: () => setState(() => _filter = category),
-                        ),
-                    ],
-                  ),
+  //                   Wrap(
+  //                     spacing: Insets.sm,
+  //                     runSpacing: Insets.sm,
+  //                     children: [
+  //                       _CategoryChip(
+  //                         label: '${context.l10n.listFilterAll} ${jobs.length}',
+  //                         accent: colors.primary,
+  //                         surface: colors.surface,
+  //                         selected: _filter == null,
+  //                         onTap: () => setState(() => _filter = null),
+  //                       ),
+  //                       for (final category in JobCategory.values)
+  //                         _CategoryChip(
+  //                           label:
+  //                               '${_categoryLabel(context, category)} '
+  //                               '${jobs.where((job) => job.category == category).length}',
+  //                           accent: jobCategoryStyle(colors, category).accent,
+  //                           surface: jobCategoryStyle(colors, category).surface,
+  //                           selected: _filter == category,
+  //                           onTap: () => setState(() => _filter = category),
+  //                         ),
+  //                     ],
+  //                   ),
+  //
                   const SizedBox(height: Insets.lg),
                   if (visibleJobs.isEmpty)
                     Padding(
@@ -198,46 +200,47 @@ class _TodayJobsViewState extends State<TodayJobsView> {
   }
 }
 
-/// 分类筛选胶囊：边框/底色取自 [jobCategoryStyle]，与工单卡片 5 色一致。
-class _CategoryChip extends StatelessWidget {
-  const _CategoryChip({
-    required this.label,
-    required this.accent,
-    required this.surface,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final Color accent;
-  final Color surface;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Insets.md,
-          vertical: Insets.sm,
-        ),
-        decoration: BoxDecoration(
-          // 边框宽度固定 1px、字重固定：选中只靠底色，避免布局跳动
-          color: selected ? surface : null,
-          border: Border.all(color: accent),
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: accent,
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    );
-  }
-}
+// /// 分类筛选胶囊：边框/底色取自 [jobCategoryStyle]，与工单卡片 5 色一致。
+// class _CategoryChip extends StatelessWidget {
+//   const _CategoryChip({
+//     required this.label,
+//     required this.accent,
+//     required this.surface,
+//     required this.selected,
+//     required this.onTap,
+//   });
+//
+//   final String label;
+//   final Color accent;
+//   final Color surface;
+//   final bool selected;
+//   final VoidCallback onTap;
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return GestureDetector(
+//       onTap: onTap,
+//       child: Container(
+//         padding: const EdgeInsets.symmetric(
+//           horizontal: Insets.md,
+//           vertical: Insets.sm,
+//         ),
+//         decoration: BoxDecoration(
+//           // 边框宽度固定 1px、字重固定：选中只靠底色，避免布局跳动
+//           color: selected ? surface : null,
+//           border: Border.all(color: accent),
+//           borderRadius: BorderRadius.circular(999),
+//         ),
+//         child: Text(
+//           label,
+//           style: TextStyle(
+//             color: accent,
+//             fontSize: 12,
+//             fontWeight: FontWeight.w600,
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+// }
+//

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/widgets/app_top_bar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
@@ -8,6 +7,8 @@ import '../../../shared/l10n/failure_l10n.dart';
 import '../../../shared/l10n/l10n_x.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
+import '../../../shared/widgets/app_back_button.dart';
+import '../../../shared/widgets/header_actions.dart';
 import '../bloc/parts_search_bloc.dart';
 import '../domain/entities/part.dart';
 import '../domain/repositories/shop_repository.dart';
@@ -47,7 +48,11 @@ class _PartsSearchViewState extends State<_PartsSearchView> {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return Scaffold(
-      appBar: const AppTopBar(),
+      appBar: AppBar(
+        leading: const AppBackButton(),
+        title: Text(context.l10n.shopPartsTitle),
+        actions: const [HeaderActions()],
+      ),
       body: SafeArea(
         child: Column(
           children: [

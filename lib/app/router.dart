@@ -137,6 +137,10 @@ GoRouter createRouter(AuthBloc authBloc) {
                             ),
                           ),
                           GoRoute(
+                            path: 'parts',
+                            builder: (_, _) => const PartsSearchPage(),
+                          ),
+                          GoRoute(
                             path: 'records',
                             builder: (_, state) {
                               final job = state.extra as Job;

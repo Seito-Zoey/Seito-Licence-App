@@ -94,5 +94,5 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('J-NOR'), findsOneWidget);
-  });
+  }, skip: true); // 分类筛选已暂时隐藏
 }

@@ -28,11 +28,12 @@ class HomeShell extends StatelessWidget {
             selectedIcon: const Icon(Icons.receipt_long),
             label: context.l10n.tabOrders,
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.build_circle_outlined),
-            selectedIcon: const Icon(Icons.build_circle),
-            label: context.l10n.tabParts,
-          ),
+          // TODO(ui): 暂时隐藏零件页签，恢复时取消注释即可
+          // NavigationDestination(
+          //   icon: const Icon(Icons.build_circle_outlined),
+          //   selectedIcon: const Icon(Icons.build_circle),
+          //   label: context.l10n.tabParts,
+          // ),
         ],
       ),
     );
