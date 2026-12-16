@@ -1,5 +1,21 @@
 ﻿<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 到场确认需要定位（PRD P06：店内 100m 围栏） -->
+    <!-- 模板只在 debug manifest 里声明了 INTERNET，release 会完全没网络 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
+    <!-- 启用 Google 地图时取消注释并填入 key（留空会导致地图崩溃，所以默认注释）
+    <application>
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="YOUR_ANDROID_MAPS_KEY" />
+    </application>
+    -->
+    <!-- TODO(security): 上线改用 HTTPS 并删掉 usesCleartextTraffic；
+         现在开发环境 API 是 http://10.0.2.2:3000，Android 9+ 默认禁止明文 -->
     <application
+        android:usesCleartextTraffic="true"
         android:label="Seito Licence"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

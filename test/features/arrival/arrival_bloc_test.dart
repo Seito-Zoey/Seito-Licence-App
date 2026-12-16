@@ -62,12 +62,24 @@ void main() {
   );
 
   blocTest<ArrivalBloc, ArrivalState>(
-    'confirm beyond 100m is rejected without calling repo',
-    build: () => build(_job('J1')),
+    // TODO(location): kDebugMode 下围栏外放行（服务端围栏也临时关闭，便于模拟器联调）。
+    // release 行为应恢复为「拒绝且不调 repo」，届时把本用例改回 verifyNever + 空状态。
+    'confirm beyond 100m：debug 模式放行并调用 repo',
+    build: () {
+      when(
+        () => repo.arrive(
+          any(),
+          lat: any(named: 'lat'),
+          lng: any(named: 'lng'),
+        ),
+      ).thenAnswer((_) async {});
+      return build(_job('J1'));
+    },
     act: (bloc) => bloc.add(const ArrivalConfirmRequested(_far)),
-    expect: () => <ArrivalState>[],
-    verify: (_) => verifyNever(
-        () => repo.arrive(any(), lat: any(named: 'lat'), lng: any(named: 'lng'))),
+    expect: () => [isA<ArrivalSubmitting>(), isA<ArrivalConfirmed>()],
+    verify: (_) => verify(
+      () => repo.arrive(any(), lat: any(named: 'lat'), lng: any(named: 'lng')),
+    ).called(1),
   );
 
   blocTest<ArrivalBloc, ArrivalState>(

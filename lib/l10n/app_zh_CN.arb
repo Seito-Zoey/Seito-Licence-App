@@ -165,6 +165,8 @@
   "arrivalLocating": "定位中…",
   "arrivalLowAccuracy": "定位精度不足，请移动到开阔位置后重试",
   "arrivalGpsDenied": "无法取得定位，请检查定位权限与定位服务",
+  "mapUnavailable": "地图暂不可用",
+  "arrivalOpenSettings": "去设置",
   "arrivalArrived": "已到达",
   "arrivalNoShopLocation": "此工单缺少店铺坐标，无法确认到达",
   "arrivalEnterShop": "进入店铺",

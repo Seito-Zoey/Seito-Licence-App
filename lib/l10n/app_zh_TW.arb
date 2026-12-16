@@ -165,6 +165,8 @@
   "arrivalLocating": "定位中…",
   "arrivalLowAccuracy": "定位精度不足，請移動到開闊位置後重試",
   "arrivalGpsDenied": "無法取得定位，請檢查定位權限與定位服務",
+  "mapUnavailable": "地圖暫不可用",
+  "arrivalOpenSettings": "去設定",
   "arrivalArrived": "已到達",
   "arrivalNoShopLocation": "此工單缺少店舖座標，無法確認到達",
   "arrivalEnterShop": "進入店舖",

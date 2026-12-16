@@ -1,7 +1,9 @@
 import 'package:bloc/bloc.dart';
+import 'package:flutter/foundation.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 
 import '../../../shared/error/failure.dart';
+import '../../../shared/network/api_exception.dart';
 import '../../../shared/geo/geo_utils.dart';
 import '../../../shared/logging/app_logger.dart';
 import '../../today_jobs/domain/entities/job.dart';
@@ -45,11 +47,19 @@ class ArrivalBloc extends Bloc<ArrivalEvent, ArrivalState> {
       _job.shopLng ?? double.nan,
     );
     if (!(distance <= fenceRadiusM)) {
-      _logger.warn('arrival.out_of_fence', {
+      // TODO(location): debug 包临时放行围栏外到场（服务端围栏也已临时关闭），
+      // 便于模拟器/无定位环境联调；release 包仍会拒绝。恢复时删掉 kDebugMode 分支。
+      if (!kDebugMode) {
+        _logger.warn('arrival.out_of_fence', {
+          'jobId': _job.jobId,
+          'distanceM': distance.round(),
+        });
+        return;
+      }
+      _logger.warn('arrival.out_of_fence_debug_allowed', {
         'jobId': _job.jobId,
         'distanceM': distance.round(),
       });
-      return;
     }
     emit(ArrivalSubmitting(_job));
     try {
@@ -65,7 +75,7 @@ class ArrivalBloc extends Bloc<ArrivalEvent, ArrivalState> {
       emit(ArrivalConfirmed(_job));
     } catch (e, st) {
       _logger.error('arrival.failed', {'jobId': _job.jobId}, e, st);
-      emit(ArrivalFailure(_job, const Failure(FailureCode.network)));
+      emit(ArrivalFailure(_job, _failureOf(e)));
     }
   }
 
@@ -84,9 +94,12 @@ class ArrivalBloc extends Bloc<ArrivalEvent, ArrivalState> {
       emit(ArrivalReady(_job));
     } catch (e, st) {
       _logger.error('arrival.cancel_failed', {'jobId': _job.jobId}, e, st);
-      emit(ArrivalFailure(_job, const Failure(FailureCode.network)));
+      emit(ArrivalFailure(_job, _failureOf(e)));
     }
   }
+
+  Failure _failureOf(Object error) =>
+      error is ApiException ? error.failure : const Failure(FailureCode.unknown);
 
   bool _guard(JobAction action) {
     if (JobStateMachine.can(_job.myStatus, action)) return true;

@@ -2,6 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 
 import '../../../shared/error/failure.dart';
+import '../../../shared/network/api_exception.dart';
 import '../../../shared/logging/app_logger.dart';
 import '../../today_jobs/domain/entities/job.dart';
 import '../../today_jobs/domain/repositories/jobs_repository.dart';
@@ -55,7 +56,7 @@ class JobDetailBloc extends Bloc<JobDetailEvent, JobDetailState> {
       emit(JobDetailConfirming(_job, conflicts));
     } catch (e, st) {
       _logger.error('job_detail.conflict_check_failed', {}, e, st);
-      emit(JobDetailFailure(_job, const Failure(FailureCode.network)));
+      emit(JobDetailFailure(_job, _failureOf(e)));
     }
   }
 
@@ -75,7 +76,7 @@ class JobDetailBloc extends Bloc<JobDetailEvent, JobDetailState> {
       emit(JobDetailReady(_job));
     } catch (e, st) {
       _logger.error('job_detail.depart_failed', {'jobId': _job.jobId}, e, st);
-      emit(JobDetailFailure(_job, const Failure(FailureCode.network)));
+      emit(JobDetailFailure(_job, _failureOf(e)));
     }
   }
 
@@ -106,9 +107,13 @@ class JobDetailBloc extends Bloc<JobDetailEvent, JobDetailState> {
         e,
         st,
       );
-      emit(JobDetailFailure(_job, const Failure(FailureCode.network)));
+      emit(JobDetailFailure(_job, _failureOf(e)));
     }
   }
+
+  /// ApiException 带明确业务码（403101 围栏、403102 状态不允许…），不要一律当网络错误
+  Failure _failureOf(Object error) =>
+      error is ApiException ? error.failure : const Failure(FailureCode.unknown);
 
   bool _guard(JobAction action) {
     if (JobStateMachine.can(_job.myStatus, action)) return true;

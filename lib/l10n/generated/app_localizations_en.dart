@@ -293,6 +293,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Location unavailable — check permission & service';
 
   @override
+  String get mapUnavailable => 'Map unavailable';
+
+  @override
+  String get arrivalOpenSettings => 'Open settings';
+
+  @override
   String get arrivalArrived => 'Arrived';
 
   @override

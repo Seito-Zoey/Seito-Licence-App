@@ -7,6 +7,12 @@ import 'package:seito_licence_app/shared/geo/geo_utils.dart';
 import 'package:test/test.dart';
 
 class _FakePositionSource implements PositionSource {
+  @override
+  Future<void> openAppSettings() async {}
+
+  @override
+  Future<void> openLocationSettings() async {}
+
   _FakePositionSource(this.stream);
   final Stream<DevicePosition> stream;
   @override

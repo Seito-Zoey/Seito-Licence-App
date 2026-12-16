@@ -587,6 +587,18 @@ abstract class AppLocalizations {
   /// **'Location unavailable — check permission & service'**
   String get arrivalGpsDenied;
 
+  /// No description provided for @mapUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Map unavailable'**
+  String get mapUnavailable;
+
+  /// No description provided for @arrivalOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get arrivalOpenSettings;
+
   /// No description provided for @arrivalArrived.
   ///
   /// In en, this message translates to:

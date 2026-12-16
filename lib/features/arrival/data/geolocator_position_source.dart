@@ -13,6 +13,12 @@ class GeolocatorPositionSource implements PositionSource {
   );
 
   @override
+  Future<void> openAppSettings() => Geolocator.openAppSettings();
+
+  @override
+  Future<void> openLocationSettings() => Geolocator.openLocationSettings();
+
+  @override
   Stream<DevicePosition> watch() async* {
     if (!await Geolocator.isLocationServiceEnabled()) {
       throw const PositionSourceException('serviceDisabled');

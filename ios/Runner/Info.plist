@@ -66,5 +66,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>GOOGLE_MAPS_API_KEY</key>
+	<string></string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>需要定位以确认您已到达客户门店（100 米范围内）并记录到场时间。</string>
 </dict>
 </plist>

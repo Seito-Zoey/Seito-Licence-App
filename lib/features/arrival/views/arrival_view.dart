@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -14,6 +15,8 @@ import '../bloc/arrival_event.dart';
 import '../bloc/arrival_state.dart';
 import '../bloc/geofence_cubit.dart';
 import '../bloc/geofence_state.dart';
+import '../domain/entities/device_position.dart';
+import '../domain/repositories/position_source.dart';
 import '../../../shared/widgets/header_actions.dart';
 import '../../../shared/widgets/app_back_button.dart';
 
@@ -102,11 +105,11 @@ class _FencePanel extends StatelessWidget {
       builder: (context, geo) {
         final arrived = job.myStatus == JobStatus.onSite;
         final located = geo is GeofenceLocated ? geo : null;
+        // TODO(location): debug 包跳过围栏限制，便于模拟器联调；release 保持原逻辑
         final canConfirm =
             !arrived &&
             arrival is ArrivalReady &&
-            located != null &&
-            located.withinFence;
+            (kDebugMode || (located != null && located.withinFence));
 
         return Padding(
           padding: const EdgeInsets.all(Insets.lg),
@@ -154,7 +157,7 @@ class _FencePanel extends StatelessWidget {
 
   Future<void> _confirmArrival(
     BuildContext context,
-    GeofenceLocated located,
+    GeofenceLocated? located,
   ) async {
     final bloc = context.read<ArrivalBloc>();
     final confirmed = await showDialog<bool>(
@@ -162,7 +165,9 @@ class _FencePanel extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         title: Text(dialogContext.l10n.arrivalConfirm),
         content: Text(
-          dialogContext.l10n.arrivalDialogMessage(located.distanceM.round()),
+          dialogContext.l10n.arrivalDialogMessage(
+            located?.distanceM.round() ?? 0,
+          ),
         ),
         actions: [
           TextButton(
@@ -177,7 +182,14 @@ class _FencePanel extends StatelessWidget {
       ),
     );
     if (confirmed ?? false) {
-      bloc.add(ArrivalConfirmRequested(located.position));
+      // debug 且没有定位时，用店铺坐标兜底，保证请求仍带 lat/lng
+      final position = located?.position ??
+          DevicePosition(
+            lat: job.shopLat ?? 0,
+            lng: job.shopLng ?? 0,
+            accuracyM: 0,
+          );
+      bloc.add(ArrivalConfirmRequested(position));
     }
   }
 }
@@ -200,9 +212,25 @@ class _StatusLine extends StatelessWidget {
         colors.textSecondary,
         context.l10n.arrivalLocating,
       ),
-      GeofenceUnavailable() => _line(
-        colors.danger,
-        context.l10n.arrivalGpsDenied,
+      GeofenceUnavailable(:final reason) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _line(colors.danger, context.l10n.arrivalGpsDenied),
+          if (reason == 'deniedForever' || reason == 'serviceDisabled') ...[
+            const SizedBox(height: Insets.sm),
+            TextButton(
+              onPressed: () {
+                final source = context.read<PositionSource>();
+                if (reason == 'serviceDisabled') {
+                  source.openLocationSettings();
+                } else {
+                  source.openAppSettings();
+                }
+              },
+              child: Text(context.l10n.arrivalOpenSettings),
+            ),
+          ],
+        ],
       ),
       GeofenceLocated(
         :final distanceM,

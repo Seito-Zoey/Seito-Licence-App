@@ -1,16 +1,19 @@
 import 'dart:async';
 
+import 'package:uuid/uuid.dart';
+
+import '../../../../shared/error/failure.dart';
 import '../../../../shared/network/api_client.dart';
+import '../../../../shared/network/api_exception.dart';
 import '../../../../shared/network/job_event_gateway.dart';
 import '../../domain/entities/job.dart';
 import '../../domain/entities/job_category.dart';
 import '../../domain/entities/job_status.dart';
 import '../../domain/repositories/jobs_repository.dart';
 
-/// 真实实现：读服务端 `/jobs/today` 与 `/jobs/{id}`。
+/// 真实实现：读服务端 `/jobs/today` 与 `/jobs/{id}`；状态流转走 `/sync/batch`。
 ///
-/// 状态流转（depart / arrive / submit）在服务端走 `/sync/batch`，接口尚未实现，
-/// 因此这里显式抛 [UnsupportedError]，避免静默失败。
+/// `submit`（维修单提交）依赖维修单模块，服务端尚未实现，仍显式抛 [UnsupportedError]。
 class ApiJobsRepository implements JobsRepository {
   ApiJobsRepository(this._api, {JobEventSource? eventSource})
     : _eventSource = eventSource {
@@ -79,20 +82,68 @@ class ApiJobsRepository implements JobsRepository {
 
 
   @override
-  Future<void> depart(String jobId) => _unsupported('job.depart');
+  Future<void> depart(String jobId) => _sendOp('job.depart', jobId);
 
   @override
-  Future<void> cancelDepart(String jobId) => _unsupported('job.cancelDepart');
+  Future<void> cancelDepart(String jobId) => _sendOp('job.cancel_depart', jobId);
 
   @override
-  Future<void> arrive(String jobId, {required double lat, required double lng}) =>
-      _unsupported('job.arrive');
+  Future<void> arrive(
+    String jobId, {
+    required double lat,
+    required double lng,
+  }) => _sendOp('job.arrive', jobId, extra: {'lat': lat, 'lng': lng});
 
   @override
-  Future<void> cancelArrive(String jobId) => _unsupported('job.cancelArrive');
+  Future<void> cancelArrive(String jobId) =>
+      _sendOp('job.cancel_arrive', jobId);
 
   @override
   Future<void> submit(String jobId) => _unsupported('record.submit');
+
+  /// 单条 outbox 操作：POST /sync/batch，按 results[0].code 判定成败。
+  ///
+  /// TODO(offline): 接入 outbox 后 opId 需要持久化后再发送，才能在断线重试时保持幂等；
+  /// 当前每次调用生成新 opId（仅用于单次请求的重复提交保护）。
+  Future<void> _sendOp(
+    String type,
+    String jobId, {
+    Map<String, Object?> extra = const {},
+  }) async {
+    final data = await _api.post(
+      '/sync/batch',
+      body: {
+        'operations': [
+          {
+            'opId': const Uuid().v4(),
+            'type': type,
+            'clientTs': DateTime.now().toUtc().toIso8601String(),
+            'payload': {'jobId': jobId, ...extra},
+          },
+        ],
+      },
+    );
+
+    final code = _resultCode(data);
+    if (code != 200000) {
+      throw ApiException(
+        Failure(ApiException.failureCodeFrom(code), rawCode: code),
+      );
+    }
+
+    // 服务端已改 staffJobStatus，拉一次让列表/统计与后端一致
+    _scheduleRefresh();
+  }
+
+  int _resultCode(Object? data) {
+    if (data is! Map<String, dynamic>) return -1;
+    final results = data['results'];
+    if (results is! List || results.isEmpty) return -1;
+    final first = results.first;
+    if (first is! Map<String, dynamic>) return -1;
+    final code = first['code'];
+    return code is int ? code : -1;
+  }
 
   Future<void> _unsupported(String op) => throw UnsupportedError(
     '$op 需要服务端 /sync/batch，接口未实现（docs/03-api-contract.md §4）',

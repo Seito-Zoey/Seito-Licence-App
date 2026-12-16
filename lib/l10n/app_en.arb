@@ -165,6 +165,8 @@
   "arrivalLocating": "Locating…",
   "arrivalLowAccuracy": "GPS accuracy too low — move to an open area",
   "arrivalGpsDenied": "Location unavailable — check permission & service",
+  "mapUnavailable": "Map unavailable",
+  "arrivalOpenSettings": "Open settings",
   "arrivalArrived": "Arrived",
   "arrivalNoShopLocation": "No shop coordinates on this job — cannot check in",
   "arrivalEnterShop": "Enter shop",

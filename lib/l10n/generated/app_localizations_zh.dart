@@ -278,6 +278,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get arrivalGpsDenied => '無法取得定位，請檢查定位權限與定位服務';
 
   @override
+  String get mapUnavailable => '地圖暫不可用';
+
+  @override
+  String get arrivalOpenSettings => '去設定';
+
+  @override
   String get arrivalArrived => '已到達';
 
   @override
@@ -962,6 +968,12 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get arrivalGpsDenied => '无法取得定位，请检查定位权限与定位服务';
 
   @override
+  String get mapUnavailable => '地图暂不可用';
+
+  @override
+  String get arrivalOpenSettings => '去设置';
+
+  @override
   String get arrivalArrived => '已到达';
 
   @override
@@ -1644,6 +1656,12 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get arrivalGpsDenied => '無法取得定位，請檢查定位權限與定位服務';
+
+  @override
+  String get mapUnavailable => '地圖暫不可用';
+
+  @override
+  String get arrivalOpenSettings => '去設定';
 
   @override
   String get arrivalArrived => '已到達';
