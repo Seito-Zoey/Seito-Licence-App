@@ -19,6 +19,16 @@ final class AuthLoginSubmitted extends AuthEvent {
   const AuthLoginSubmitted();
 }
 
+/// OTP 等其他登录路径已拿到 session（repo 层已完成），转交全局状态。
+final class AuthSessionEstablished extends AuthEvent {
+  const AuthSessionEstablished(this.session);
+
+  final Session session;
+
+  @override
+  List<Object?> get props => [session];
+}
+
 final class AuthLogoutRequested extends AuthEvent {
   const AuthLogoutRequested();
 }

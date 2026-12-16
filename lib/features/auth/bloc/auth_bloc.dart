@@ -15,6 +15,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       super(const AuthInitial()) {
     on<AuthStarted>(_onStarted);
     on<AuthLoginSubmitted>(_onLoginSubmitted, transformer: droppable());
+    on<AuthSessionEstablished>(_onSessionEstablished);
     on<AuthLogoutRequested>(_onLogout, transformer: droppable());
     on<AuthSessionInvalidated>(_onInvalidated);
   }
@@ -42,7 +43,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     try {
       final session = await _repo.signInWithMicrosoft();
       if (emit.isDone) return;
-      _logger.info('auth.login_succeeded', {'staffId': session.staff.staffId});
+      _logger.info('auth.login_succeeded', {'staffCode': session.staff.code});
       emit(AuthAuthenticated(session));
     } on ApiException catch (e) {
       if (emit.isDone) return;
@@ -53,6 +54,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(AuthSubmitFailure(e.failure));
       emit(const AuthUnauthenticated());
     }
+  }
+
+  void _onSessionEstablished(
+    AuthSessionEstablished event,
+    Emitter<AuthState> emit,
+  ) {
+    _logger.info('auth.session_established', {
+      'staffCode': event.session.staff.code,
+    });
+    emit(AuthAuthenticated(event.session));
   }
 
   Future<void> _onLogout(

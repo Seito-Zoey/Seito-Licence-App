@@ -32,6 +32,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeToggle => 'Toggle dark / light mode';
 
   @override
+  String get themeTitle => 'Theme / 主題 / 主题';
+
+  @override
+  String get todayJobsDateFmt => 'EEE, MMM d, yyyy';
+
+  @override
   String get btnConfirm => 'Confirm';
 
   @override
@@ -145,6 +151,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String listUpdatedAt(String time) {
     return 'Updated $time';
   }
+
+  @override
+  String get listSyncConfirm => 'Refresh work list?';
 
   @override
   String listPendingCount(int count) {
@@ -664,4 +673,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dlvBackHome => 'Back to today\'s calls';
+
+  @override
+  String get otpVerify => 'Verify & sign in';
+
+  @override
+  String otpSentTo(Object email) {
+    return 'Code sent to $email';
+  }
+
+  @override
+  String get otpCodeLabel => '6-digit code';
+
+  @override
+  String otpResendIn(Object sec) {
+    return 'Resend in ${sec}s';
+  }
+
+  @override
+  String get loginUseMicrosoft => 'Sign in with Microsoft';
+
+  @override
+  String get otpChangeEmail => 'Change email';
+
+  @override
+  String otpDevHint(Object code) {
+    return 'Dev code: $code';
+  }
+
+  @override
+  String get otpSend => 'Send code';
+
+  @override
+  String get otpStaffCodeInvalid => 'Enter a 1–7 digit staff code';
+
+  @override
+  String get otpStaffCodeHint => 'Enter staff code';
+
+  @override
+  String get otpStaffCodeLabel => 'Staff code';
+
+  @override
+  String get loginUseOtp => 'Sign in with email code';
+
+  @override
+  String get otpResend => 'Resend code';
+
+  @override
+  String get otpLoginTitle => 'Sign in with email code';
 }

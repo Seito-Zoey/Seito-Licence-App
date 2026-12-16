@@ -1,6 +1,6 @@
 # 04 - 数据库字段映射（App 模型 ↔ Licence li_* 表）
 
-> 依据 `docs/LI.xml` / `docs/LIC.xml` 的表结构。
+> 依据 `docs/LI.xml` / `docs/LIC.xml` 的表结构；截图确认但 xml 未含的表见 `docs/LIC-supplement.xml`。
 > 状态：**骨架**。field 级映射待 Licence 数据字典（rename.txt：「稍后提供更多 licence 相关资料」）到位后逐行确认，标 `TBD` 的不得臆造。
 > 原则：mobile-api 只读/写既有 `li_*`/`mn_*` 业务表；App 自有数据一律进新增 `mobile_*` 表，不侵入旧表。
 
@@ -8,7 +8,9 @@
 
 | 表 | 用途 | App 对应 |
 |---|---|---|
-| `mn_staff` | 员工主档 | staff 信息、登录后展示姓名/职位 |
+| `mn_staff` | 员工主档（code char(7) 主键、name1/name2、dept/post char(3)、email） | staff 信息、OTP 登录（code→email）、顶栏姓名 |
+| `mn_department` | 部门字典（code char(3)、desc1 英、desc2 中、department_head→mn_staff.code、department_email） | dept 码显示名；维修部 = `SRV`（截图已确认，见 `LIC-supplement.xml`） |
+| `mn_position` | 职位字典（code char(3)、desc1 英、desc2 中） | post 码显示名（截图已确认，见 `LIC-supplement.xml`） |
 | `mn_api_user` | API 用户 | 移动端服务账号（如需） |
 | `li_job_order` / `li_job_order_item` / `li_job_order_file` | 工单头/明细/附件 | 今日 Call 卡片、P05 详情 |
 | `li_service_record` | 维修单头（SR/RM 号） | 提交、P25 列表、P26 详情 |
@@ -63,12 +65,14 @@
 
 ### 新增 mobile_* 表（App 侧独有，后端建）
 
-`mobile_session(staff_id, device_id, access_token_hash, expires_at, revoked)`、
+`mobile_session(staff_code char(7) → mn_staff.code, device_id, access_token_hash, expires_at, revoked)`、
 `sync_operation(op_id PK, device_id, type, payload, client_ts, result, created_at)`、
 `push_token(device_id, channel, token, region)`、`qr_token(token_hash, sr_no, expires_at)`、
 `photo_blob(photo_id, ref, bytes|uri)`、`mobile_audit_log`（或用既有 `li_mobile_audit_log`）。
 
 ## 3. 待 Licence 团队确认清单
+
+0. ~~部门/职位字典~~：`mn_department`、`mn_position` 均已确认（code→desc1 英/desc2 中，SRV=維修部）；`Staff` 以 `deptDesc`/`postDesc`（`shared/domain/bilingual_desc.dart`，desc1+desc2 同传、UI 按语言选）承接后端 join 结果。后续 `li_*` 字典字段沿用 `BilingualDesc`
 
 1. `li_job_order` 的「工作類型=現場支援」「狀態=開放中」「指派員工」对应列
 2. `li_client` 有无经纬度/地区列（决定 geofence 与 region 字段来源）

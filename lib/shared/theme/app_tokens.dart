@@ -19,6 +19,7 @@ abstract final class ControlSize {
   static const appBar = 56.0;
   static const navBar = 80.0;
   static const button = 48.0;
+  static const buttonMd = 40.0;
   static const buttonLarge = 56.0;
   static const input = 48.0;
   static const listItem = 64.0;

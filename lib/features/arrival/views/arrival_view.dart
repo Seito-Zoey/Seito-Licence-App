@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -14,7 +15,8 @@ import '../bloc/arrival_event.dart';
 import '../bloc/arrival_state.dart';
 import '../bloc/geofence_cubit.dart';
 import '../bloc/geofence_state.dart';
-import '../../../shared/widgets/header_actions.dart';
+import '../../../shared/widgets/settings_menu_button.dart';
+import '../../../shared/widgets/confirm_dialog_actions.dart';
 import '../../../shared/widgets/app_back_button.dart';
 
 /// P06 到場確認：地图 + 围栏状态条 + 「確認到達/取消到達」。
@@ -39,7 +41,7 @@ class ArrivalView extends StatelessWidget {
           appBar: AppBar(
             leading: const AppBackButton(),
             title: Text(context.l10n.arrivalTitle),
-            actions: const [HeaderActions()],
+            actions: const [SettingsMenuButton()],
           ),
           body: SafeArea(
             child: Column(
@@ -66,7 +68,7 @@ class _MapArea extends StatelessWidget {
     if (job.shopLat == null || job.shopLng == null) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(Insets.xl),
+          padding: const EdgeInsets.all(Insets.lg),
           child: Text(
             context.l10n.arrivalNoShopLocation,
             textAlign: TextAlign.center,
@@ -134,9 +136,13 @@ class _FencePanel extends StatelessWidget {
                 ),
               ] else
                 FilledButton(
-                  onPressed: canConfirm
-                      ? () => _confirmArrival(context, located)
-                      : null,
+                  // 常可点：不满足围栏条件时点击弹出具体原因，
+                  // 禁用按钮零反馈会让用户误以为页面卡死。
+                  onPressed: arrival is ArrivalSubmitting
+                      ? null
+                      : () => canConfirm
+                            ? _confirmArrival(context, located)
+                            : _showBlockReason(context, geo),
                   child: arrival is ArrivalSubmitting
                       ? const SizedBox(
                           width: 18,
@@ -147,6 +153,15 @@ class _FencePanel extends StatelessWidget {
                         )
                       : Text(context.l10n.arrivalConfirm),
                 ),
+              if (kDebugMode && !arrived) ...[
+                const SizedBox(height: Insets.sm),
+                TextButton.icon(
+                  onPressed: () =>
+                      context.read<GeofenceCubit>().debugSimulate(),
+                  icon: const Icon(Icons.my_location, size: 16),
+                  label: const Text('模擬到店 (debug)'),
+                ),
+              ],
             ],
           ),
         );
@@ -166,21 +181,29 @@ class _FencePanel extends StatelessWidget {
         content: Text(
           dialogContext.l10n.arrivalDialogMessage(located.distanceM.round()),
         ),
+        actionsPadding: EdgeInsets.zero,
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(dialogContext.l10n.btnCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(dialogContext.l10n.arrivalConfirm),
-          ),
+          ConfirmDialogActions(confirmLabel: dialogContext.l10n.arrivalConfirm),
         ],
       ),
     );
     if (confirmed ?? false) {
       bloc.add(ArrivalConfirmRequested(located.position));
     }
+  }
+
+  /// 不满足确认条件时的原因提示（与 _StatusLine 同口径）。
+  void _showBlockReason(BuildContext context, GeofenceState geo) {
+    final l10n = context.l10n;
+    final reason = switch (geo) {
+      GeofenceLocating() => l10n.arrivalLocating,
+      GeofenceUnavailable() => l10n.arrivalGpsDenied,
+      GeofenceLocated(:final lowAccuracy) when lowAccuracy =>
+        l10n.arrivalLowAccuracy,
+      GeofenceLocated(:final distanceM) =>
+        '${l10n.arrivalDistance(distanceM.round())}，${l10n.arrivalOutOfFence}',
+    };
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(reason)));
   }
 }
 

@@ -7,6 +7,8 @@
   "langZhTw": "繁體中文",
   "langZhCn": "简体中文",
   "themeToggle": "切换深色 / 浅色模式",
+  "themeTitle": "主题 / Theme",
+  "todayJobsDateFmt": "yyyy年MM月dd日(EEE)",
   "btnConfirm": "确定",
   "btnCancel": "取消",
   "btnRetry": "重试",
@@ -54,6 +56,7 @@
     }
   },
   "listUpdatedAt": "更新时间 {time}",
+  "listSyncConfirm": "更新工作清单？",
   "@listUpdatedAt": {
     "placeholders": {
       "time": {
@@ -87,7 +90,7 @@
     }
   },
   "jobExpectedArrive": "预计到达：",
-  "jobCreatedAt": "Job create time {time}",
+  "jobCreatedAt": "创建时间 {time}",
   "@jobCreatedAt": {
     "placeholders": {
       "time": {
@@ -336,4 +339,19 @@
   "dlvShareSheet": "分享维修单",
   "dlvDone": "完成",
   "dlvBackHome": "回今日Call"
+,
+  "otpVerify": "验证并登录",
+  "otpSentTo": "验证码已发送至 {email}",
+  "otpCodeLabel": "6 位验证码",
+  "otpResendIn": "{sec} 秒后可重发",
+  "loginUseMicrosoft": "使用 Microsoft 账户登录",
+  "otpChangeEmail": "更改邮箱",
+  "otpDevHint": "开发验证码：{code}",
+  "otpSend": "发送验证码",
+  "otpStaffCodeInvalid": "请输入 1–7 位员工编号", 
+  "otpStaffCodeHint": "请输入员工编号",
+  "otpStaffCodeLabel": "员工编号",
+  "loginUseOtp": "使用邮箱验证码登录",
+  "otpResend": "重新发送验证码",
+  "otpLoginTitle": "邮箱验证码登录"
 }

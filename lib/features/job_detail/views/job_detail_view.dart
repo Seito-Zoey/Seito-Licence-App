@@ -12,7 +12,9 @@ import '../../today_jobs/domain/entities/job_status.dart';
 import '../bloc/job_detail_bloc.dart';
 import '../bloc/job_detail_event.dart';
 import '../bloc/job_detail_state.dart';
-import '../../../shared/widgets/header_actions.dart';
+import '../../../shared/widgets/settings_menu_button.dart';
+import '../../../shared/widgets/bottom_action_bar.dart';
+import '../../../shared/widgets/confirm_dialog_actions.dart';
 import '../../../shared/widgets/app_back_button.dart';
 
 /// P05 工單詳情：READ ONLY 字段 + 「我現在過去/取消前往」。
@@ -42,7 +44,7 @@ class JobDetailView extends StatelessWidget {
           appBar: AppBar(
             leading: const AppBackButton(),
             title: Text(job.jobNo),
-            actions: const [HeaderActions()],
+            actions: const [SettingsMenuButton()],
           ),
           body: SafeArea(
             child: Column(
@@ -83,15 +85,9 @@ class _ConfirmDialog extends StatelessWidget {
     return AlertDialog(
       title: Text(context.l10n.detailGoConfirmTitle),
       content: Text(context.l10n.detailGoConfirmMessage),
+      actionsPadding: EdgeInsets.zero,
       actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(context.l10n.btnCancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text(context.l10n.detailGoConfirm),
-        ),
+        ConfirmDialogActions(confirmLabel: context.l10n.detailGoConfirm),
       ],
     );
   }
@@ -125,15 +121,9 @@ class _ConflictDialog extends StatelessWidget {
             ),
         ],
       ),
+      actionsPadding: EdgeInsets.zero,
       actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(context.l10n.btnCancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text(context.l10n.detailGoConfirm),
-        ),
+        ConfirmDialogActions(confirmLabel: context.l10n.detailGoConfirm),
       ],
     );
   }
@@ -220,8 +210,8 @@ class _FieldList extends StatelessWidget {
   }
 }
 
-/// 底部动作条：
-/// - pending →「我現在過去」（主）+「到場確認」直達（狀態機允許跳過前往）
+/// 底部动作条（PRD 3.3/3.4：pending 只有「我現在過去」，不同时出现到場確認）：
+/// - pending →「我現在過去」（确认弹窗 → enRoute）
 /// - enRoute →「到場確認」（主，进 P06 地图页）+「取消前往」（次）
 /// - onSite 以后交由 P06+ 流程页面，此处不再显示。
 class _DepartBar extends StatelessWidget {
@@ -243,10 +233,6 @@ class _DepartBar extends StatelessWidget {
               ? null
               : () => bloc.add(const JobDetailDepartRequested()),
           child: Text(context.l10n.detailGoNow),
-        ),
-        TextButton(
-          onPressed: busy ? null : goArrival,
-          child: Text(context.l10n.arrivalTitle),
         ),
       ],
       JobStatus.enRoute => [
@@ -271,8 +257,7 @@ class _DepartBar extends StatelessWidget {
     };
     if (buttons.isEmpty) return const SizedBox.shrink();
 
-    return Padding(
-      padding: const EdgeInsets.all(Insets.lg),
+    return BottomActionBar(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

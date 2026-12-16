@@ -60,6 +60,25 @@
 - **内容弹性**：文本、图片、列表、表单，跟随剩余空间伸缩。
 - **容器限宽**：大屏上不要让内容横向拉满，用 `ConstrainedBox(maxWidth: 600~720)` + `Center`。
 
+### 港风间距约定（本项目密度基准）
+
+以香港主流 App（八达通 / iAM Smart / 银行类）的紧凑密度为基准，间距语义固定：
+
+| 语义 | token | 值 | 用在哪 |
+|---|---|---|---|
+| 页面外边距 | `Insets.lg` | 16 | `ListView`/`Padding` 页级四周 |
+| 卡片内边距 | `Insets.md` | 12 | `Card`/装饰 `Container` 的内 `padding` |
+| 区块间隔 | `Insets.lg` | 16 | 相邻区块/字段组之间 |
+| 表单字段间距 | `Insets.md` | 12 | 相邻 `TextField` 之间（`isDense`） |
+| 行间间距 | `Insets.sm` | 8 | 卡片内相邻信息行 |
+| 行内元素间距 | `Insets.xs` | 4 | 图标-文字、标签-值 |
+| 列表项间距 | `Insets.xs`/`sm` | 4/8 | 卡片 `margin: symmetric(vertical)` |
+| 底部动作条 | `BottomActionBar` | — | 页底按钮区统一走该组件（白底+0.6px 顶线） |
+
+校验：页面里出现 `EdgeInsets.all(Insets.lg)` 且是**卡片内** `padding` 即为违规；
+页级 `padding` 用 `lg` 是对的，不要混为一谈。登录/会话页是例外（留白更多，
+`Insets.xl` 允许）。
+
 ### 最小设计 token（没有设计稿时）
 
 先定一套最小 token，放在 `lib/app/ui/`，组件只引用 token，不写字面量：

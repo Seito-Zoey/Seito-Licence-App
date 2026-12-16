@@ -26,7 +26,7 @@ class HardwareCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(Radii.md),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(Insets.lg),
+          padding: const EdgeInsets.all(Insets.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

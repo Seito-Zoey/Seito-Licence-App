@@ -8,7 +8,7 @@ import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../bloc/parts_search_bloc.dart';
 import '../domain/repositories/shop_repository.dart';
-import '../../../shared/widgets/header_actions.dart';
+import '../../../shared/widgets/settings_menu_button.dart';
 import '../../../shared/widgets/app_back_button.dart';
 
 /// P10：零件搜索——中英文名模糊匹配，结果按最少存量升序。
@@ -35,7 +35,7 @@ class _PartsSearchView extends StatelessWidget {
       appBar: AppBar(
         leading: const AppBackButton(),
         title: Text(context.l10n.shopPartsTitle),
-        actions: const [HeaderActions()],
+        actions: const [SettingsMenuButton()],
       ),
       body: SafeArea(
         child: Column(

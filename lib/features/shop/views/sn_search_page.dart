@@ -10,7 +10,7 @@ import '../../../shared/theme/app_tokens.dart';
 import '../bloc/sn_search_bloc.dart';
 import '../domain/repositories/shop_repository.dart';
 import '../widgets/record_tile.dart';
-import '../../../shared/widgets/header_actions.dart';
+import '../../../shared/widgets/settings_menu_button.dart';
 import '../../../shared/widgets/app_back_button.dart';
 
 /// P08：相机扫码或手动输 SN → 最近 5 条维修记录。
@@ -70,12 +70,13 @@ class _SnSearchViewState extends State<_SnSearchView> {
       appBar: AppBar(
         leading: const AppBackButton(),
         title: Text(context.l10n.shopSnTitle),
-        actions: const [HeaderActions()],
+        actions: const [SettingsMenuButton()],
       ),
       body: SafeArea(
         child: Column(
           children: [
-            // 扫码区（mobile_scanner 已限流；防重复提交靠 _scanned 标记）
+            // 扫码区：识别到 SN 只填入输入框，由用户点「確定」再查询
+            //（mobile_scanner 是连续识别，_scanned 作 2s 防抖，避免同一帧反复回填）
             SizedBox(
               height: 200,
               child: ClipRect(
@@ -85,9 +86,7 @@ class _SnSearchViewState extends State<_SnSearchView> {
                     final code = capture.barcodes.firstOrNull?.rawValue;
                     if (code == null || code.isEmpty) return;
                     _scanned = true;
-                    _controller.text = code;
-                    context.read<SnSearchBloc>().add(SnSearchSubmitted(code));
-                    // 2s 后恢复扫码，便于继续扫下一台
+                    setState(() => _controller.text = code);
                     Future.delayed(const Duration(seconds: 2), () {
                       if (mounted) setState(() => _scanned = false);
                     });

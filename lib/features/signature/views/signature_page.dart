@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -19,7 +20,8 @@ import '../../repair/domain/repositories/draft_store.dart';
 import '../../today_jobs/domain/entities/job.dart';
 import '../../today_jobs/domain/repositories/jobs_repository.dart';
 import '../bloc/submit_bloc.dart';
-import '../../../shared/widgets/header_actions.dart';
+import '../../../shared/widgets/settings_menu_button.dart';
+import '../../../shared/widgets/bottom_action_bar.dart';
 import '../../../shared/widgets/app_back_button.dart';
 
 /// P21 客戶簽署：姓名/岗位 + 签名画板 + 100m 围栏复核 → 提交。
@@ -148,7 +150,7 @@ class _SignatureViewState extends State<_SignatureView> {
         appBar: AppBar(
           leading: const AppBackButton(),
           title: Text(context.l10n.signTitle),
-          actions: const [HeaderActions()],
+          actions: const [SettingsMenuButton()],
         ),
         body: SafeArea(
           child: Column(
@@ -164,7 +166,7 @@ class _SignatureViewState extends State<_SignatureView> {
                         isDense: true,
                       ),
                     ),
-                    const SizedBox(height: Insets.sm),
+                    const SizedBox(height: Insets.md),
                     TextField(
                       controller: _roleCtrl,
                       decoration: InputDecoration(
@@ -211,8 +213,7 @@ class _SignatureViewState extends State<_SignatureView> {
                   ],
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.all(Insets.lg),
+              BottomActionBar(
                 child: BlocBuilder<SubmitBloc, SubmitState>(
                   builder: (context, submitState) {
                     final withinFence =
@@ -290,6 +291,17 @@ class _GeofenceHint extends StatelessWidget {
               ),
               const SizedBox(width: 4),
               Text(text, style: TextStyle(color: color, fontSize: 12)),
+              if (kDebugMode &&
+                  !(state is GeofenceLocated && state.withinFence))
+                TextButton(
+                  onPressed: cubit.debugSimulate,
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.only(left: 8),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: const Text('模擬到店 (debug)'),
+                ),
             ],
           ),
         );

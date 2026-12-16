@@ -14,7 +14,8 @@ import '../../repair/domain/entities/draft_hardware.dart';
 import '../../repair/domain/entities/repair_draft.dart';
 import '../../repair/widgets/repair_labels.dart';
 import '../../today_jobs/domain/entities/job.dart';
-import '../../../shared/widgets/header_actions.dart';
+import '../../../shared/widgets/settings_menu_button.dart';
+import '../../../shared/widgets/bottom_action_bar.dart';
 import '../../../shared/widgets/app_back_button.dart';
 
 /// P20 臨時維修單預覽：整单 READ ONLY 渲染
@@ -31,7 +32,7 @@ class PreviewPage extends StatelessWidget {
       appBar: AppBar(
         leading: const AppBackButton(),
         title: Text(context.l10n.signPreviewTitle),
-        actions: const [HeaderActions()],
+        actions: const [SettingsMenuButton()],
       ),
       body: SafeArea(
         child: BlocBuilder<RepairDraftBloc, RepairDraftState>(
@@ -73,8 +74,7 @@ class PreviewPage extends StatelessWidget {
                     ],
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(Insets.lg),
+                BottomActionBar(
                   child: Row(
                     children: [
                       Expanded(

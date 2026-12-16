@@ -17,7 +17,8 @@ import '../bloc/repair_draft_event.dart';
 import '../bloc/repair_draft_state.dart';
 import '../domain/entities/draft_hardware.dart';
 import '../domain/entities/draft_photo.dart';
-import '../../../shared/widgets/header_actions.dart';
+import '../../../shared/widgets/settings_menu_button.dart';
+import '../../../shared/widgets/confirm_dialog_actions.dart';
 import '../../../shared/widgets/app_back_button.dart';
 
 /// P15-19 单件硬件工作页：「相片 / 问题 / 借機記錄」3 tab +
@@ -55,7 +56,7 @@ class HardwareWorkPage extends StatelessWidget {
           appBar: AppBar(
             title: Text(hw?.name ?? context.l10n.repairTitle),
             leading: const AppBackButton(),
-            actions: const [HeaderActions()],
+            actions: const [SettingsMenuButton()],
           ),
           body: SafeArea(
             child: hw == null
@@ -150,16 +151,8 @@ class _WorkBody extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         title: Text(dialogContext.l10n.repairCancelRepair),
         content: Text(dialogContext.l10n.repairPhotoDeleteMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(dialogContext.l10n.btnCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(dialogContext.l10n.btnConfirm),
-          ),
-        ],
+        actionsPadding: EdgeInsets.zero,
+        actions: const [ConfirmDialogActions()],
       ),
     );
     if (confirmed ?? false) {
@@ -297,16 +290,8 @@ class _PhotoRow extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         title: Text(dialogContext.l10n.repairPhotoDeleteTitle),
         content: Text(dialogContext.l10n.repairPhotoDeleteMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(dialogContext.l10n.btnCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(dialogContext.l10n.btnConfirm),
-          ),
-        ],
+        actionsPadding: EdgeInsets.zero,
+        actions: const [ConfirmDialogActions()],
       ),
     );
     if (confirmed ?? false) {
@@ -518,7 +503,7 @@ class _LendsTab extends StatelessWidget {
                 ),
               ),
             ),
-        const Divider(height: Insets.xl),
+        const Divider(height: Insets.lg),
         Row(
           children: [
             Expanded(
@@ -586,16 +571,8 @@ class _LendsTab extends StatelessWidget {
             isDense: true,
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(dialogContext.l10n.btnCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(dialogContext.l10n.btnConfirm),
-          ),
-        ],
+        actionsPadding: EdgeInsets.zero,
+        actions: const [ConfirmDialogActions()],
       ),
     );
     if ((confirmed ?? false) && snCtrl.text.trim().isNotEmpty) {

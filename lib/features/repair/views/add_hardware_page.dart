@@ -12,7 +12,7 @@ import '../../shop/domain/repositories/shop_repository.dart';
 import '../../today_jobs/domain/entities/job.dart';
 import '../bloc/repair_draft_bloc.dart';
 import '../bloc/repair_draft_event.dart';
-import '../../../shared/widgets/header_actions.dart';
+import '../../../shared/widgets/settings_menu_button.dart';
 import '../../../shared/widgets/app_back_button.dart';
 
 /// P13 新增维修硬件：拍/选 Barcode 照片 → 识别 SN →
@@ -94,7 +94,7 @@ class _AddHardwarePageState extends State<AddHardwarePage> {
       appBar: AppBar(
         leading: const AppBackButton(),
         title: Text(context.l10n.repairAddHwTitle),
-        actions: const [HeaderActions()],
+        actions: const [SettingsMenuButton()],
       ),
       body: SafeArea(
         child: ListView(

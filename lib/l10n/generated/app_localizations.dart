@@ -143,6 +143,18 @@ abstract class AppLocalizations {
   /// **'Toggle dark / light mode'**
   String get themeToggle;
 
+  /// No description provided for @themeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme / 主題 / 主题'**
+  String get themeTitle;
+
+  /// No description provided for @todayJobsDateFmt.
+  ///
+  /// In en, this message translates to:
+  /// **'EEE, MMM d, yyyy'**
+  String get todayJobsDateFmt;
+
   /// No description provided for @btnConfirm.
   ///
   /// In en, this message translates to:
@@ -340,6 +352,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Updated {time}'**
   String listUpdatedAt(String time);
+
+  /// No description provided for @listSyncConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh work list?'**
+  String get listSyncConfirm;
 
   /// No description provided for @listPendingCount.
   ///
@@ -1300,6 +1318,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to today\'s calls'**
   String get dlvBackHome;
+
+  /// No description provided for @otpVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify & sign in'**
+  String get otpVerify;
+
+  /// No description provided for @otpSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Code sent to {email}'**
+  String otpSentTo(Object email);
+
+  /// No description provided for @otpCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get otpCodeLabel;
+
+  /// No description provided for @otpResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend in {sec}s'**
+  String otpResendIn(Object sec);
+
+  /// No description provided for @loginUseMicrosoft.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Microsoft'**
+  String get loginUseMicrosoft;
+
+  /// No description provided for @otpChangeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email'**
+  String get otpChangeEmail;
+
+  /// No description provided for @otpDevHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Dev code: {code}'**
+  String otpDevHint(Object code);
+
+  /// No description provided for @otpSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get otpSend;
+
+  /// No description provided for @otpStaffCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a 1–7 digit staff code'**
+  String get otpStaffCodeInvalid;
+
+  /// No description provided for @otpStaffCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter staff code'**
+  String get otpStaffCodeHint;
+
+  /// No description provided for @otpStaffCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff code'**
+  String get otpStaffCodeLabel;
+
+  /// No description provided for @loginUseOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with email code'**
+  String get loginUseOtp;
+
+  /// No description provided for @otpResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code'**
+  String get otpResend;
+
+  /// No description provided for @otpLoginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with email code'**
+  String get otpLoginTitle;
 }
 
 class _AppLocalizationsDelegate

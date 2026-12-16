@@ -15,7 +15,9 @@ import '../domain/entities/repair_draft.dart';
 import '../domain/entities/special_fee.dart';
 import '../widgets/draft_hardware_card.dart';
 import '../widgets/repair_labels.dart';
-import '../../../shared/widgets/header_actions.dart';
+import '../../../shared/widgets/settings_menu_button.dart';
+import '../../../shared/widgets/bottom_action_bar.dart';
+import '../../../shared/widgets/confirm_dialog_actions.dart';
 import '../../../shared/widgets/app_back_button.dart';
 
 /// P12 repair execution: hardware list + special fees + charge name.
@@ -41,7 +43,7 @@ class RepairPage extends StatelessWidget {
           appBar: AppBar(
             leading: const AppBackButton(),
             title: Text('${context.l10n.repairTitle} 路 ${job.jobNo}'),
-            actions: const [HeaderActions()],
+            actions: const [SettingsMenuButton()],
           ),
           body: SafeArea(
             child: switch (state) {
@@ -123,8 +125,7 @@ class _Body extends StatelessWidget {
             ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.all(Insets.lg),
+        BottomActionBar(
           child: FilledButton(
             onPressed: draft.readyForPreview
                 ? () => context.push(
@@ -177,16 +178,8 @@ class _Body extends StatelessWidget {
               ),
             ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(dialogContext.l10n.btnCancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(dialogContext.l10n.btnConfirm),
-            ),
-          ],
+          actionsPadding: EdgeInsets.zero,
+          actions: const [ConfirmDialogActions()],
         ),
       ),
     );

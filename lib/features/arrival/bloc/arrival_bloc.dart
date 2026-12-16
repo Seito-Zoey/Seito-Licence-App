@@ -49,6 +49,8 @@ class ArrivalBloc extends Bloc<ArrivalEvent, ArrivalState> {
         'jobId': _job.jobId,
         'distanceM': distance.round(),
       });
+      // 二次校验拦截也要给 UI 反馈，不能静默吞掉。
+      emit(ArrivalFailure(_job, const Failure(FailureCode.geofenceReject)));
       return;
     }
     emit(ArrivalSubmitting(_job));

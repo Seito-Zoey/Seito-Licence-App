@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Licence DB 补充表定义（LIC.xml 未含，由 DBeaver 截图确认）。
+     列名/外键已确认；length 按字典表惯用值填写，待数据字典核准。
+     确认记录见 docs/04-db-field-mapping.md §3。 -->
+<database>
+    <table name="mn_department" key_name="mn_department_pk">
+        <field name="code" type="char" length="3" key="1">
+            <desc>部门码（SRV=Service Dept/維修部、RDD=R &amp; D、ACC=Account 等）</desc>
+        </field>
+        <field name="desc1" type="varchar" length="200">
+            <desc>英文部门名</desc>
+        </field>
+        <field name="desc2" type="varchar" length="200">
+            <desc>中文部门名</desc>
+        </field>
+        <field name="department_head" type="char" length="7" ref_table="mn_staff" ref_field="code">
+            <desc>部门负责人员工编号</desc>
+        </field>
+        <field name="department_email" type="varchar" length="60">
+            <desc>部门公共邮箱（可空）</desc>
+        </field>
+    </table>
+    <table name="mn_position" key_name="mn_position_pk">
+        <field name="code" type="char" length="3" key="1">
+            <desc>职位码</desc>
+        </field>
+        <field name="desc1" type="varchar" length="200">
+            <desc>英文职位名</desc>
+        </field>
+        <field name="desc2" type="varchar" length="200">
+            <desc>中文职位名</desc>
+        </field>
+    </table>
+</database>

@@ -10,7 +10,7 @@ import '../bloc/shop_records_bloc.dart';
 import '../domain/entities/repair_record.dart';
 import '../domain/repositories/shop_repository.dart';
 import '../widgets/record_tile.dart';
-import '../../../shared/widgets/header_actions.dart';
+import '../../../shared/widgets/settings_menu_button.dart';
 import '../../../shared/widgets/app_back_button.dart';
 
 /// P11：店舖最近 10 条记录，顶部「維修(SR)/裝機(RM)」tab。
@@ -48,7 +48,7 @@ class _ShopRecordsView extends StatelessWidget {
       appBar: AppBar(
         leading: const AppBackButton(),
         title: Text(context.l10n.shopRecordsTitle),
-        actions: const [HeaderActions()],
+        actions: const [SettingsMenuButton()],
       ),
       body: SafeArea(
         child: BlocBuilder<ShopRecordsBloc, ShopRecordsState>(

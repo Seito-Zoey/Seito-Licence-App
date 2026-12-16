@@ -32,6 +32,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get themeToggle => '切換深色 / 淺色模式';
 
   @override
+  String get themeTitle => '主題 / Theme';
+
+  @override
+  String get todayJobsDateFmt => 'yyyy年MM月dd日(EEE)';
+
+  @override
   String get btnConfirm => '確定';
 
   @override
@@ -137,6 +143,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get listSyncConfirm => '更新工作清單？';
+
+  @override
   String listPendingCount(int count) {
     return '待處理 $count';
   }
@@ -159,7 +168,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String jobCreatedAt(String time) {
-    return 'Job create time $time';
+    return '建立時間 $time';
   }
 
   @override
@@ -647,6 +656,54 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dlvBackHome => '回今日Call';
+
+  @override
+  String get otpVerify => '验证并登录';
+
+  @override
+  String otpSentTo(Object email) {
+    return '验证码已发送至 $email';
+  }
+
+  @override
+  String get otpCodeLabel => '6 位验证码';
+
+  @override
+  String otpResendIn(Object sec) {
+    return '$sec 秒后可重发';
+  }
+
+  @override
+  String get loginUseMicrosoft => '使用 Microsoft 账户登录';
+
+  @override
+  String get otpChangeEmail => '更改邮箱';
+
+  @override
+  String otpDevHint(Object code) {
+    return '开发验证码：$code';
+  }
+
+  @override
+  String get otpSend => '发送验证码';
+
+  @override
+  String get otpStaffCodeInvalid => '请输入 1–7 位员工编号';
+
+  @override
+  String get otpStaffCodeHint => '请输入员工编号';
+
+  @override
+  String get otpStaffCodeLabel => '员工编号';
+
+  @override
+  String get loginUseOtp => '使用邮箱验证码登录';
+
+  @override
+  String get otpResend => '重新发送验证码';
+
+  @override
+  String get otpLoginTitle => '邮箱验证码登录';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -673,6 +730,12 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get themeToggle => '切换深色 / 浅色模式';
+
+  @override
+  String get themeTitle => '主题 / Theme';
+
+  @override
+  String get todayJobsDateFmt => 'yyyy年MM月dd日(EEE)';
 
   @override
   String get btnConfirm => '确定';
@@ -780,6 +843,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   }
 
   @override
+  String get listSyncConfirm => '更新工作清单？';
+
+  @override
   String listPendingCount(int count) {
     return '待处理 $count';
   }
@@ -802,7 +868,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String jobCreatedAt(String time) {
-    return 'Job create time $time';
+    return '创建时间 $time';
   }
 
   @override
@@ -1290,6 +1356,54 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get dlvBackHome => '回今日Call';
+
+  @override
+  String get otpVerify => '验证并登录';
+
+  @override
+  String otpSentTo(Object email) {
+    return '验证码已发送至 $email';
+  }
+
+  @override
+  String get otpCodeLabel => '6 位验证码';
+
+  @override
+  String otpResendIn(Object sec) {
+    return '$sec 秒后可重发';
+  }
+
+  @override
+  String get loginUseMicrosoft => '使用 Microsoft 账户登录';
+
+  @override
+  String get otpChangeEmail => '更改邮箱';
+
+  @override
+  String otpDevHint(Object code) {
+    return '开发验证码：$code';
+  }
+
+  @override
+  String get otpSend => '发送验证码';
+
+  @override
+  String get otpStaffCodeInvalid => '请输入 1–7 位员工编号';
+
+  @override
+  String get otpStaffCodeHint => '请输入员工编号';
+
+  @override
+  String get otpStaffCodeLabel => '员工编号';
+
+  @override
+  String get loginUseOtp => '使用邮箱验证码登录';
+
+  @override
+  String get otpResend => '重新发送验证码';
+
+  @override
+  String get otpLoginTitle => '邮箱验证码登录';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -1316,6 +1430,12 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get themeToggle => '切換深色 / 淺色模式';
+
+  @override
+  String get themeTitle => '主題 / Theme';
+
+  @override
+  String get todayJobsDateFmt => 'yyyy年MM月dd日(EEE)';
 
   @override
   String get btnConfirm => '確定';
@@ -1423,6 +1543,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
+  String get listSyncConfirm => '更新工作清單？';
+
+  @override
   String listPendingCount(int count) {
     return '待處理 $count';
   }
@@ -1445,7 +1568,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String jobCreatedAt(String time) {
-    return 'Job create time $time';
+    return '建立時間 $time';
   }
 
   @override
@@ -1933,4 +2056,52 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get dlvBackHome => '回今日Call';
+
+  @override
+  String get otpVerify => '驗證並登入';
+
+  @override
+  String otpSentTo(Object email) {
+    return '驗證碼已發送至 $email';
+  }
+
+  @override
+  String get otpCodeLabel => '6 位數驗證碼';
+
+  @override
+  String otpResendIn(Object sec) {
+    return '$sec 秒後可重發';
+  }
+
+  @override
+  String get loginUseMicrosoft => '使用 Microsoft 帳戶登入';
+
+  @override
+  String get otpChangeEmail => '更改電郵';
+
+  @override
+  String otpDevHint(Object code) {
+    return '開發驗證碼：$code';
+  }
+
+  @override
+  String get otpSend => '發送驗證碼';
+
+  @override
+  String get otpStaffCodeInvalid => '請輸入 1–7 位員工編號';
+
+  @override
+  String get otpStaffCodeHint => '請輸入員工編號';
+
+  @override
+  String get otpStaffCodeLabel => '員工編號';
+
+  @override
+  String get loginUseOtp => '使用電郵驗證碼登入';
+
+  @override
+  String get otpResend => '重新發送驗證碼';
+
+  @override
+  String get otpLoginTitle => '電郵驗證碼登入';
 }

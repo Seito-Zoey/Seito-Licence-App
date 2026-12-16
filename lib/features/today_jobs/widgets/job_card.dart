@@ -52,7 +52,7 @@ class JobCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(Radii.md),
         onTap: removed ? null : onTap,
         child: Container(
-          padding: const EdgeInsets.all(Insets.lg),
+          padding: const EdgeInsets.all(Insets.md),
           decoration: BoxDecoration(
             color: style.surface,
             border: Border.all(color: style.accent, width: 1.2),

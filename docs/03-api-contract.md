@@ -53,12 +53,31 @@ Entra `idToken` 换 App session。**幂等**：同 device 重复登录返回当�
 {
   "accessToken": "...", "refreshToken": "...",
   "expiresAt": "2026-12-15T02:00:00.000Z",   // 恒为次日02:00(HKT)
-  "staff": { "staffId": "S001", "name": "陳大文", "nameEn": "Frankie Chan",
-             "position": "現場支援工程師", "initials": "FC" }
+  // staff 字段与 mn_staff 对齐（docs/LIC.xml）：code 为主键，dept/post 为 3 位码；
+  // deptDesc/postDesc 为后端 join mn_department/mn_position 的双语对（desc1 英 + desc2 中全带，
+  // App 按界面语言选取），可缺省
+  "staff": { "code": "0000001", "name1": "陳大文", "name2": "Frankie Chan",
+             "dept": "SRV", "post": "T01", "email": "frankie.chan@seito.com.hk",
+             "deptDesc": { "desc1": "Service Dept", "desc2": "維修部" },
+             "postDesc": { "desc1": "Field Technician", "desc2": "現場維修技師" } }
 }
 ```
 
 副作用：吊销该 staff 在其他 deviceId 的 session（单设备互踢）。
+
+### POST /auth/otp/send　/　POST /auth/otp/verify
+電郵 OTP 备用登录（`AuthRepository.sendOtp/verifyOtp`）：
+
+```jsonc
+// send req：mn_staff.code char(7)，服务端 padLeft(7,'0') 归一化后查行，向该行 email 发码
+{ "staffCode": "1" }
+// send res.data：devCode 仅联调环境返回，prod 为 null
+{ "staffCode": "0000001", "email": "f***@seito.com.hk", "ttlSec": 300, "resendAfterSec": 60, "devCode": null }
+// verify req/res：码对即按 /auth/login 同型返回 session（同互踢语义）
+{ "staffCode": "0000001", "code": "246810", "deviceId": "uuid" }
+```
+
+错误：员工不存在 → `404100`；码错/过期 → `401100`；发码超频 → `429xxx`（待契约补码段）。
 
 ### POST /auth/logout　/　POST /auth/refresh
 refresh 入参 `{refreshToken, deviceId}`，返回新 `accessToken+expiresAt`；refresh 不重置 02:00 边界。

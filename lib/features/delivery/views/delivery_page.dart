@@ -15,8 +15,9 @@ import '../../today_jobs/domain/entities/job.dart';
 import '../bloc/delivery_bloc.dart';
 import '../domain/entities/delivery_info.dart';
 import '../domain/repositories/delivery_repository.dart';
-import '../../../shared/widgets/header_actions.dart';
+import '../../../shared/widgets/settings_menu_button.dart';
 import '../../../shared/widgets/app_back_button.dart';
+import '../../../shared/widgets/bottom_action_bar.dart';
 
 /// P22-24 發送維修單：JPG 预览 + 时效 QR（倒计时/重签）+
 /// WhatsApp/Email/系统分享。
@@ -71,7 +72,7 @@ class _DeliveryViewState extends State<_DeliveryView> {
       appBar: AppBar(
         leading: const AppBackButton(),
         title: Text(context.l10n.dlvTitle),
-        actions: const [HeaderActions()],
+        actions: const [SettingsMenuButton()],
       ),
       body: SafeArea(
         child: BlocBuilder<DeliveryBloc, DeliveryState>(
@@ -96,10 +97,9 @@ class _DeliveryViewState extends State<_DeliveryView> {
         ),
       ),
       bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(Insets.lg),
+        child: BottomActionBar(
           child: OutlinedButton(
-            onPressed: () => context.go('/today'),
+            onPressed: () => context.go('/'),
             child: Text(context.l10n.dlvBackHome),
           ),
         ),
@@ -136,7 +136,7 @@ class _Ready extends StatelessWidget {
             onTap: () =>
                 SharePlus.instance.share(ShareParams(text: info.jpgUrl)),
             child: Padding(
-              padding: const EdgeInsets.all(Insets.lg),
+              padding: const EdgeInsets.all(Insets.md),
               child: Row(
                 children: [
                   Icon(Icons.image_outlined, color: colors.info, size: 28),
@@ -160,7 +160,7 @@ class _Ready extends StatelessWidget {
         _SectionLabel(context.l10n.dlvQrTitle),
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(Insets.lg),
+            padding: const EdgeInsets.all(Insets.md),
             child: Column(
               children: [
                 Center(

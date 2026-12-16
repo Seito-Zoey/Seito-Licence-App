@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -9,6 +9,7 @@ import '../features/auth/bloc/auth_bloc.dart';
 import '../features/auth/bloc/auth_state.dart';
 import '../features/auth/domain/entities/session.dart';
 import '../features/auth/views/login_page.dart';
+import '../features/auth/views/otp_login_page.dart';
 import '../features/auth/views/session_expired_page.dart';
 import '../shared/logging/app_logger.dart';
 import '../features/delivery/views/delivery_page.dart';
@@ -33,14 +34,18 @@ import 'home_shell.dart';
 
 /// 路由表 + 登录守卫：Auth 状态变化即时重定向。
 /// - 未登录 → /login；互踢/02:00 → /session-expired；已登录离开登录页 → /
+final _rootNavigatorKey = GlobalKey<NavigatorState>();
+
 GoRouter createRouter(AuthBloc authBloc) {
   return GoRouter(
+    navigatorKey: _rootNavigatorKey,
     initialLocation: '/',
     refreshListenable: _BlocStreamListenable(authBloc.stream),
     redirect: (context, state) {
       final auth = authBloc.state;
       final loc = state.matchedLocation;
-      final onAuthPage = loc == '/login' || loc.startsWith('/session-expired');
+      final onAuthPage =
+          loc.startsWith('/login') || loc.startsWith('/session-expired');
 
       return switch (auth) {
         AuthAuthenticated() => onAuthPage ? '/' : null,
@@ -52,7 +57,11 @@ GoRouter createRouter(AuthBloc authBloc) {
       };
     },
     routes: [
-      GoRoute(path: '/login', builder: (_, _) => const LoginPage()),
+      GoRoute(
+        path: '/login',
+        builder: (_, _) => const LoginPage(),
+        routes: [GoRoute(path: 'otp', builder: (_, _) => const OtpLoginPage())],
+      ),
       GoRoute(
         path: '/session-expired',
         builder: (_, state) => SessionExpiredPage(
@@ -67,112 +76,103 @@ GoRouter createRouter(AuthBloc authBloc) {
         branches: [
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: '/',
-                builder: (_, _) => const TodayJobsPage(),
-                routes: [
-                  GoRoute(
-                    path: 'job/:id',
-                    builder: (_, state) =>
-                        JobDetailPage(job: state.extra as Job),
-                    routes: [
-                      GoRoute(
-                        path: 'arrive',
-                        builder: (_, state) =>
-                            ArrivalPage(job: state.extra as Job),
-                      ),
-                      // P12-19 维修子树：ShellRoute 共享同一个 RepairDraftBloc
-                      ShellRoute(
-                        builder: (context, state, child) => BlocProvider(
-                          create: (context) => RepairDraftBloc(
-                            jobId: state.pathParameters['id']!,
-                            draftStore: context.read<DraftStore>(),
-                            logger: context.read<AppLogger>(),
-                          )..add(const RepairDraftStarted()),
-                          child: child,
-                        ),
-                        routes: [
-                          GoRoute(
-                            path: 'repair',
-                            builder: (_, state) =>
-                                RepairPage(job: state.extra as Job),
-                            routes: [
-                              GoRoute(
-                                path: 'add',
-                                builder: (_, state) =>
-                                    AddHardwarePage(job: state.extra as Job),
-                              ),
-                              GoRoute(
-                                path: 'hw/:hwId',
-                                builder: (_, state) => HardwareWorkPage(
-                                  jobId: state.pathParameters['id']!,
-                                  hardwareLocalId:
-                                      state.pathParameters['hwId']!,
-                                ),
-                              ),
-                              GoRoute(
-                                path: 'preview',
-                                builder: (_, state) =>
-                                    PreviewPage(job: state.extra as Job),
-                              ),
-                              GoRoute(
-                                path: 'sign',
-                                builder: (_, state) =>
-                                    SignaturePage(job: state.extra as Job),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      GoRoute(
-                        path: 'shop',
-                        builder: (_, state) =>
-                            ShopPage(job: state.extra as Job),
-                        routes: [
-                          GoRoute(
-                            path: 'sn',
-                            builder: (_, state) => SnSearchPage(
-                              jobId: state.pathParameters['id'],
-                              initialSn: state.extra as String?,
-                            ),
-                          ),
-                          GoRoute(
-                            path: 'parts',
-                            builder: (_, _) => const PartsSearchPage(),
-                          ),
-                          GoRoute(
-                            path: 'records',
-                            builder: (_, state) {
-                              final job = state.extra as Job;
-                              return ShopRecordsPage(
-                                clientCode: job.clientCode ?? job.jobId,
-                                jobId: state.pathParameters['id'],
-                              );
-                            },
-                          ),
-                          GoRoute(
-                            path: 'record/:recordId',
-                            builder: (_, state) => RepairRecordPage(
-                              recordId: state.pathParameters['recordId']!,
-                            ),
-                          ),
-                        ],
-                      ),
-                      GoRoute(
-                        path: 'delivery',
-                        builder: (_, state) =>
-                            DeliveryPage(job: state.extra as Job),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+              GoRoute(path: '/', builder: (_, _) => const TodayJobsPage()),
             ],
           ),
           StatefulShellBranch(
             routes: [
               GoRoute(path: '/orders', builder: (_, _) => const OrdersPage()),
             ],
+          ),
+        ],
+      ),
+      // 整棵工单子树是顶级路由：天然在根 navigator 全屏渲染、不带底部 tab。
+      // 注意：不要嵌进 shell 分支再加 parentNavigatorKey——
+      // go_router 17.x 下这种结构的子路由 push 会被静默吞掉。
+      GoRoute(
+        path: '/job/:id',
+        builder: (_, state) => JobDetailPage(job: state.extra as Job),
+        routes: [
+          GoRoute(
+            path: 'arrive',
+            builder: (_, state) => ArrivalPage(job: state.extra as Job),
+          ),
+          // P12-19 维修子树：ShellRoute 共享同一个 RepairDraftBloc
+          ShellRoute(
+            builder: (context, state, child) => BlocProvider(
+              create: (context) => RepairDraftBloc(
+                jobId: state.pathParameters['id']!,
+                draftStore: context.read<DraftStore>(),
+                logger: context.read<AppLogger>(),
+              )..add(const RepairDraftStarted()),
+              child: child,
+            ),
+            routes: [
+              GoRoute(
+                path: 'repair',
+                builder: (_, state) => RepairPage(job: state.extra as Job),
+                routes: [
+                  GoRoute(
+                    path: 'add',
+                    builder: (_, state) =>
+                        AddHardwarePage(job: state.extra as Job),
+                  ),
+                  GoRoute(
+                    path: 'hw/:hwId',
+                    builder: (_, state) => HardwareWorkPage(
+                      jobId: state.pathParameters['id']!,
+                      hardwareLocalId: state.pathParameters['hwId']!,
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'preview',
+                    builder: (_, state) => PreviewPage(job: state.extra as Job),
+                  ),
+                  GoRoute(
+                    path: 'sign',
+                    builder: (_, state) =>
+                        SignaturePage(job: state.extra as Job),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          GoRoute(
+            path: 'shop',
+            builder: (_, state) => ShopPage(job: state.extra as Job),
+            routes: [
+              GoRoute(
+                path: 'sn',
+                builder: (_, state) => SnSearchPage(
+                  jobId: state.pathParameters['id'],
+                  initialSn: state.extra as String?,
+                ),
+              ),
+              GoRoute(
+                path: 'parts',
+                builder: (_, _) => const PartsSearchPage(),
+              ),
+              GoRoute(
+                path: 'records',
+                builder: (_, state) {
+                  final job = state.extra as Job;
+                  return ShopRecordsPage(
+                    clientCode: job.clientCode ?? job.jobId,
+                    jobId: state.pathParameters['id'],
+                  );
+                },
+              ),
+              GoRoute(
+                path: 'record/:recordId',
+                builder: (_, state) => RepairRecordPage(
+                  recordId: state.pathParameters['recordId']!,
+                ),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: 'delivery',
+            builder: (_, state) => DeliveryPage(job: state.extra as Job),
           ),
         ],
       ),

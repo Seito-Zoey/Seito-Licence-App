@@ -8,6 +8,7 @@ import 'package:seito_licence_app/features/today_jobs/domain/entities/job.dart';
 import 'package:seito_licence_app/features/today_jobs/domain/entities/job_category.dart';
 import 'package:seito_licence_app/features/today_jobs/domain/entities/job_status.dart';
 import 'package:seito_licence_app/features/today_jobs/domain/repositories/jobs_repository.dart';
+import 'package:seito_licence_app/shared/error/failure.dart';
 import 'package:test/test.dart';
 
 class _MockJobsRepository extends Mock implements JobsRepository {}
@@ -62,10 +63,13 @@ void main() {
   );
 
   blocTest<ArrivalBloc, ArrivalState>(
-    'confirm beyond 100m is rejected without calling repo',
+    'confirm beyond 100m emits geofenceReject without calling repo',
     build: () => build(_job('J1')),
     act: (bloc) => bloc.add(const ArrivalConfirmRequested(_far)),
-    expect: () => <ArrivalState>[],
+    expect: () => [
+      isA<ArrivalFailure>()
+          .having((s) => s.failure.code, 'code', FailureCode.geofenceReject),
+    ],
     verify: (_) => verifyNever(
         () => repo.arrive(any(), lat: any(named: 'lat'), lng: any(named: 'lng'))),
   );

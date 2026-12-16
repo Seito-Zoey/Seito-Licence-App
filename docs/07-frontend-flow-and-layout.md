@@ -37,29 +37,33 @@
 ## 3. 页面 ↔ 路由 ↔ Bloc ↔ 文件 对照表
 
 路由根：`/`（主頁 tab）、`/orders`（工單 tab）为 StatefulShellRoute 两个 branch；
-`/job/:id` 挂在主頁 branch 下。`extra` 传 `Job` / `String` 对象引用。
+`/job/:id` 整棵子树是**顶级路由**（与 shell 平级、天然根 navigator）——深层页
+全屏覆盖、不带底部 tab（返回仍 `context.pop()` 回主頁）。
+⚠️ 不要把 `job/:id` 嵌回 shell 分支再加 `parentNavigatorKey`：go_router 17.x 下
+该结构的子路由 `context.push` 会被静默吞掉（location 不变、无异常）。
+`extra` 传 `Job` / `String` 对象引用。
 
 | PRD | 页面 | 路由 | Bloc/Cubit | 主要文件 | 状态 |
 |-----|------|------|-----------|---------|------|
-| P01-03 | 登录 / 会话失效 | `/login`、`/session-expired?reason=` | `AuthBloc`（全局，di.dart） | `features/auth/views/login_page.dart` `session_expired_page.dart` | ✅ 骨架（Entra 接 fake） |
+| P01-03 | 登录 / 会话失效 | `/login`、`/session-expired?reason=` | `AuthBloc`（全局） | `features/auth/views/login_{page,view}.dart`、`session_expired_page.dart` | ✅ 双按钮，主操作=电邮 OTP |
+| P01b | 電郵 OTP 独立页 | `/login/otp` | `OtpLoginCubit`（页面级）+ `AuthBloc` | `features/auth/views/otp_login_{page,view}.dart`、`otp_login_form.dart`、`bloc/otp_login_{cubit,state}.dart` | ✅ mock：员工编号补零查 mn_staff.email |
 | P04 | 今日 Call 清单 | `/` | `TodayJobsBloc`（全局） | `today_jobs/views/*`、`widgets/job_card.dart` | ✅ 5 色卡片+统计+同步 |
 | P05 | 工單詳情 | `/job/:id` | `JobDetailBloc` | `job_detail/views/*` | ✅ depart/cancelDepart + 1h 冲突 |
-| P06 | 到場確認（地图+100m） | `/job/:id/arrive` | `ArrivalBloc` + `GeofenceCubit` | `arrival/views/*`、`shared/map/shop_map_view.dart` | ✅ Google 通道；AMap 占位 |
+| P06 | 到場確認（地图+100m） | `/job/:id/arrive` | `ArrivalBloc` + `GeofenceCubit` | `arrival/views/*`、`shared/map/shop_map_view.dart` | ✅ Google 通道；AMap 占位；debug 模拟到店 |
 | P07 | 店舖硬件列表 | `/job/:id/shop` | `ShopHardwareBloc` | `shop/views/shop_page.dart` | ✅ |
 | P08 | SN 扫码查记录 | `/job/:id/shop/sn` | `SnSearchBloc` | `shop/views/sn_search_page.dart` | ✅ 扫码+手动 |
 | P09 | 維修單唯读详情 | `/job/:id/shop/record/:recordId` | `RecordDetailCubit` | `shop/views/repair_record_page.dart` | ✅ |
 | P10 | 零件搜索 | `/job/:id/shop/parts` | `PartsSearchBloc`（debounce） | `shop/views/parts_search_page.dart` | ✅ 最少存量升序 |
 | P11 | 店舖維修記錄 | `/job/:id/shop/records` | `ShopRecordsBloc` | `shop/views/shop_records_page.dart` | ✅ SR/RM tab |
-| P12 | 維修执行主页 | `/job/:id/repair`（拟） | `RepairDraftBloc` | `repair/bloc/*`（页面待写） | 🟡 领域+Bloc 完成 |
-| P13 | 新增硬件（拍条码） | `/job/:id/repair/add`（拟） | `RepairDraftBloc` 复用 | 待写 | 🔵 |
-| P14 | Seito Equipment 处理 | `/job/:id/repair/seito`（拟） | `RepairDraftBloc` | 待写 | 🔵 |
-| P15-19 | 硬件维修（相片/问题/借機 3 tab） | `/job/:id/repair/hw/:hwId`（拟） | `RepairDraftBloc` | 待写 | 🔵 |
-| P20 | 臨時維修工單预览 | `/job/:id/repair/preview`（拟） | `RepairDraftBloc` | 待写 | 🔵 |
-| P21 | 客戶簽署（100m 复核） | `/job/:id/sign`（拟） | `SignatureBloc` + `GeofenceCubit` 复用 | 待写 | 🔵 |
+| P12 | 維修执行主页 | `/job/:id/repair` | `RepairDraftBloc`（ShellRoute 共享） | `repair/views/repair_page.dart` | ✅ 草稿 autosave |
+| P13 | 新增硬件（拍条码） | `/job/:id/repair/add` | `RepairDraftBloc` 复用 | `repair/views/add_hardware_page.dart` | ✅ |
+| P14-19 | 硬件维修（相片/问题/借機） | `/job/:id/repair/hw/:hwId` | `RepairDraftBloc` | `repair/views/hardware_work_page.dart` | ✅ 4 类拍照 + 5 问题栏 |
+| P20 | 臨時維修工單预览 | `/job/:id/repair/preview` | `RepairDraftBloc` | `signature/views/preview_page.dart` | ✅ |
+| P21 | 客戶簽署（100m 复核） | `/job/:id/repair/sign` | `SubmitBloc` + `GeofenceCubit` 复用 | `signature/views/signature_page.dart` | ✅ debug 模拟到店 |
 | P22 | 完成卡（回今日清单） | `/` | `TodayJobsBloc` | `job_card.dart` 绿色态 | ✅ |
-| P23 | 發送維修單（WhatsApp/Email/QR） | `/job/:id/deliver`（拟） | `DeliveryBloc` | 待写 | 🔵 |
-| P24 | JPG 排版 | （P23 内生成） | — | 后端渲染，App 只触发 | 🔵 后端 puppeteer |
-| P25 | 底部工單 tab 最近 10 单 | `/orders` | `OrdersBloc`（待写） | `orders/views/orders_page.dart` | 🟡 占位 |
+| P23 | 發送維修單（WhatsApp/Email/QR） | `/job/:id/delivery` | `DeliveryBloc` | `delivery/views/delivery_page.dart` | ✅ 时效 QR + 双通道 |
+| P24 | JPG 排版 | （P23 内生成） | — | 后端渲染，App 只触发 | ✅ 前端触发面完成 |
+| P25 | 底部工單 tab | `/orders` | `OrdersBloc`（待写） | `orders/views/orders_page.dart` | 🟡 占位 |
 | P26 | 維修單唯读详情 | `/orders/:id`（拟） | 复用 `RecordDetailCubit` 形态 | 待写 | 🔵 |
 
 ✅ 已实现 · 🟡 部分 · 🔵 未开始
@@ -97,7 +101,7 @@ busy 时按钮 `onPressed: null` + 18px `CircularProgressIndicator.adaptive(stro
 ### 4.4 三态必须齐全
 
 加载（CircularProgressIndicator.adaptive 居中）、空态（一句说明文案）、失败（错误文案 + btn.retry）。
-SnackBar 错误统一 `context.messageFor(failure.code)`（FailureL10n 穷举）。
+SnackBar 错误统一 `context.messageForFailure(failure)`（含未识别信封码带原始码兜底，见 `docs/08`）。
 
 ### 4.5 弹窗规范
 
@@ -117,7 +121,52 @@ SnackBar 错误统一 `context.messageFor(failure.code)`（FailureL10n 穷举）
 - 全局状态（会话、工单列表、PushSource、PositionSource）在 `di.dart` `MultiRepositoryProvider/MultiBlocProvider` 装配；
   页面级 Bloc 在各自 `*_page.dart` 的 `BlocProvider(create:)`。
 
-## 6. 测试布局
+## 6. 全局共享组件（AppBar 统一挂载）
+
+| 组件 | 文件 | 作用 |
+|------|------|------|
+| `SettingsMenuButton` | `shared/widgets/settings_menu_button.dart` | ⚙ → 设置下拉（语言三选打勾 + 黑夜模式切换）；**所有深层页** `actions: const [SettingsMenuButton()]`；条目定义 `settingsMenuEntries`、动作分发 `handleSettingsMenuSelection` 供账户菜单复用 |
+| `HeaderActions` | `shared/widgets/header_actions.dart` | `LanguageSwitch + ThemeModeButton` 一行；**仅登录页/OTP 页**（未登录态无菜单） |
+| `LanguageSwitch` | `shared/widgets/language_switch.dart` | 图标 → 展开「繁/简/EN」胶囊；选中=白底主题色字，未选中=透明底白字（随 `IconTheme`）；走 `LocaleCubit` 持久化 `app.locale` |
+| `ThemeModeButton` | `shared/widgets/theme_mode_button.dart` | 普通 ↔ 黑夜二态切换；`ThemeModeCubit` 持久化 `app.theme_mode`（默认 system） |
+| `AccountActions` | `shared/widgets/account_actions.dart` | 员工姓名 + ⚙ → 账户菜单（initials 头像/姓名（code）/部门·职位双语名 + 语言 + 主题 + 登出）；**只挂两个主 tab**（今日Call、工單） |
+| `AppBackButton` | `shared/widgets/app_back_button.dart` | Material `←`（`Icons.arrow_back`）返回键；**所有深层页** `leading: const AppBackButton()`；根页不挂 |
+
+深色主题：`AppThemeColors.dark` 为真调色板（`gray850/950` 背景、dark 语义面、文字色反转），
+新增语义色必须同时补 light/dark 两套。PRD 统一主题：Header `navy800 #0F3557`、
+页面背景 `gray50 #F4F7FA`、卡片 `surface #FFFFFF` + `border` 细边 + `Radii.md(12)` 圆角、
+主按钮 `blue600 #0D63A5`、次按钮白底蓝框（`OutlinedButtonTheme`）、危险 `red600 #D32F2F`；
+登录/OTP 页同为 `colors.background` + 白卡，`HeaderActions` 直接取默认图标色（浅色底深字、深色底白字）。
+
+## 7. 登录双路径与会话
+
+- **统一入口**：`/login`→`LoginPage`——卡内两按钮：**主按钮電郵 OTP**（`FilledButton`→`/login/otp`）、
+  次按钮 Microsoft（`OutlinedButton`→`AuthBloc.AuthLoginSubmitted`）；后续可只保留一种方式。
+- **電郵 OTP（默认方式）**：`/login/otp`→`OtpLoginPage` 页面级 `OtpLoginCubit`，表单主体为
+  共享 `OtpLoginForm`（`otp_login_form.dart`）：
+  1. 输入 `mn_staff.code`（`char(7)`，repo 内 `trim().padLeft(7,'0')` 归一化，输入侧 `digitsOnly`+maxLength 7）；
+  2. `repo.sendOtp(code)` 按 code 查 mn_staff 行、向其 `email` 发码，返回 `OtpChallenge{staffCode,email,ttlSec,resendAfterSec,devCode}`；
+  3. 输 6 位码 → `repo.verifyOtp(code)` → `Session` → `AuthBloc.AuthSessionEstablished(session)` → router redirect。
+- **Entra ID（备用分段）**：`AuthBloc.AuthLoginSubmitted`→`repo.signInWithMicrosoft()`。
+  - `devCode` 仅 MOCK/联调返回（fake 固定 `246810`，界面黄字显示），真后端为 null。
+  - mock 员工表：`0000001`→陳大文、`0000002`→李志明（`fake_auth_repository.dart::_staffByCode`，
+    `Staff` 字段与 mn_staff 对齐：`code`/`name1`/`name2`/`dept`/`post`/`email`）。
+  - 冷却 `resendAfterSec=60`、有效期 `ttlSec=300` 由 challenge 下发；view 1s 定时器刷新倒计时。
+- 两条路径共用 `AuthBloc`；redirect 守卫按 `loc.startsWith('/login')` 判定 auth 页族。
+
+## 8. 平台配置备忘（改代码易漏）
+
+- **AndroidManifest**：`INTERNET`（release 必需）、`ACCESS_FINE/COARSE_LOCATION`（geolocator 围栏）、
+  `CAMERA`（维修拍照）、`POST_NOTIFICATIONS`（API 33+ FCM）、`android:label="Seito Licence"`。
+- **Info.plist**：`NSLocationWhenInUseUsageDescription`、`NSCameraUsageDescription`、
+  `NSPhotoLibraryUsageDescription`（image_picker）、`CFBundleDisplayName=Seito Licence`。
+- **图标**：`tool/generate_app_icon.ps1`（.NET System.Drawing，文件须 UTF-8 **带 BOM**）；
+  navy `#0F3557` 底 + 白色两行「Seito Licence」；静态图标文字限宽 78%，adaptive 前景限宽 56%（66% 安全区内）。
+  改色：脚本 `$bg` + `android/.../values/ic_launcher_background.xml` 两处同步。
+- **调试钩子**（`kDebugMode` 包住，release 自动剔除）：到达页/签署页「模擬到店 (debug)」→
+  `GeofenceCubit.debugSimulate()`（注入目标点定位并锁死后续真实流），用于无 GPS/不在围栏内时走通 P06/P21。
+
+## 9. 测试布局
 
 ```
 test/

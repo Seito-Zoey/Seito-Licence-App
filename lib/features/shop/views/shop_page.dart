@@ -10,7 +10,8 @@ import '../../today_jobs/domain/entities/job.dart';
 import '../bloc/shop_hardware_bloc.dart';
 import '../domain/repositories/shop_repository.dart';
 import '../widgets/hardware_card.dart';
-import '../../../shared/widgets/header_actions.dart';
+import '../../../shared/widgets/settings_menu_button.dart';
+import '../../../shared/widgets/bottom_action_bar.dart';
 import '../../../shared/widgets/app_back_button.dart';
 
 /// P07 店舖中枢页：硬件列表 + P08/P10/P11 入口。
@@ -44,7 +45,7 @@ class _ShopView extends StatelessWidget {
       appBar: AppBar(
         leading: const AppBackButton(),
         title: Text(job.shopName),
-        actions: const [HeaderActions()],
+        actions: const [SettingsMenuButton()],
       ),
       body: SafeArea(
         child: Column(
@@ -69,7 +70,10 @@ class _ShopView extends StatelessWidget {
                   _EntryButton(
                     icon: Icons.history,
                     label: context.l10n.shopRecordsTitle,
-                    onTap: () => context.push('/job/${job.jobId}/shop/records'),
+                    onTap: () => context.push(
+                      '/job/${job.jobId}/shop/records',
+                      extra: job,
+                    ),
                   ),
                 ],
               ),
@@ -113,8 +117,7 @@ class _ShopView extends StatelessWidget {
                 },
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(Insets.lg),
+            BottomActionBar(
               child: FilledButton(
                 onPressed: () =>
                     context.push('/job/${job.jobId}/repair', extra: job),
