@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/widgets/app_top_bar.dart';
 import 'package:intl/intl.dart';
 
 import '../../../shared/l10n/l10n_x.dart';
@@ -77,30 +76,28 @@ class _TodayJobsViewState extends State<TodayJobsView> {
       localeName,
     ).format(DateTime.now());
 
-    return Scaffold(
-      appBar: const AppTopBar(),
-      body: SafeArea(
-        child: Column(
-          children: [
-            if (pendingUploads > 0)
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Insets.lg,
-                  vertical: Insets.sm,
-                ),
-                color: colors.warningSurface,
-                child: Text(
-                  context.l10n.listPendingSync(pendingUploads),
-                  style: TextStyle(color: colors.warning, fontSize: 12),
-                ),
+    return SafeArea(
+      child: Column(
+        children: [
+          if (pendingUploads > 0)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(
+                horizontal: Insets.lg,
+                vertical: Insets.sm,
               ),
-            Expanded(
-              child: RefreshIndicator(
-                onRefresh: onRefresh,
-                child: ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(Insets.lg),
+              color: colors.warningSurface,
+              child: Text(
+                context.l10n.listPendingSync(pendingUploads),
+                style: TextStyle(color: colors.warning, fontSize: 12),
+              ),
+            ),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: onRefresh,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(Insets.lg),
                 children: [
                   Center(
                     child: Text(
@@ -149,30 +146,30 @@ class _TodayJobsViewState extends State<TodayJobsView> {
                     ],
                   ),
                   const SizedBox(height: Insets.sm),
-  //                   Wrap(
-  //                     spacing: Insets.sm,
-  //                     runSpacing: Insets.sm,
-  //                     children: [
-  //                       _CategoryChip(
-  //                         label: '${context.l10n.listFilterAll} ${jobs.length}',
-  //                         accent: colors.primary,
-  //                         surface: colors.surface,
-  //                         selected: _filter == null,
-  //                         onTap: () => setState(() => _filter = null),
-  //                       ),
-  //                       for (final category in JobCategory.values)
-  //                         _CategoryChip(
-  //                           label:
-  //                               '${_categoryLabel(context, category)} '
-  //                               '${jobs.where((job) => job.category == category).length}',
-  //                           accent: jobCategoryStyle(colors, category).accent,
-  //                           surface: jobCategoryStyle(colors, category).surface,
-  //                           selected: _filter == category,
-  //                           onTap: () => setState(() => _filter = category),
-  //                         ),
-  //                     ],
-  //                   ),
-  //
+                  //                   Wrap(
+                  //                     spacing: Insets.sm,
+                  //                     runSpacing: Insets.sm,
+                  //                     children: [
+                  //                       _CategoryChip(
+                  //                         label: '${context.l10n.listFilterAll} ${jobs.length}',
+                  //                         accent: colors.primary,
+                  //                         surface: colors.surface,
+                  //                         selected: _filter == null,
+                  //                         onTap: () => setState(() => _filter = null),
+                  //                       ),
+                  //                       for (final category in JobCategory.values)
+                  //                         _CategoryChip(
+                  //                           label:
+                  //                               '${_categoryLabel(context, category)} '
+                  //                               '${jobs.where((job) => job.category == category).length}',
+                  //                           accent: jobCategoryStyle(colors, category).accent,
+                  //                           surface: jobCategoryStyle(colors, category).surface,
+                  //                           selected: _filter == category,
+                  //                           onTap: () => setState(() => _filter = category),
+                  //                         ),
+                  //                     ],
+                  //                   ),
+                  //
                   const SizedBox(height: Insets.lg),
                   if (visibleJobs.isEmpty)
                     Padding(
@@ -190,11 +187,10 @@ class _TodayJobsViewState extends State<TodayJobsView> {
                       const SizedBox(height: Insets.md),
                     ],
                 ],
-                ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

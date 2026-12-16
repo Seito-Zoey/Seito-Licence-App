@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../shared/error/failure.dart';
 import '../../../shared/l10n/failure_l10n.dart';
+import '../../../shared/widgets/app_top_bar.dart';
 import '../../../shared/widgets/failure_snack_bar.dart';
 import '../../../shared/l10n/l10n_x.dart';
 import '../../notifications/bloc/notifications_cubit.dart';
@@ -56,39 +57,42 @@ class _TodayJobsPageState extends State<TodayJobsPage> {
         final failure = (state as TodayJobsLoadSuccess).failure!;
         showFailureSnackBar(context, failure);
       },
-      builder: (context, state) => switch (state) {
-        TodayJobsInitial() || TodayJobsLoadInProgress() => const _Loading(),
-        TodayJobsLoadFailure(:final failure) => _Failure(failure: failure),
-        TodayJobsLoadSuccess(
-          :final jobs,
-          :final stats,
-          :final syncedAt,
-          :final isSyncing,
-          :final pendingUploads,
-        ) =>
-          TodayJobsView(
-            jobs: jobs,
-            stats: stats,
-            syncedAt: syncedAt,
-            isSyncing: isSyncing,
-            pendingUploads: pendingUploads,
-            onSync: () => context.read<TodayJobsBloc>().add(
-              const TodayJobsSyncRequested(),
+      builder: (context, state) => Scaffold(
+        appBar: const AppTopBar(),
+        body: switch (state) {
+          TodayJobsInitial() || TodayJobsLoadInProgress() => const _Loading(),
+          TodayJobsLoadFailure(:final failure) => _Failure(failure: failure),
+          TodayJobsLoadSuccess(
+            :final jobs,
+            :final stats,
+            :final syncedAt,
+            :final isSyncing,
+            :final pendingUploads,
+          ) =>
+            TodayJobsView(
+              jobs: jobs,
+              stats: stats,
+              syncedAt: syncedAt,
+              isSyncing: isSyncing,
+              pendingUploads: pendingUploads,
+              onSync: () => context.read<TodayJobsBloc>().add(
+                const TodayJobsSyncRequested(),
+              ),
+              onRefresh: () async {
+                final bloc = context.read<TodayJobsBloc>();
+                final done = bloc.stream.firstWhere(
+                  (s) => s is TodayJobsLoadSuccess && !s.isSyncing,
+                );
+                bloc.add(const TodayJobsSyncRequested());
+                await done.timeout(
+                  const Duration(seconds: 15),
+                  onTimeout: () => bloc.state,
+                );
+              },
+              onJobTap: (job) => context.push('/job/${job.jobId}', extra: job),
             ),
-            onRefresh: () async {
-              final bloc = context.read<TodayJobsBloc>();
-              final done = bloc.stream.firstWhere(
-                (s) => s is TodayJobsLoadSuccess && !s.isSyncing,
-              );
-              bloc.add(const TodayJobsSyncRequested());
-              await done.timeout(
-                const Duration(seconds: 15),
-                onTimeout: () => bloc.state,
-              );
-            },
-            onJobTap: (job) => context.push('/job/${job.jobId}', extra: job),
-          ),
-      },
+        },
+      ),
     );
   }
 }
@@ -98,7 +102,7 @@ class _Loading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
+      const Center(child: CircularProgressIndicator.adaptive());
 }
 
 class _Failure extends StatelessWidget {
@@ -109,23 +113,21 @@ class _Failure extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              context.messageForFailure(failure),
-              style: TextStyle(color: colors.textRegular),
-            ),
-            const SizedBox(height: Insets.lg),
-            OutlinedButton(
-              onPressed: () =>
-                  context.read<TodayJobsBloc>().add(const TodayJobsStarted()),
-              child: Text(context.l10n.btnRetry),
-            ),
-          ],
-        ),
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            context.messageForFailure(failure),
+            style: TextStyle(color: colors.textRegular),
+          ),
+          const SizedBox(height: Insets.lg),
+          OutlinedButton(
+            onPressed: () =>
+                context.read<TodayJobsBloc>().add(const TodayJobsStarted()),
+            child: Text(context.l10n.btnRetry),
+          ),
+        ],
       ),
     );
   }

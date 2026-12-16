@@ -27,7 +27,11 @@ Job _job(String id, JobStatus status) => Job(
 void main() {
   late _MockJobsRepository repo;
 
-  setUp(() => repo = _MockJobsRepository());
+  setUp(() {
+    repo = _MockJobsRepository();
+    // 初始化会自动刷新一次；默认成功，失败路径见 today_jobs_sync_failure_test
+    when(() => repo.refresh()).thenAnswer((_) async {});
+  });
 
   blocTest<TodayJobsBloc, TodayJobsState>(
     'loads jobs and computes stats',
