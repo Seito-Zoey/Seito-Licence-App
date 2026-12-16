@@ -131,19 +131,18 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
     final ids = batch.map((o) => o.opId).toList();
     await _outbox.markInFlight(ids);
     try {
-      // TODO(sync): 契约见 docs/03 §4 POST /sync/batch；
-      // 服务端按 opId 幂等，失败可整批重传。
+      // 契约见 api-reference §6：operations/opId/type/clientTs/payload；
+      // 服务端按 opId 幂等，失败可整批重传。jobId 包在 payload 里。
       await _api.post(
         '/sync/batch',
         body: {
-          'ops': [
+          'operations': [
             for (final o in batch)
               {
                 'opId': o.opId,
-                'type': o.type.name,
-                'jobId': o.jobId,
-                'payload': o.payload,
-                'clientTime': o.createdAt.toIso8601String(),
+                'type': o.type.wireName,
+                'clientTs': o.createdAt.toUtc().toIso8601String(),
+                'payload': {'jobId': o.jobId, ...o.payload},
               },
           ],
         },

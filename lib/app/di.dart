@@ -22,6 +22,7 @@ import '../features/sync/domain/repositories/outbox_store.dart';
 import '../features/today_jobs/bloc/today_jobs_bloc.dart';
 import '../features/today_jobs/bloc/today_jobs_event.dart';
 import '../features/today_jobs/data/repositories/fake_jobs_repository.dart';
+import '../features/today_jobs/data/repositories/http_jobs_repository.dart';
 import '../features/today_jobs/domain/repositories/jobs_repository.dart';
 import '../shared/logging/app_logger.dart';
 import '../shared/network/api_client.dart';
@@ -47,7 +48,12 @@ class AppDependencies extends StatelessWidget {
         RepositoryProvider<AppLogger>.value(value: logger),
         RepositoryProvider<ApiClient>.value(value: apiClient),
         RepositoryProvider<AuthRepository>(create: (_) => FakeAuthRepository()),
-        RepositoryProvider<JobsRepository>(create: (_) => FakeJobsRepository()),
+        // 默认真实后端；--dart-define=MOCK_JOBS=true 回退假数据。
+        RepositoryProvider<JobsRepository>(
+          create: (_) => const bool.fromEnvironment('MOCK_JOBS')
+              ? FakeJobsRepository()
+              : HttpJobsRepository(apiClient: apiClient, logger: logger),
+        ),
         RepositoryProvider<PositionSource>(
           create: (_) => const GeolocatorPositionSource(),
         ),

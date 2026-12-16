@@ -47,6 +47,9 @@ class ApiClient {
   Future<Object?> post(String path, {Object? body}) =>
       _request('POST', path, body: body);
 
+  Future<Object?> patch(String path, {Object? body}) =>
+      _request('PATCH', path, body: body);
+
   Future<Object?> _request(
     String method,
     String path, {

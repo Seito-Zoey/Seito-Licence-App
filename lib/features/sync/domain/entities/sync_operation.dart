@@ -13,6 +13,18 @@ enum SyncOpType {
 
 enum SyncOpStatus { pending, inFlight, failed }
 
+/// POST /sync/batch 的 `type` 线名（api-reference §6）。
+extension SyncOpTypeWireName on SyncOpType {
+  String get wireName => switch (this) {
+    SyncOpType.jobDepart => 'job.depart',
+    SyncOpType.jobCancelDepart => 'job.cancel_depart',
+    SyncOpType.jobArrive => 'job.arrive',
+    SyncOpType.jobCancelArrive => 'job.cancel_arrive',
+    SyncOpType.jobSubmit => 'job.submit',
+    SyncOpType.photoUpload => 'photo.upload',
+  };
+}
+
 class SyncOperation extends Equatable {
   const SyncOperation({
     required this.opId,
