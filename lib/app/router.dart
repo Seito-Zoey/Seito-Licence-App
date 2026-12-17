@@ -8,7 +8,6 @@ import '../features/arrival/views/arrival_page.dart';
 import '../features/auth/bloc/auth_bloc.dart';
 import '../features/auth/bloc/auth_state.dart';
 import '../features/auth/domain/entities/session.dart';
-import '../features/auth/views/login_page.dart';
 import '../features/auth/views/otp_login_page.dart';
 import '../features/auth/views/session_expired_page.dart';
 import '../shared/logging/app_logger.dart';
@@ -60,16 +59,17 @@ GoRouter createRouter(AuthBloc authBloc) {
     },
     routes: [
       GoRoute(
+        // 默认登录方式即邮箱验证码（Microsoft 入口暂下线，login_page 保留待恢复）
         path: '/login',
-        builder: (_, _) => const LoginPage(),
-        routes: [GoRoute(path: 'otp', builder: (_, _) => const OtpLoginPage())],
+        builder: (_, _) => const OtpLoginPage(),
+        routes: [GoRoute(path: 'otp', redirect: (_, _) => '/login')],
       ),
       GoRoute(
         path: '/session-expired',
         builder: (_, state) => SessionExpiredPage(
           reason: switch (state.uri.queryParameters['reason']) {
             'kicked' => SessionEndReason.kicked,
-            _ => SessionEndReason.expired0200,
+            _ => SessionEndReason.expired,
           },
         ),
       ),

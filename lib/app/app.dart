@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../features/auth/bloc/auth_bloc.dart';
+import '../features/auth/bloc/auth_event.dart';
 import '../features/auth/bloc/auth_state.dart';
+import '../features/auth/domain/entities/session.dart';
 import '../features/today_jobs/data/repositories/api_jobs_repository.dart';
 import '../features/today_jobs/domain/repositories/jobs_repository.dart';
 import '../l10n/generated/app_localizations.dart';
@@ -24,6 +28,26 @@ class SeitoLicenceApp extends StatefulWidget {
 
 class _SeitoLicenceAppState extends State<SeitoLicenceApp> {
   late final _router = createRouter(context.read<AuthBloc>());
+  StreamSubscription<SessionRevokedEvent>? _revokedSub;
+
+  @override
+  void initState() {
+    super.initState();
+    // session.revoked（app-api-guide §9）：被新设备顶号立即失效，
+    // 不用等下一次 HTTP 请求的 401101 兜底
+    final authBloc = context.read<AuthBloc>();
+    _revokedSub = context.read<JobEventSource>().sessionRevoked.listen((_) {
+      if (authBloc.state is AuthAuthenticated) {
+        authBloc.add(const AuthSessionInvalidated(SessionEndReason.kicked));
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _revokedSub?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +73,10 @@ class _SeitoLicenceAppState extends State<SeitoLicenceApp> {
                 if (state is AuthAuthenticated) {
                   events.connect();
                 } else {
+                  // 登出/互踢/过期：断 socket + 清空工单内存缓存，
+                  // 防止下一账号看到上一人的列表
                   events.disconnect();
+                  repo.clearLocalState();
                 }
               }
             },

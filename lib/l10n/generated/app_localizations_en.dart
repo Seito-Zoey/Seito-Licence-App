@@ -136,6 +136,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorSessionExpired => 'Session expired. Please sign in again.';
 
   @override
+  String get errorSessionOccupied =>
+      'This staff ID is signed in on another device.';
+
+  @override
   String get errorGeofenceReject => 'You are not within 100m of the shop.';
 
   @override
@@ -155,6 +159,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorNotFound => 'Record not found.';
+
+  @override
+  String get errorNoEmailBound =>
+      'This staff account has no bound email. Please contact your administrator.';
+
+  @override
+  String get errorOtpInvalid => 'Incorrect code. Please check and try again.';
+
+  @override
+  String get errorOtpExpired =>
+      'The code has expired or was not requested. Please request a new one.';
+
+  @override
+  String get errorOtpAttemptsExceeded =>
+      'Too many incorrect attempts. Please request a new code.';
+
+  @override
+  String get errorStaffNotFound =>
+      'Staff ID not found. Please check and retry.';
 
   @override
   String errorUnknownWithCode(String code) {
@@ -179,8 +202,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'One account per device only. A new device has signed in, so this device\'s session is no longer valid.';
 
   @override
-  String get sessionExpired0200 =>
-      'All sessions expire daily at 02:00. Please sign in again.';
+  String get sessionExpired =>
+      'Your session has expired. Please sign in again.';
 
   @override
   String get sessionNote =>
@@ -797,9 +820,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get otpCodeLabel => '6-digit code';
-
-  @override
   String otpResendIn(Object sec) {
     return 'Resend in ${sec}s';
   }
@@ -808,7 +828,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginUseMicrosoft => 'Sign in with Microsoft';
 
   @override
-  String get otpChangeEmail => 'Change email';
+  String get otpChangeStaffCode => 'Change staff code';
+
+  @override
+  String get otpConflictTitle => 'Already signed in on another device';
+
+  @override
+  String otpConflictBody(Object staffId) {
+    return 'Staff ID $staffId is currently signed in on another device. Signing in here will sign that device out. Continue?';
+  }
+
+  @override
+  String get otpForceLogin => 'Sign in anyway';
 
   @override
   String otpDevHint(Object code) {
@@ -816,16 +847,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get otpSend => 'Send code';
+  String get otpSend => 'Send OTP';
 
   @override
   String get otpStaffCodeInvalid => 'Enter a 1–7 digit staff code';
 
   @override
   String get otpStaffCodeHint => 'Enter staff code';
-
-  @override
-  String get otpStaffCodeLabel => 'Staff code';
 
   @override
   String get loginUseOtp => 'Sign in with email code';

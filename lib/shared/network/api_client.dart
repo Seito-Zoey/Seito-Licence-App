@@ -10,6 +10,11 @@ import 'api_exception.dart';
 /// 取当前 accessToken 的回调，由 auth 层注入，解耦 ApiClient 与 session 存储。
 typedef TokenProvider = Future<String?> Function();
 
+/// 信封码触发会话清理的回调（app-api-guide §1.3）：
+/// 401100 → 清本地 token 回登录页；401101/401102（预留）→ 会话失效页。
+/// 由 app 装配层在 AuthBloc 创建后注入。
+typedef UnauthorizedHandler = void Function(int envelopeCode);
+
 /// dio 封装：统一 baseUrl、Bearer 注入、信封解析、错误收敛。
 ///
 /// 后端所有业务错误都是「非 2xx + 信封」，因此这里放行所有状态码
@@ -48,6 +53,9 @@ class ApiClient {
   final TokenProvider _tokenProvider;
   final AppLogger _logger;
   final Future<bool> Function()? _isOnline;
+
+  /// 收到 401100/401101/401102 时回调（装配层注入，转 AuthBloc 事件）。
+  UnauthorizedHandler? onUnauthorized;
 
   /// 发 GET 并剥信封，成功返回 `data`；失败抛 [ApiException]。
   Future<Object?> get(String path, {Map<String, dynamic>? query}) =>
@@ -103,6 +111,7 @@ class ApiClient {
       'code': envelope.code,
       'traceId': envelope.traceId,
     });
+    _notifyUnauthorized(envelope.code);
     throw ApiException(
       Failure(
         ApiException.failureCodeFrom(envelope.code),
@@ -110,6 +119,13 @@ class ApiClient {
       ),
       traceId: envelope.traceId,
     );
+  }
+
+  /// 仅「真掉线」码（401100-401102）触发；OTP 的 401103-105 是表单错误不触发。
+  void _notifyUnauthorized(int envelopeCode) {
+    if (envelopeCode >= 401100 && envelopeCode <= 401102) {
+      onUnauthorized?.call(envelopeCode);
+    }
   }
 
   /// dio 层异常分类：断网 / 超时 / 服务器不可用，不再一律当作 network。
@@ -122,6 +138,7 @@ class ApiClient {
         'code': envelope.code,
         'traceId': envelope.traceId,
       });
+      _notifyUnauthorized(envelope.code);
       return ApiException(
         Failure(
           ApiException.failureCodeFrom(envelope.code),

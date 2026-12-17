@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
+import '../../../shared/format/date_time_format.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../domain/entities/repair_record.dart';
@@ -32,7 +32,7 @@ class RecordTile extends StatelessWidget {
           children: [
             const SizedBox(height: Insets.xs),
             Text(
-              DateFormat('yyyy-MM-dd HH:mm').format(record.repairAt),
+              fmtDateTime(record.repairAt),
               style: TextStyle(color: colors.textSecondary, fontSize: 12),
             ),
             if (record.hardwareName != null)

@@ -8,7 +8,9 @@ import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
 import 'login_view.dart';
 
-/// P01 登录页。默认方式電郵 OTP → `/login/otp`；Microsoft 为次选。
+/// P01 登录页（Microsoft + OTP 入口选择页）。
+/// TODO(microsoft-auth): 后端无 Entra 接口，当前 /login 直接挂 OtpLoginPage，
+/// 本页暂时未挂路由；恢复时把 router.dart 的 /login builder 换回 LoginPage。
 /// 失败 SnackBar 走 messageForFailure；跳转由 router redirect 负责。
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});

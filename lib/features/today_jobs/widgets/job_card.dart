@@ -11,9 +11,14 @@ import 'job_category_style.dart';
 
 /// 今日 Call 工单卡片（PRD P04）：
 /// 左上 工單編號/店舖/問題/建立時間；左下 Expected arrive；
-/// 右上 員工姓名；右中 分類徽章；右下 距離。
+/// 右上 建單負責人；右中 分類徽章；右下 距離。
 class JobCard extends StatelessWidget {
-  const JobCard({super.key, required this.job, this.onTap, this.distanceMeters});
+  const JobCard({
+    super.key,
+    required this.job,
+    this.onTap,
+    this.distanceMeters,
+  });
 
   final Job job;
   final VoidCallback? onTap;
@@ -83,7 +88,6 @@ class JobCard extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        const SizedBox(height: Insets.xs),
                         Text(
                           job.shopName,
                           style: TextStyle(
@@ -115,12 +119,12 @@ class JobCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: Insets.md),
+                  const SizedBox(width: Insets.xs),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        job.assigneeName,
+                        job.createStaff ?? '—',
                         style: TextStyle(
                           color: colors.textRegular,
                           fontSize: 13,
@@ -136,7 +140,7 @@ class JobCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: Insets.md),
+              const SizedBox(height: Insets.sm),
               Row(
                 children: [
                   Expanded(

@@ -11,13 +11,30 @@ enum FailureCode {
   /// 请求超时（连接/发送/接收）
   timeout,
   badRequest,
+
+  /// 员工未绑定邮箱（400102）：提示联系管理员
+  noEmailBound,
   forbidden,
+
+  /// 未登录 / token 失效（401100）：清本地会话回登录页
   unauthorized,
   sessionRevoked,
   sessionExpired,
+
+  /// 验证码错误（401103）；过期/未申请（401104）；错误次数超限（401105）
+  /// 注意三者 HTTP 状态是 400，不是掉线
+  otpInvalid,
+  otpExpired,
+  otpAttemptsExceeded,
+
+  /// 工号已有活跃会话（409200）：需用户确认后用 force=true 强制登录
+  sessionOccupied,
   geofenceReject,
   jobReassigned,
   jobNotFound,
+
+  /// 工号不存在（404104）
+  staffNotFound,
   illegalTransition,
   requiredPhotoMissing,
   idempotentConflict,

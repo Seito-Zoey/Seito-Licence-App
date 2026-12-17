@@ -19,6 +19,7 @@ class Job extends Equatable {
     required this.expectedArriveAt,
     required this.assigneeName,
     required this.category,
+    this.createStaff,
     required this.distanceMeters,
     required this.myStatus,
     this.shopCode,
@@ -45,6 +46,9 @@ class Job extends Equatable {
   final DateTime? expectedArriveAt;
   final String assigneeName;
   final JobCategory category;
+
+  /// 建单负责人姓名（服务端 `create_staff`）：接口暂未下发，预留展示位。
+  final String? createStaff;
 
   /// 客户端本地算出的距离（米）；无定位时为 null。
   final int? distanceMeters;
@@ -83,6 +87,7 @@ class Job extends Equatable {
       expectedArriveAt: expectedArriveAt,
       assigneeName: assigneeName,
       category: category,
+      createStaff: createStaff,
       distanceMeters: distanceMeters ?? this.distanceMeters,
       myStatus: myStatus ?? this.myStatus,
       shopCode: shopCode,

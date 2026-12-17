@@ -4,7 +4,7 @@ import '../../../shared/error/failure.dart';
 import '../domain/entities/otp_challenge.dart';
 import '../domain/entities/session.dart';
 
-/// 電郵 OTP 登录两步流状态。
+/// OTP 登录两步流状态（工号 → 验证码）。
 sealed class OtpLoginState extends Equatable {
   const OtpLoginState();
 
@@ -12,11 +12,11 @@ sealed class OtpLoginState extends Equatable {
   List<Object?> get props => const [];
 }
 
-/// 第一步：输入 mn_staff.code（char(7)，提交时前缀补零）。
-final class OtpEnteringEmail extends OtpLoginState {
-  const OtpEnteringEmail({this.staffCode = ''});
+/// 第一步：输入工号（staffId，7 位纯数字，提交时前缀补零）。
+final class OtpEnteringStaffCode extends OtpLoginState {
+  const OtpEnteringStaffCode({this.staffCode = ''});
 
-  /// 上次输入的员工编号（失败后回显）。
+  /// 上次输入的工号（失败后回显）。
   final String staffCode;
 
   @override
@@ -51,6 +51,18 @@ final class OtpVerifying extends OtpLoginState {
 
   @override
   List<Object?> get props => [challenge];
+}
+
+/// 工号已在其他装置登入（409200）：瞬时态，page 弹确认框；
+/// 确认后带 force=true 用同一验证码重试（服务端不核销该码）。
+final class OtpSessionConflict extends OtpLoginState {
+  const OtpSessionConflict(this.challenge, this.code);
+
+  final OtpChallenge challenge;
+  final String code;
+
+  @override
+  List<Object?> get props => [challenge, code];
 }
 
 /// 验码成功：携带 session，由 page 转交 AuthBloc。

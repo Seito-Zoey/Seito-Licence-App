@@ -118,12 +118,16 @@ class NotificationsCubit extends Cubit<NotificationsState> {
           ? (forMe ? 'job.updated' : 'job.reassigned')
           // 不在我列表但指派给我 = 后台刚派给我的单
           : (assignedToMe ? 'job.created' : null),
-      // 转出给我 = 新单提示；我的单转给别人 = 转派提示；与我无关不提示
-      'job.reassigned' => assignedToMe
-          ? 'job.created'
-          : (mine && !forMe)
-              ? 'job.reassigned'
-              : null,
+      // §9 事件带 from/toAssigneeId：转出给我=新单提示，我的单转给别人=转派
+      // 提示，与我无关不提示；缺字段的异常载荷退回 assigneeId（=新负责人）启发式
+      'job.reassigned' =>
+        event.fromAssigneeId != null || event.toAssigneeId != null
+            ? (event.toAssigneeId == staffId
+                  ? 'job.created'
+                  : (event.fromAssigneeId == staffId ? 'job.reassigned' : null))
+            : (assignedToMe
+                  ? 'job.created'
+                  : (mine && !forMe ? 'job.reassigned' : null)),
       'job.cancelled' || 'job.deleted' =>
         (mine || assignedToMe) ? 'job.cancelled' : null,
       'job.completed' => (mine || assignedToMe) ? 'job.completed' : null,
@@ -152,6 +156,8 @@ class NotificationsCubit extends Cubit<NotificationsState> {
           jobId: event.jobId,
           jobNo: event.jobNo,
           assigneeId: event.assigneeId,
+          fromAssigneeId: event.fromAssigneeId,
+          toAssigneeId: event.toAssigneeId,
           id: event.id,
           time: event.time,
         ),

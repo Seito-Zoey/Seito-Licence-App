@@ -1,6 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 
+import '../../../shared/error/failure.dart';
 import '../../../shared/logging/app_logger.dart';
 import '../../../shared/network/api_exception.dart';
 import '../domain/repositories/auth_repository.dart';
@@ -18,6 +19,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthSessionEstablished>(_onSessionEstablished);
     on<AuthLogoutRequested>(_onLogout, transformer: droppable());
     on<AuthSessionInvalidated>(_onInvalidated);
+    on<AuthTokenRejected>(_onTokenRejected);
   }
 
   final AuthRepository _repo;
@@ -53,6 +55,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       });
       emit(AuthSubmitFailure(e.failure));
       emit(const AuthUnauthenticated());
+    } on AppException catch (e) {
+      if (emit.isDone) return;
+      _logger.warn('auth.login_failed', {'code': '${e.failure.code}'});
+      emit(AuthSubmitFailure(e.failure));
+      emit(const AuthUnauthenticated());
+    } on Object {
+      // 兜底（如后端未实现的登录方式抛 UnsupportedError）：不能停在提交中态
+      if (emit.isDone) return;
+      _logger.warn('auth.login_failed', {'code': 'unexpected'});
+      emit(const AuthSubmitFailure(Failure(FailureCode.unknown)));
+      emit(const AuthUnauthenticated());
     }
   }
 
@@ -76,8 +89,25 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(const AuthUnauthenticated());
   }
 
-  void _onInvalidated(AuthSessionInvalidated event, Emitter<AuthState> emit) {
+  Future<void> _onInvalidated(
+    AuthSessionInvalidated event,
+    Emitter<AuthState> emit,
+  ) async {
     _logger.info('auth.session_ended', {'reason': '${event.reason}'});
+    // 互踢/过期不调 logout 接口（服务端会话已死），同步清本地防旧 token 复活
+    await _repo.clearLocalSession();
+    if (emit.isDone) return;
     emit(AuthSessionEnded(event.reason));
+  }
+
+  /// 401100：清本地会话直接回登录页（不发失效页）。
+  Future<void> _onTokenRejected(
+    AuthTokenRejected event,
+    Emitter<AuthState> emit,
+  ) async {
+    _logger.info('auth.token_rejected');
+    await _repo.clearLocalSession();
+    if (emit.isDone) return;
+    emit(const AuthUnauthenticated());
   }
 }

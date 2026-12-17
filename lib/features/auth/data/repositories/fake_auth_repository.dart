@@ -1,7 +1,6 @@
-// MOCK DATA — 演示用假实现，接入真实接口时替换为 HttpAuthRepository。
+// MOCK DATA — 演示用假实现，接入真实接口时替换为 ApiAuthRepository。
 import 'dart:async';
 
-import '../../../../shared/domain/bilingual_desc.dart';
 import '../../../../shared/error/failure.dart';
 import '../../domain/entities/otp_challenge.dart';
 import '../../domain/entities/session.dart';
@@ -9,40 +8,37 @@ import '../../domain/entities/staff.dart';
 import '../../domain/repositories/auth_repository.dart';
 
 /// MOCK：跳过 Entra，直接返回固定员工的假 session。
-/// expiresAt 设到次日 02:00（本地时区近似，真实值由服务端下发）。
-@Deprecated('MOCK 实现：接入真实后端后删除（USE_FAKE_DATA=false 时改用 Api 实现）')
+/// expiresAt 设为 24h 后（真实值由服务端下发）。
+@Deprecated('MOCK 实现：--dart-define=MOCK_AUTH=true 时使用；默认走 ApiAuthRepository')
 class FakeAuthRepository implements AuthRepository {
   FakeAuthRepository({this.latency = const Duration(milliseconds: 800)});
 
   final Duration latency;
   Session? _session;
 
-  /// MOCK mn_staff 行（key=code char(7)，email 内嵌于 Staff）。
-  /// code 不足 7 位时前缀补零后查表。
+  /// MOCK 员工表（key=工号，7 位补零）。
   static const _staffByCode = {
     '1000001': Staff(
       code: '1000001',
       name1: '陳大文',
       name2: 'Frankie Chan',
-      dept: 'SRV',
-      post: 'T01',
-      email: 'frankie.chan@seito.com.hk',
-      deptDesc: BilingualDesc(desc1: 'Service Dept', desc2: '維修部'),
-      postDesc: BilingualDesc(desc1: 'Field Technician', desc2: '現場維修技師'),
+      position: '現場維修技師',
     ),
     '1000002': Staff(
       code: '1000002',
       name1: '李志明',
       name2: 'Demo Lee',
-      dept: 'SRV',
-      post: 'T02',
-      email: 'demo@seito.com.hk',
-      deptDesc: BilingualDesc(desc1: 'Service Dept', desc2: '維修部'),
-      postDesc: BilingualDesc(desc1: 'Technician', desc2: '維修技師'),
+      position: '維修技師',
+    ),
+    '0000001': Staff(
+      code: '0000001',
+      name1: '測試員',
+      name2: 'Test User',
+      position: '測試',
     ),
   };
 
-  /// mn_staff.code 归一化：trim + 前缀补零至 char(7)。
+  /// 工号归一化：trim + 前缀补零至 7 位。
   static String normalizeStaffCode(String code) => code.trim().padLeft(7, '0');
 
   static const _devCode = '246810';
@@ -66,34 +62,43 @@ class FakeAuthRepository implements AuthRepository {
     final normalized = normalizeStaffCode(staffCode);
     final entry = _staffByCode[normalized];
     if (entry == null) {
-      throw const AppException(Failure(FailureCode.notFound));
+      throw const AppException(Failure(FailureCode.staffNotFound));
     }
     _pendingOtpCode = normalized;
     return OtpChallenge(
       staffCode: normalized,
-      email: entry.email,
-      ttlSec: 300,
+      emailMasked: 'm***@seitopos.com',
+      expiresAt: DateTime.now().add(const Duration(minutes: 10)),
       resendAfterSec: 60,
       devCode: _devCode,
     );
   }
 
   @override
-  Future<Session> verifyOtp(String staffCode, String code) async {
+  Future<Session> verifyOtp(
+    String staffCode,
+    String code, {
+    bool force = false,
+  }) async {
     await Future<void>.delayed(latency);
     final normalized = normalizeStaffCode(staffCode);
     if (normalized != _pendingOtpCode || code != _devCode) {
-      throw const AppException(Failure(FailureCode.unauthorized));
+      throw const AppException(Failure(FailureCode.otpInvalid));
+    }
+    // MOCK 单设备互踢演练：工号 1000002 视作已在别机登入，
+    // 不带 force 抛 409200 等价错误，确认后 force=true 放行。
+    if (normalized == '1000002' && !force) {
+      throw const AppException(
+        Failure(FailureCode.sessionOccupied, rawCode: 409200),
+      );
     }
     return _newSession(_staffByCode[normalized]!);
   }
 
   Session _newSession(Staff staff) {
-    final now = DateTime.now();
     final session = Session(
       accessToken: 'mock-access-token',
-      refreshToken: 'mock-refresh-token',
-      expiresAt: DateTime(now.year, now.month, now.day + 1, 2),
+      expiresAt: DateTime.now().add(const Duration(hours: 24)),
       staff: staff,
     );
     _session = session;
@@ -101,7 +106,10 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> signOut() async {
+  Future<void> signOut() => clearLocalSession();
+
+  @override
+  Future<void> clearLocalSession() async {
     _session = null;
     _pendingOtpCode = null;
   }

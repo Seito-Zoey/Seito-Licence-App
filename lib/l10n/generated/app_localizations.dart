@@ -317,6 +317,12 @@ abstract class AppLocalizations {
   /// **'Session expired. Please sign in again.'**
   String get errorSessionExpired;
 
+  /// No description provided for @errorSessionOccupied.
+  ///
+  /// In en, this message translates to:
+  /// **'This staff ID is signed in on another device.'**
+  String get errorSessionOccupied;
+
   /// No description provided for @errorGeofenceReject.
   ///
   /// In en, this message translates to:
@@ -352,6 +358,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Record not found.'**
   String get errorNotFound;
+
+  /// No description provided for @errorNoEmailBound.
+  ///
+  /// In en, this message translates to:
+  /// **'This staff account has no bound email. Please contact your administrator.'**
+  String get errorNoEmailBound;
+
+  /// No description provided for @errorOtpInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect code. Please check and try again.'**
+  String get errorOtpInvalid;
+
+  /// No description provided for @errorOtpExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The code has expired or was not requested. Please request a new one.'**
+  String get errorOtpExpired;
+
+  /// No description provided for @errorOtpAttemptsExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many incorrect attempts. Please request a new code.'**
+  String get errorOtpAttemptsExceeded;
+
+  /// No description provided for @errorStaffNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff ID not found. Please check and retry.'**
+  String get errorStaffNotFound;
 
   /// No description provided for @errorUnknownWithCode.
   ///
@@ -389,11 +425,11 @@ abstract class AppLocalizations {
   /// **'One account per device only. A new device has signed in, so this device\'s session is no longer valid.'**
   String get sessionKicked;
 
-  /// No description provided for @sessionExpired0200.
+  /// No description provided for @sessionExpired.
   ///
   /// In en, this message translates to:
-  /// **'All sessions expire daily at 02:00. Please sign in again.'**
-  String get sessionExpired0200;
+  /// **'Your session has expired. Please sign in again.'**
+  String get sessionExpired;
 
   /// No description provided for @sessionNote.
   ///
@@ -1535,12 +1571,6 @@ abstract class AppLocalizations {
   /// **'Code sent to {email}'**
   String otpSentTo(Object email);
 
-  /// No description provided for @otpCodeLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'6-digit code'**
-  String get otpCodeLabel;
-
   /// No description provided for @otpResendIn.
   ///
   /// In en, this message translates to:
@@ -1553,11 +1583,29 @@ abstract class AppLocalizations {
   /// **'Sign in with Microsoft'**
   String get loginUseMicrosoft;
 
-  /// No description provided for @otpChangeEmail.
+  /// No description provided for @otpChangeStaffCode.
   ///
   /// In en, this message translates to:
-  /// **'Change email'**
-  String get otpChangeEmail;
+  /// **'Change staff code'**
+  String get otpChangeStaffCode;
+
+  /// No description provided for @otpConflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Already signed in on another device'**
+  String get otpConflictTitle;
+
+  /// No description provided for @otpConflictBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff ID {staffId} is currently signed in on another device. Signing in here will sign that device out. Continue?'**
+  String otpConflictBody(Object staffId);
+
+  /// No description provided for @otpForceLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in anyway'**
+  String get otpForceLogin;
 
   /// No description provided for @otpDevHint.
   ///
@@ -1568,7 +1616,7 @@ abstract class AppLocalizations {
   /// No description provided for @otpSend.
   ///
   /// In en, this message translates to:
-  /// **'Send code'**
+  /// **'Send OTP'**
   String get otpSend;
 
   /// No description provided for @otpStaffCodeInvalid.
@@ -1582,12 +1630,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter staff code'**
   String get otpStaffCodeHint;
-
-  /// No description provided for @otpStaffCodeLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Staff code'**
-  String get otpStaffCodeLabel;
 
   /// No description provided for @loginUseOtp.
   ///

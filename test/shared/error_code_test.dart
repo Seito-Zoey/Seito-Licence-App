@@ -10,16 +10,22 @@ void main() {
     const cases = <int, FailureCode>{
       400100: FailureCode.badRequest,
       400101: FailureCode.idempotentConflict,
+      400102: FailureCode.noEmailBound,
       401100: FailureCode.unauthorized,
       401101: FailureCode.sessionRevoked,
       401102: FailureCode.sessionExpired,
+      401103: FailureCode.otpInvalid,
+      401104: FailureCode.otpExpired,
+      401105: FailureCode.otpAttemptsExceeded,
       403100: FailureCode.forbidden,
       403101: FailureCode.geofenceReject,
       403102: FailureCode.illegalTransition,
       404100: FailureCode.jobNotFound,
       404101: FailureCode.notFound,
       404102: FailureCode.notFound,
+      404104: FailureCode.staffNotFound,
       409100: FailureCode.idempotentConflict,
+      409200: FailureCode.sessionOccupied,
       500100: FailureCode.server,
     };
 

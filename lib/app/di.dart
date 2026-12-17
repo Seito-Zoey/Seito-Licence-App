@@ -6,8 +6,12 @@ import '../features/arrival/data/geolocator_position_source.dart';
 import '../features/arrival/domain/repositories/position_source.dart';
 import '../features/auth/bloc/auth_bloc.dart';
 import '../features/auth/bloc/auth_event.dart';
+import '../features/auth/data/repositories/api_auth_repository.dart';
 import '../features/auth/data/repositories/fake_auth_repository.dart';
+import '../features/auth/data/stores/secure_session_store.dart';
+import '../features/auth/domain/entities/session.dart';
 import '../features/auth/domain/repositories/auth_repository.dart';
+import '../features/auth/domain/repositories/session_store.dart';
 import '../features/delivery/data/repositories/fake_delivery_repository.dart';
 import '../features/delivery/domain/repositories/delivery_repository.dart';
 import '../features/notifications/bloc/notifications_cubit.dart';
@@ -43,9 +47,13 @@ class AppDependencies extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const logger = DevAppLogger();
-    // TODO(frontend): tokenProvider 接 secure_storage 里的 session
+    // 会话存安全存储（Keychain/EncryptedSharedPreferences）；tokenProvider 每次请求现读，
+    // 登出/被踢后立刻不再带旧 token。
+    final sessionStore = SecureSessionStore(logger: logger);
+    Future<String?> sessionToken() async =>
+        (await sessionStore.read())?.accessToken;
     final apiClient = ApiClient(
-      tokenProvider: () async => null,
+      tokenProvider: sessionToken,
       logger: logger,
     );
 
@@ -53,15 +61,23 @@ class AppDependencies extends StatelessWidget {
       providers: [
         RepositoryProvider<AppLogger>.value(value: logger),
         RepositoryProvider<ApiClient>.value(value: apiClient),
+        RepositoryProvider<SessionStore>.value(value: sessionStore),
         RepositoryProvider<JobEventSource>(
           // 不在启动时连接：登录态建立后由 app.dart 的 AuthBloc 监听拉起，
           // 登出/会话结束断开（服务端全量广播，未登录连接是纯噪音）
-          create: (_) => JobEventGateway(),
+          create: (_) => JobEventGateway(tokenProvider: sessionToken),
           dispose: (gateway) => gateway.dispose(),
         ),
         RepositoryProvider<AuthRepository>(
-          // ignore: deprecated_member_use
-          create: (_) => FakeAuthRepository(),
+          // 默认真实后端（OTP）；--dart-define=MOCK_AUTH=true 回退假实现
+          create: (context) => const bool.fromEnvironment('MOCK_AUTH')
+              // ignore: deprecated_member_use
+              ? FakeAuthRepository()
+              : ApiAuthRepository(
+                  context.read<ApiClient>(),
+                  context.read<SessionStore>(),
+                  logger: logger,
+                ),
         ),
         // 默认真实后端；--dart-define=MOCK_JOBS=true 回退假数据。
         RepositoryProvider<JobsRepository>(
@@ -115,10 +131,24 @@ class AppDependencies extends StatelessWidget {
       child: MultiBlocProvider(
         providers: [
           BlocProvider(
-            create: (context) => AuthBloc(
-              authRepository: context.read<AuthRepository>(),
-              logger: logger,
-            )..add(const AuthStarted()),
+            create: (context) {
+              final authBloc = AuthBloc(
+                authRepository: context.read<AuthRepository>(),
+                logger: logger,
+              );
+              // 401100 → 清本地会话回登录页；401101 互踢 / 401102 自然过期 → 失效页
+              // （app-api-guide §1.3；OTP 的 401103-105 是 HTTP 400，不经过这里）
+              apiClient.onUnauthorized = (code) => authBloc.add(
+                switch (code) {
+                  401101 => const AuthSessionInvalidated(SessionEndReason.kicked),
+                  401102 => const AuthSessionInvalidated(
+                    SessionEndReason.expired,
+                  ),
+                  _ => const AuthTokenRejected(),
+                },
+              );
+              return authBloc..add(const AuthStarted());
+            },
           ),
           BlocProvider(
             create: (context) => TodayJobsBloc(

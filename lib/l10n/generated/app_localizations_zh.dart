@@ -131,6 +131,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorSessionExpired => '工作階段已過期，請重新登入。';
 
   @override
+  String get errorSessionOccupied => '此工號已在其他裝置登入。';
+
+  @override
   String get errorGeofenceReject => '您不在店舖 100 米範圍內。';
 
   @override
@@ -147,6 +150,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get errorNotFound => '找不到資料。';
+
+  @override
+  String get errorNoEmailBound => '此員工未綁定電郵，請聯絡管理員。';
+
+  @override
+  String get errorOtpInvalid => '驗證碼錯誤，請重新輸入。';
+
+  @override
+  String get errorOtpExpired => '驗證碼已過期或未申請，請重新獲取。';
+
+  @override
+  String get errorOtpAttemptsExceeded => '錯誤次數過多，請重新獲取驗證碼。';
+
+  @override
+  String get errorStaffNotFound => '找不到此員工編號，請檢查後重試。';
 
   @override
   String errorUnknownWithCode(String code) {
@@ -169,7 +187,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sessionKicked => '同一帳戶只限一部裝置 — 新裝置已登入，此裝置的工作階段已失效。';
 
   @override
-  String get sessionExpired0200 => '所有登入工作階段於每日 02:00 失效，請重新登入。';
+  String get sessionExpired => '工作階段已過期，請重新登入。';
 
   @override
   String get sessionNote => '已成功儲存的維修資料會保留，重新登入後同步最新狀態。';
@@ -776,9 +794,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get otpCodeLabel => '6 位验证码';
-
-  @override
   String otpResendIn(Object sec) {
     return '$sec 秒后可重发';
   }
@@ -787,7 +802,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loginUseMicrosoft => '使用 Microsoft 账户登录';
 
   @override
-  String get otpChangeEmail => '更改邮箱';
+  String get otpChangeStaffCode => '更改員工編號';
+
+  @override
+  String get otpConflictTitle => '此工號已在其他裝置登入';
+
+  @override
+  String otpConflictBody(Object staffId) {
+    return '工號 $staffId 目前已在其他裝置登入。繼續登入將使原裝置登出，是否繼續？';
+  }
+
+  @override
+  String get otpForceLogin => '強制登入';
 
   @override
   String otpDevHint(Object code) {
@@ -802,9 +828,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get otpStaffCodeHint => '请输入员工编号';
-
-  @override
-  String get otpStaffCodeLabel => '员工编号';
 
   @override
   String get loginUseOtp => '使用邮箱验证码登录';
@@ -941,6 +964,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get errorSessionExpired => '会话已过期，请重新登录。';
 
   @override
+  String get errorSessionOccupied => '此工号已在其他设备登录。';
+
+  @override
   String get errorGeofenceReject => '您不在店铺 100 米范围内。';
 
   @override
@@ -957,6 +983,21 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get errorNotFound => '找不到资料。';
+
+  @override
+  String get errorNoEmailBound => '此员工未绑定邮箱，请联系管理员。';
+
+  @override
+  String get errorOtpInvalid => '验证码错误，请重新输入。';
+
+  @override
+  String get errorOtpExpired => '验证码已过期或未申请，请重新获取。';
+
+  @override
+  String get errorOtpAttemptsExceeded => '错误次数过多，请重新获取验证码。';
+
+  @override
+  String get errorStaffNotFound => '找不到此员工编号，请检查后重试。';
 
   @override
   String errorUnknownWithCode(String code) {
@@ -979,7 +1020,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get sessionKicked => '同一帐户只限一部设备 — 新设备已登录，此设备的会话已失效。';
 
   @override
-  String get sessionExpired0200 => '所有登录会话于每日 02:00 失效，请重新登录。';
+  String get sessionExpired => '会话已过期，请重新登录。';
 
   @override
   String get sessionNote => '已成功保存的维修资料会保留，重新登录后同步最新状态。';
@@ -1586,9 +1627,6 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   }
 
   @override
-  String get otpCodeLabel => '6 位验证码';
-
-  @override
   String otpResendIn(Object sec) {
     return '$sec 秒后可重发';
   }
@@ -1597,7 +1635,18 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get loginUseMicrosoft => '使用 Microsoft 账户登录';
 
   @override
-  String get otpChangeEmail => '更改邮箱';
+  String get otpChangeStaffCode => '更改员工编号';
+
+  @override
+  String get otpConflictTitle => '此工号已在其他设备登录';
+
+  @override
+  String otpConflictBody(Object staffId) {
+    return '工号 $staffId 目前已在其他设备登录。继续登录将使原设备登出，是否继续？';
+  }
+
+  @override
+  String get otpForceLogin => '强制登录';
 
   @override
   String otpDevHint(Object code) {
@@ -1612,9 +1661,6 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get otpStaffCodeHint => '请输入员工编号';
-
-  @override
-  String get otpStaffCodeLabel => '员工编号';
 
   @override
   String get loginUseOtp => '使用邮箱验证码登录';
@@ -1751,6 +1797,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get errorSessionExpired => '工作階段已過期，請重新登入。';
 
   @override
+  String get errorSessionOccupied => '此工號已在其他裝置登入。';
+
+  @override
   String get errorGeofenceReject => '您不在店舖 100 米範圍內。';
 
   @override
@@ -1767,6 +1816,21 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get errorNotFound => '找不到資料。';
+
+  @override
+  String get errorNoEmailBound => '此員工未綁定電郵，請聯絡管理員。';
+
+  @override
+  String get errorOtpInvalid => '驗證碼錯誤，請重新輸入。';
+
+  @override
+  String get errorOtpExpired => '驗證碼已過期或未申請，請重新獲取。';
+
+  @override
+  String get errorOtpAttemptsExceeded => '錯誤次數過多，請重新獲取驗證碼。';
+
+  @override
+  String get errorStaffNotFound => '找不到此員工編號，請檢查後重試。';
 
   @override
   String errorUnknownWithCode(String code) {
@@ -1789,7 +1853,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get sessionKicked => '同一帳戶只限一部裝置 — 新裝置已登入，此裝置的工作階段已失效。';
 
   @override
-  String get sessionExpired0200 => '所有登入工作階段於每日 02:00 失效，請重新登入。';
+  String get sessionExpired => '工作階段已過期，請重新登入。';
 
   @override
   String get sessionNote => '已成功儲存的維修資料會保留，重新登入後同步最新狀態。';
@@ -2396,9 +2460,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String get otpCodeLabel => '6 位數驗證碼';
-
-  @override
   String otpResendIn(Object sec) {
     return '$sec 秒後可重發';
   }
@@ -2407,7 +2468,18 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get loginUseMicrosoft => '使用 Microsoft 帳戶登入';
 
   @override
-  String get otpChangeEmail => '更改電郵';
+  String get otpChangeStaffCode => '更改員工編號';
+
+  @override
+  String get otpConflictTitle => '此工號已在其他裝置登入';
+
+  @override
+  String otpConflictBody(Object staffId) {
+    return '工號 $staffId 目前已在其他裝置登入。繼續登入將使原裝置登出，是否繼續？';
+  }
+
+  @override
+  String get otpForceLogin => '強制登入';
 
   @override
   String otpDevHint(Object code) {
@@ -2422,9 +2494,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get otpStaffCodeHint => '請輸入員工編號';
-
-  @override
-  String get otpStaffCodeLabel => '員工編號';
 
   @override
   String get loginUseOtp => '使用電郵驗證碼登入';

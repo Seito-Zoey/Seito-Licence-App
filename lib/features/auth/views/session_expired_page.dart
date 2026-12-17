@@ -6,7 +6,7 @@ import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../domain/entities/session.dart';
 
-/// P02/P03 会话失效页：按原因显示互踢或 02:00 文案。
+/// 会话失效页：按原因显示互踢或过期文案（app-api-guide §1.3）。
 /// 已存草稿保留，重登后同步（见 docs/02-state-machines.md §5）。
 class SessionExpiredPage extends StatelessWidget {
   const SessionExpiredPage({super.key, required this.reason});
@@ -18,7 +18,7 @@ class SessionExpiredPage extends StatelessWidget {
     final colors = context.appColors;
     final message = switch (reason) {
       SessionEndReason.kicked => context.l10n.sessionKicked,
-      SessionEndReason.expired0200 => context.l10n.sessionExpired0200,
+      SessionEndReason.expired => context.l10n.sessionExpired,
     };
     return Scaffold(
       body: SafeArea(

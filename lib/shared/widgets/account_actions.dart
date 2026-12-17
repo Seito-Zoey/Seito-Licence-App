@@ -44,7 +44,6 @@ class AccountActions extends StatelessWidget {
           itemBuilder: (context) {
             final state = context.read<AuthBloc>().state;
             final s = state is AuthAuthenticated ? state.session.staff : null;
-            final lang = Localizations.localeOf(context).languageCode;
             return [
               PopupMenuItem<String>(
                 enabled: false,
@@ -74,9 +73,7 @@ class AccountActions extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          s == null
-                              ? ''
-                              : '${s.deptDesc?.forLanguage(lang) ?? s.dept} / ${s.postDesc?.forLanguage(lang) ?? s.post}',
+                          s?.position ?? '',
                           style: TextStyle(
                             color: colors.textSecondary,
                             fontSize: 12,

@@ -29,6 +29,7 @@ Job _job({
       createdAt: DateTime(2026, 12, 14, 9),
       expectedArriveAt: expectedArriveAt ?? DateTime(2026, 12, 14, 16),
       assigneeName: 'Frankie Chan',
+      createStaff: 'Frankie Chan',
       category: category,
       distanceMeters: 320,
       myStatus: JobStatus.pending,

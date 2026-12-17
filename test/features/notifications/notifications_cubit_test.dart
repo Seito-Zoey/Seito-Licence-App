@@ -23,6 +23,9 @@ class _FakeEvents implements JobEventSource {
   Stream<bool> get connection => connectionController.stream;
 
   @override
+  Stream<SessionRevokedEvent> get sessionRevoked => const Stream.empty();
+
+  @override
   void connect() {}
 
   @override
@@ -294,6 +297,48 @@ void main() {
     await _pump();
 
     expect(cubit.state.lastJobEvent, isNull);
+
+    await cubit.close();
+    events.dispose();
+  });
+
+  test('job.reassigned 带 from/toAssigneeId（§9 契约载荷）→ 按字段判归属', () async {
+    final events = _FakeEvents();
+    final cubit = await _buildCubit(
+      events,
+      jobs: [_job('J1')],
+      myStaffId: () => '0000001',
+    );
+
+    // from=我：即使本地列表尚未加载（myJobIds 为空）也应提示转派
+    events.eventsController.add(
+      const JobEvent(
+        type: 'job.reassigned',
+        jobId: 'J2',
+        jobNo: '2610-2',
+        assigneeId: '0000002',
+        fromAssigneeId: '0000001',
+        toAssigneeId: '0000002',
+      ),
+    );
+    await _pump();
+    expect(cubit.state.lastJobEvent?.type, 'job.reassigned');
+    expect(cubit.state.lastJobEvent?.jobId, 'J2');
+
+    // to=我：新单提示
+    events.eventsController.add(
+      const JobEvent(
+        type: 'job.reassigned',
+        jobId: 'J3',
+        jobNo: '2610-3',
+        assigneeId: '0000001',
+        fromAssigneeId: '0000002',
+        toAssigneeId: '0000001',
+      ),
+    );
+    await _pump();
+    expect(cubit.state.lastJobEvent?.type, 'job.created');
+    expect(cubit.state.lastJobEvent?.jobId, 'J3');
 
     await cubit.close();
     events.dispose();

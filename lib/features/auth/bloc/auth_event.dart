@@ -33,7 +33,7 @@ final class AuthLogoutRequested extends AuthEvent {
   const AuthLogoutRequested();
 }
 
-/// 401 回执触发的被动失效（互踢/02:00），由 API 层上报。
+/// 被动失效（互踢/自然过期）：401101/401102 回执或 WS session.revoked 上报。
 final class AuthSessionInvalidated extends AuthEvent {
   const AuthSessionInvalidated(this.reason);
 
@@ -41,4 +41,10 @@ final class AuthSessionInvalidated extends AuthEvent {
 
   @override
   List<Object?> get props => [reason];
+}
+
+/// 服务端拒绝本地 token（401100）：清本地会话回登录页，
+/// 与互踢/定时过期不同，不弹失效页（app-api-guide §1.3）。
+final class AuthTokenRejected extends AuthEvent {
+  const AuthTokenRejected();
 }

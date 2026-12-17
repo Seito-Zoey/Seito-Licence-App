@@ -3,21 +3,22 @@ import 'package:bloc/bloc.dart';
 import '../../../shared/error/failure.dart';
 import '../../../shared/logging/app_logger.dart';
 import '../../../shared/network/api_exception.dart';
+import '../domain/entities/otp_challenge.dart';
 import '../domain/repositories/auth_repository.dart';
 import 'otp_login_state.dart';
 
-/// 電郵 OTP 登录编排（mn_staff.email → 发码 → 验码 → session）。
+/// OTP 登录编排（staffId → 发码到绑定邮箱 → 验码 → session）。
 /// 纯两步表单流，无并发写 → Cubit；验码成功后由 view 交给全局 AuthBloc。
 class OtpLoginCubit extends Cubit<OtpLoginState> {
   OtpLoginCubit({required AuthRepository authRepository, AppLogger? logger})
     : _repo = authRepository,
       _logger = logger ?? const DevAppLogger(),
-      super(const OtpEnteringEmail());
+      super(const OtpEnteringStaffCode());
 
   final AuthRepository _repo;
   final AppLogger _logger;
 
-  /// 发送验证码（进入第二步）。email 格式校验在 view 的 validator 完成。
+  /// 发送验证码（进入第二步）。工号格式校验在 view 的 validator 完成。
   Future<void> sendOtp(String staffCode) async {
     if (state is OtpSending || state is OtpVerifying) return;
     emit(OtpSending(staffCode));
@@ -27,13 +28,13 @@ class OtpLoginCubit extends Cubit<OtpLoginState> {
       if (isClosed) return;
       emit(OtpAwaitingCode(challenge));
     } on ApiException catch (e) {
-      _fail(e.failure, OtpEnteringEmail(staffCode: staffCode));
+      _fail(e.failure, OtpEnteringStaffCode(staffCode: staffCode));
     } on AppException catch (e) {
-      _fail(e.failure, OtpEnteringEmail(staffCode: staffCode));
+      _fail(e.failure, OtpEnteringStaffCode(staffCode: staffCode));
     }
   }
 
-  /// 在第二步重发（员工编号不变）。
+  /// 在第二步重发（工号不变）。
   Future<void> resend() async {
     if (state is! OtpAwaitingCode) return;
     final current = (state as OtpAwaitingCode).challenge;
@@ -49,32 +50,52 @@ class OtpLoginCubit extends Cubit<OtpLoginState> {
     }
   }
 
-  /// 校验验证码 → session。
-  Future<void> verify(String code) async {
+  /// 校验验证码 → session。[force] 为单设备互踢的二次确认重试。
+  Future<void> verify(String code, {bool force = false}) async {
     if (state is! OtpAwaitingCode) return;
     final challenge = (state as OtpAwaitingCode).challenge;
     emit(OtpVerifying(challenge));
-    _logger.info('auth.otp_verify', {'staffCode': challenge.staffCode});
+    _logger.info('auth.otp_verify', {
+      'staffCode': challenge.staffCode,
+      'force': force,
+    });
     try {
-      final session = await _repo.verifyOtp(challenge.staffCode, code);
+      final session = await _repo.verifyOtp(
+        challenge.staffCode,
+        code,
+        force: force,
+      );
       if (isClosed) return;
       _logger.info('auth.otp_succeeded', {'staffCode': session.staff.code});
       emit(OtpVerified(session));
     } on ApiException catch (e) {
-      _fail(e.failure, OtpAwaitingCode(challenge));
+      _onVerifyFailure(e.failure, challenge, code);
     } on AppException catch (e) {
-      _fail(e.failure, OtpAwaitingCode(challenge));
+      _onVerifyFailure(e.failure, challenge, code);
     }
   }
 
-  /// 返回第一步改员工编号。
-  void editEmail() {
+  /// 409200 是确认流程而非错误：发 OtpSessionConflict 瞬时态让 page 弹框，
+  /// 随后恢复输入态等待用户取消或 force 重试（验证码未被核销）。
+  void _onVerifyFailure(Failure failure, OtpChallenge challenge, String code) {
+    if (failure.code == FailureCode.sessionOccupied) {
+      if (isClosed) return;
+      _logger.info('auth.otp_conflict', {'staffCode': challenge.staffCode});
+      emit(OtpSessionConflict(challenge, code));
+      emit(OtpAwaitingCode(challenge));
+      return;
+    }
+    _fail(failure, OtpAwaitingCode(challenge));
+  }
+
+  /// 返回第一步改工号。
+  void editStaffCode() {
     final staffCode = switch (state) {
       OtpAwaitingCode(:final challenge) => challenge.staffCode,
       OtpSending(:final staffCode) => staffCode,
       _ => '',
     };
-    emit(OtpEnteringEmail(staffCode: staffCode));
+    emit(OtpEnteringStaffCode(staffCode: staffCode));
   }
 
   void _fail(Failure failure, OtpLoginState restore) {

@@ -13,18 +13,26 @@ class ApiException implements Exception {
   static FailureCode failureCodeFrom(int code) => switch (code) {
     400100 => FailureCode.badRequest,
     400101 => FailureCode.idempotentConflict,
+    400102 => FailureCode.noEmailBound,
     401100 => FailureCode.unauthorized,
     401101 => FailureCode.sessionRevoked,
     401102 => FailureCode.sessionExpired,
+    // 验证码错误码 HTTP 是 400，不是掉线，不能走清会话逻辑
+    401103 => FailureCode.otpInvalid,
+    401104 => FailureCode.otpExpired,
+    401105 => FailureCode.otpAttemptsExceeded,
     403100 => FailureCode.forbidden,
     403101 => FailureCode.geofenceReject,
     403102 => FailureCode.illegalTransition,
     404000 => FailureCode.notFound,
     404100 => FailureCode.jobNotFound,
-    404101 || 404102 || 404103 || 404104 || 404105 || 404106 =>
+    404101 || 404102 || 404103 || 404105 || 404106 =>
       FailureCode.notFound,
+    404104 => FailureCode.staffNotFound,
     409000 || 409101 => FailureCode.idempotentConflict,
     409100 => FailureCode.idempotentConflict,
+    // 409 但非幂等：单设备登录冲突，弹确认框后带 force 重试
+    409200 => FailureCode.sessionOccupied,
     413100 => FailureCode.fileTooLarge,
     415100 => FailureCode.unsupportedMediaType,
     429100 => FailureCode.rateLimited,

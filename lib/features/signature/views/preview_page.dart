@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../shared/format/date_time_format.dart';
 import '../../../shared/l10n/l10n_x.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
@@ -112,7 +113,6 @@ class _JobHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final df = DateFormat('yyyy-MM-dd HH:mm');
     final client = job.clientName;
     final clientShop =
         client == null || client.isEmpty ? job.shopName : '$client · ${job.shopName}';
@@ -147,7 +147,7 @@ class _JobHeader extends StatelessWidget {
             if (draft.startedAt != null)
               row(
                 context.l10n.detailFieldServiceTime,
-                df.format(draft.startedAt!),
+                fmtDateTime(draft.startedAt),
               ),
             if (draft.signeeName != null && draft.signeeName!.isNotEmpty)
               row(

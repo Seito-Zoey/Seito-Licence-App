@@ -74,34 +74,36 @@ class LoginView extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: Insets.sm),
-                        OutlinedButton.icon(
-                          onPressed: isSubmitting ? null : onLogin,
-                          icon: isSubmitting
-                              ? SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator.adaptive(
-                                    strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation(
-                                      colors.primary,
-                                    ),
-                                  ),
-                                )
-                              : const Icon(Icons.login),
-                          label: Text(
-                            l10n.loginUseMicrosoft,
-                            style: const TextStyle(fontSize: 16),
-                          ),
-                        ),
-                        const SizedBox(height: Insets.md),
-                        Text(
-                          l10n.loginHint,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: colors.textSecondary,
-                            fontSize: 13,
-                          ),
-                        ),
+                        // TODO(microsoft-auth): 后端无 Entra 接口，入口暂时下线；
+                        // 恢复时取消注释（onLogin / isSubmitting / loginHint 已保留）。
+                        // OutlinedButton.icon(
+                        //   onPressed: isSubmitting ? null : onLogin,
+                        //   icon: isSubmitting
+                        //       ? SizedBox(
+                        //           width: 18,
+                        //           height: 18,
+                        //           child: CircularProgressIndicator.adaptive(
+                        //             strokeWidth: 2,
+                        //             valueColor: AlwaysStoppedAnimation(
+                        //               colors.primary,
+                        //             ),
+                        //           ),
+                        //         )
+                        //       : const Icon(Icons.login),
+                        //   label: Text(
+                        //     l10n.loginUseMicrosoft,
+                        //     style: const TextStyle(fontSize: 16),
+                        //   ),
+                        // ),
+                        // const SizedBox(height: Insets.md),
+                        // Text(
+                        //   l10n.loginHint,
+                        //   textAlign: TextAlign.center,
+                        //   style: TextStyle(
+                        //     color: colors.textSecondary,
+                        //     fontSize: 13,
+                        //   ),
+                        // ),
                       ],
                     ),
                   ),

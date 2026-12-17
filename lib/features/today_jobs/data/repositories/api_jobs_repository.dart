@@ -20,13 +20,27 @@ class ApiJobsRepository implements JobsRepository {
     // TODO(push): 服务端暂不按 assigneeId 过滤，任何设备都会收到全部事件；
     // 接入登录后应改为按 staffId 分房间投递。
     _eventSource?.events.listen((event) {
-      // app-api-guide §9：cancelled/reassigned 的单子已不在我的列表，本地移除；
-      // completed 按 PRD P22 保留为绿色已完成卡片（/jobs/today 只回 OPEN）
-      if (event.type == 'job.completed') {
-        _markCompleted(event.jobId);
-      } else if (event.type == 'job.cancelled' ||
-          event.type == 'job.reassigned') {
-        _removeJob(event.jobId);
+      // app-api-guide §9：completed 按 PRD P22 保留为绿色已完成卡片
+      // （/jobs/today 只回 OPEN）；cancelled 本地移除；reassigned 按
+      // from/toAssigneeId 判归属——事件全量广播，与我无关时整条忽略。
+      switch (event.type) {
+        case 'job.completed':
+          _markCompleted(event.jobId);
+        case 'job.cancelled':
+          _removeJob(event.jobId);
+        case 'job.reassigned':
+          // 我是原负责人→移出列表；我是新负责人→重拉拉进来；
+          // from/to 全缺（异常载荷）按可能相关保守重拉
+          final me = staffId;
+          final involved =
+              me == null ||
+              event.fromAssigneeId == me ||
+              event.toAssigneeId == me ||
+              (event.fromAssigneeId == null && event.toAssigneeId == null);
+          if (!involved) return;
+          if (me != null && event.fromAssigneeId == me) {
+            _removeJob(event.jobId);
+          }
       }
       _scheduleRefresh();
     });
@@ -93,9 +107,7 @@ class ApiJobsRepository implements JobsRepository {
     final jobs = _parseList(data);
     // 服务端只回 OPEN：本地当天已完成的单并回列表（PRD P22 绿色卡片 +
     // 「今天已完成」计数），仅在进程内保留，重启后以服务端为准。
-    _completedCache.removeWhere(
-      (c) => jobs.any((j) => j.jobId == c.jobId),
-    );
+    _completedCache.removeWhere((c) => jobs.any((j) => j.jobId == c.jobId));
     _cache = [...jobs, ..._completedCache];
     _changes.add(_cache);
     return _cache;
@@ -168,8 +180,22 @@ class ApiJobsRepository implements JobsRepository {
   /// 通知层用它抑制「自己改的单又弹变更提示」。
   final _recentLocalOps = <String, DateTime>{};
 
+  /// 登出/会话失效时清空全部内存缓存：防止换账号登录后看到上一人的
+  /// 工单列表/完成记录，同时取消挂起的防抖刷新（staffId 已空，重拉无意义）。
+  void clearLocalState() {
+    _refreshDebounce?.cancel();
+    _recentLocalOps.clear();
+    _completedCache.clear();
+    if (_cache.isEmpty) return;
+    _cache = const [];
+    _changes.add(_cache);
+  }
+
   /// [jobId] 最近 [_selfOpWindow] 内是否有本机写操作。
-  bool isRecentLocalOp(String jobId, {Duration window = const Duration(seconds: 10)}) {
+  bool isRecentLocalOp(
+    String jobId, {
+    Duration window = const Duration(seconds: 10),
+  }) {
     final now = DateTime.now();
     _recentLocalOps.removeWhere((_, t) => now.difference(t) > window);
     return _recentLocalOps.containsKey(jobId);
@@ -183,9 +209,7 @@ class ApiJobsRepository implements JobsRepository {
     if (!_completedCache.any((j) => j.jobId == jobId)) {
       _completedCache.add(completed);
     }
-    _cache = [
-      for (final j in _cache) j.jobId == jobId ? completed : j,
-    ];
+    _cache = [for (final j in _cache) j.jobId == jobId ? completed : j];
     _changes.add(_cache);
   }
 
@@ -242,6 +266,14 @@ class ApiJobsRepository implements JobsRepository {
       createdAt: _parseDate(json['createdAt']) ?? DateTime.now(),
       expectedArriveAt: _parseDate(json['expectedArriveAt']),
       assigneeName: _str(assignee['name']) ?? _str(assignee['nameEn']) ?? '',
+      // create_staff：建单负责人，接口暂未下发；对象（同 assignee 结构）
+      // 与纯字符串两种载荷都兜住，到达前保持 null
+      createStaff: switch (json['create_staff']) {
+        Map<String, dynamic> s =>
+          _str(s['name']) ?? _str(s['nameEn']),
+        String s => s,
+        _ => null,
+      },
       category: _parseCategory(_str(json['category'])),
       // guide 未定义此字段；保留读取以便服务端日后下发，本地定位兜底
       distanceMeters: _num(json['distanceHintM'])?.toInt(),

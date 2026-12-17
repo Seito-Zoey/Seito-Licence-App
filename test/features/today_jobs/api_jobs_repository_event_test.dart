@@ -16,6 +16,9 @@ class _FakeEventSource implements JobEventSource {
   Stream<bool> get connection => connectionController.stream;
 
   @override
+  Stream<SessionRevokedEvent> get sessionRevoked => const Stream.empty();
+
+  @override
   void connect() {}
 
   @override
@@ -69,6 +72,60 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 400));
 
     expect(api.calls, 1);
+
+    source.dispose();
+  });
+
+  test('job.reassigned：转派给我 → 重拉；原负责人是我 → 重拉', () async {
+    final api = _CountingApiClient();
+    final source = _FakeEventSource();
+    final repo = ApiJobsRepository(api, eventSource: source);
+    repo.staffId = '1001';
+
+    source.eventsController.add(
+      const JobEvent(
+        type: 'job.reassigned',
+        jobId: 'J1',
+        jobNo: '1',
+        fromAssigneeId: '1002',
+        toAssigneeId: '1001',
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    expect(api.calls, 1);
+
+    source.eventsController.add(
+      const JobEvent(
+        type: 'job.reassigned',
+        jobId: 'J2',
+        jobNo: '2',
+        fromAssigneeId: '1001',
+        toAssigneeId: '1002',
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    expect(api.calls, 2);
+
+    source.dispose();
+  });
+
+  test('job.reassigned：双方都不是我 → 忽略不刷新（事件为全量广播）', () async {
+    final api = _CountingApiClient();
+    final source = _FakeEventSource();
+    final repo = ApiJobsRepository(api, eventSource: source);
+    repo.staffId = '1001';
+
+    source.eventsController.add(
+      const JobEvent(
+        type: 'job.reassigned',
+        jobId: 'J1',
+        jobNo: '1',
+        fromAssigneeId: '1002',
+        toAssigneeId: '1003',
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    expect(api.calls, 0);
 
     source.dispose();
   });

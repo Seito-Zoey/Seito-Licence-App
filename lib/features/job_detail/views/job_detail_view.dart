@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
+import '../../../shared/format/date_time_format.dart';
 import '../../../shared/l10n/l10n_x.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
@@ -114,7 +114,7 @@ class _ConflictDialog extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: Insets.xs),
               child: Text(
                 '${j.jobNo} ${j.shopName} - '
-                '${DateFormat('d/M/yyyy HH:mm').format(j.expectedArriveAt!)}',
+                '${fmtDateTime(j.expectedArriveAt)}',
                 style: TextStyle(color: colors.textRegular, fontSize: 13),
               ),
             ),
@@ -177,12 +177,12 @@ class _FieldList extends StatelessWidget {
       ),
       (
         context.l10n.detailFieldOrderTime,
-        DateFormat('yyyy-MM-dd HH:mm').format(job.createdAt),
+        fmtDateTime(job.createdAt),
       ),
       (context.l10n.detailFieldProblem, job.problem),
       (context.l10n.detailFieldWarranty, job.warrantyType ?? '—'),
       (context.l10n.detailFieldRepairNote, job.repairNote ?? '—'),
-      (context.l10n.detailFieldServiceTime, job.serviceTime ?? '—'),
+      (context.l10n.detailFieldServiceTime, fmtDateTimeRaw(job.serviceTime)),
     ];
 
     return ListView.separated(

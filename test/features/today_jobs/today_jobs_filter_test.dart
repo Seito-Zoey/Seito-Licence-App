@@ -26,11 +26,18 @@ class _StubAuthRepository implements AuthRepository {
   Future<OtpChallenge> sendOtp(String staffCode) => throw UnimplementedError();
 
   @override
-  Future<Session> verifyOtp(String staffCode, String code) =>
+  Future<Session> verifyOtp(
+    String staffCode,
+    String code, {
+    bool force = false,
+  }) =>
       throw UnimplementedError();
 
   @override
   Future<void> signOut() async {}
+
+  @override
+  Future<void> clearLocalSession() async {}
 }
 
 Job _job(String no, JobCategory category) => Job(

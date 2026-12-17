@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
+import '../../../shared/format/date_time_format.dart';
 import '../../../shared/l10n/failure_l10n.dart';
 import '../../../shared/l10n/l10n_x.dart';
 import '../../../shared/theme/app_theme_colors.dart';
@@ -73,7 +73,7 @@ class _RecordDetailView extends StatelessWidget {
                 ),
                 const SizedBox(height: Insets.xs),
                 Text(
-                  '${DateFormat('yyyy-MM-dd HH:mm').format(record.repairAt)}'
+                  '${fmtDateTime(record.repairAt)}'
                   '${record.hardwareName == null ? '' : ' · ${record.hardwareName}'}',
                   style: TextStyle(color: colors.textSecondary, fontSize: 12),
                 ),
