@@ -130,7 +130,7 @@ class _Ready extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(Insets.lg),
       children: [
-        _SectionLabel(context.l10n.dlvSheet),
+        _SectionLabel(context.l10n.dlvSendThis),
         Card(
           child: InkWell(
             onTap: () =>
@@ -220,6 +220,62 @@ class _Ready extends StatelessWidget {
             ),
           ],
         ),
+        if (info.pastSheets.isNotEmpty) ...[
+          const SizedBox(height: Insets.lg),
+          _SectionLabel(context.l10n.dlvPastSection),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(Insets.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    context.l10n.dlvPastList,
+                    style: TextStyle(
+                      color: colors.textSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
+                  for (final s in info.pastSheets)
+                    InkWell(
+                      onTap: () => SharePlus.instance.share(
+                        ShareParams(text: s.jpgUrl),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: Insets.sm,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.image_outlined,
+                              color: colors.info,
+                              size: 20,
+                            ),
+                            const SizedBox(width: Insets.sm),
+                            Expanded(
+                              child: Text(
+                                '${s.sheetNo}.jpg',
+                                style: TextStyle(
+                                  color: colors.textPrimary,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ),
+                            Icon(
+                              Icons.send_outlined,
+                              color: colors.textSecondary,
+                              size: 16,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }

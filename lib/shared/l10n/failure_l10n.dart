@@ -8,8 +8,11 @@ import 'l10n_x.dart';
 /// 运行期兜底见 [messageForFailure]：未识别信封码附原始码展示便于报障。
 extension FailureL10n on BuildContext {
   String messageFor(FailureCode code) => switch (code) {
+    FailureCode.offline => l10n.errorOffline,
     FailureCode.network => l10n.errorNetwork,
+    FailureCode.timeout => l10n.errorTimeout,
     FailureCode.badRequest => l10n.errorBadRequest,
+    FailureCode.forbidden => l10n.errorForbidden,
     FailureCode.unauthorized => l10n.errorUnauthorized,
     FailureCode.sessionRevoked => l10n.errorSessionRevoked,
     FailureCode.sessionExpired => l10n.errorSessionExpired,
@@ -19,6 +22,9 @@ extension FailureL10n on BuildContext {
     FailureCode.illegalTransition => l10n.errorIllegalTransition,
     FailureCode.requiredPhotoMissing => l10n.errorPhotoRequired,
     FailureCode.idempotentConflict => l10n.errorIdempotentConflict,
+    FailureCode.rateLimited => l10n.errorRateLimited,
+    FailureCode.fileTooLarge => l10n.errorFileTooLarge,
+    FailureCode.unsupportedMediaType => l10n.errorUnsupportedMediaType,
     FailureCode.notFound => l10n.errorNotFound,
     FailureCode.server => l10n.errorServer,
     FailureCode.unknown => l10n.errorUnknown,

@@ -5,6 +5,7 @@ import '../../domain/entities/repair_record.dart';
 import '../../domain/repositories/shop_repository.dart';
 
 /// MOCK：按 PRD 示例覆盖三种硬件、SR/RM 记录、零件搜索结果。
+@Deprecated('MOCK 实现：接入真实后端后删除（USE_FAKE_DATA=false 时改用 Api 实现）')
 class FakeShopRepository implements ShopRepository {
   static const _delay = Duration(milliseconds: 300);
 
@@ -15,6 +16,7 @@ class FakeShopRepository implements ShopRepository {
       modelNo: 'FEC PP-9755W 15.6-inch Terminal',
       sn: 'PP975500W003260043',
       ownership: HardwareOwnership.customer,
+      warrantyScope: WarrantyScope.partsAndLabour,
     ),
     const ShopHardware(
       hardwareId: 'HW2',
@@ -22,6 +24,7 @@ class FakeShopRepository implements ShopRepository {
       modelNo: 'EPSON TM-T88VI',
       sn: 'XD7R005035',
       ownership: HardwareOwnership.customer,
+      warrantyScope: WarrantyScope.labourOnly,
     ),
     const ShopHardware(
       hardwareId: 'HW3',
@@ -29,6 +32,7 @@ class FakeShopRepository implements ShopRepository {
       modelNo: 'EPSON TM-U220B',
       sn: 'KX9A112077',
       ownership: HardwareOwnership.seito,
+      warrantyScope: WarrantyScope.partsAndLabour,
     ),
     const ShopHardware(
       hardwareId: 'HW4',
@@ -36,6 +40,7 @@ class FakeShopRepository implements ShopRepository {
       modelNo: 'FEC PD-2608UE',
       sn: 'PD2608000018',
       ownership: HardwareOwnership.customer,
+      warrantyScope: WarrantyScope.labourOnly,
     ),
   ];
 
@@ -248,7 +253,7 @@ class FakeShopRepository implements ShopRepository {
   ];
 
   @override
-  Future<List<ShopHardware>> fetchShopHardware(String clientCode) async {
+  Future<List<ShopHardware>> fetchShopHardware(String shopCode) async {
     await Future<void>.delayed(_delay);
     return _hardware;
   }
@@ -262,7 +267,7 @@ class FakeShopRepository implements ShopRepository {
   }
 
   @override
-  Future<List<RepairRecord>> fetchShopRecords(String clientCode) async {
+  Future<List<RepairRecord>> fetchShopRecords(String shopCode) async {
     await Future<void>.delayed(_delay);
     final all = _records()..sort((a, b) => b.repairAt.compareTo(a.repairAt));
     return all.take(10).toList();

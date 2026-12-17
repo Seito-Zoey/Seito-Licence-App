@@ -8,6 +8,7 @@ import 'package:equatable/equatable.dart';
 import '../../../shared/error/failure.dart';
 import '../../../shared/logging/app_logger.dart';
 import '../../../shared/network/api_client.dart';
+import '../../../shared/network/api_exception.dart';
 import '../domain/entities/sync_operation.dart';
 import '../domain/repositories/outbox_store.dart';
 
@@ -66,8 +67,9 @@ final class SyncFailed extends SyncState {
   List<Object?> get props => [failure, pendingCount];
 }
 
-/// 同步编排：enqueue → 回网 flush → POST /sync/batch（opId 幂等）。
-/// 失败整批回 pending（服务端按 opId 去重，重传安全）。
+/// 同步编排：enqueue → 回网 flush → 逐条打到对应端点。
+/// `/sync/batch` 已停用（501）：job.* 走 PATCH staff-status/status，
+/// 单条失败只标该条 failed，其余继续（失败可重传）。
 class SyncBloc extends Bloc<SyncEvent, SyncState> {
   SyncBloc({
     required OutboxStore outbox,
@@ -130,37 +132,76 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
     emit(SyncFlushing(batch.length));
     final ids = batch.map((o) => o.opId).toList();
     await _outbox.markInFlight(ids);
-    try {
-      // 契约见 api-reference §6：operations/opId/type/clientTs/payload；
-      // 服务端按 opId 幂等，失败可整批重传。jobId 包在 payload 里。
-      await _api.post(
-        '/sync/batch',
-        body: {
-          'operations': [
-            for (final o in batch)
-              {
-                'opId': o.opId,
-                'type': o.type.wireName,
-                'clientTs': o.createdAt.toUtc().toIso8601String(),
-                'payload': {'jobId': o.jobId, ...o.payload},
-              },
-          ],
-        },
-      );
-      await _outbox.markSynced(ids);
-      _logger.info('sync.flushed', {'count': batch.length});
+    // /sync/batch 已停用（501）：逐条打到对应端点，单条失败不影响其余。
+    var failures = 0;
+    Object? lastError;
+    for (final op in batch) {
+      try {
+        await _sendOp(op);
+        await _outbox.markSynced([op.opId]);
+      } catch (e) {
+        failures++;
+        lastError = e;
+        await _outbox.markFailed([op.opId]);
+        _logger.warn('sync.op_failed', {'opId': op.opId, 'error': '$e'});
+      }
+    }
+    _logger.info('sync.flushed', {
+      'count': batch.length,
+      'failed': failures,
+    });
+    if (failures == 0) {
       emit(SyncIdle(pendingCount: await _outbox.pendingCount()));
-    } catch (e, st) {
-      await _outbox.markFailed(ids);
-      _logger.error('sync.flush_failed', {'count': batch.length}, e, st);
+    } else {
       emit(
         SyncFailed(
-          const Failure(FailureCode.network),
-          pendingCount: batch.length,
+          _failureOf(lastError),
+          pendingCount: await _outbox.pendingCount(),
         ),
       );
+      _logger.error('sync.flush_partial_failed', {
+        'failed': failures,
+      }, lastError, null);
     }
   }
+
+  /// outbox op → 当前契约的端点（app-api-guide §4/§5）。
+  /// photo.upload 维修单模块未实现，抛 UnsupportedError 标 failed。
+  Future<void> _sendOp(SyncOperation op) {
+    switch (op.type) {
+      case SyncOpType.jobDepart:
+        return _staffStatus(op.jobId, 'EN_ROUTE');
+      case SyncOpType.jobCancelDepart:
+        return _staffStatus(op.jobId, 'PENDING');
+      case SyncOpType.jobArrive:
+        return _staffStatus(op.jobId, 'ON_SITE', extra: {
+          'lat': op.payload['lat'],
+          'lng': op.payload['lng'],
+        });
+      case SyncOpType.jobCancelArrive:
+        return _staffStatus(op.jobId, 'EN_ROUTE');
+      case SyncOpType.jobSubmit:
+        return _api.patch(
+          '/jobs/${op.jobId}/status',
+          body: {'status': 'COMPLETED'},
+        );
+      case SyncOpType.photoUpload:
+        throw UnsupportedError('photo.upload：维修单模块未实现');
+    }
+  }
+
+  Future<void> _staffStatus(
+    String jobId,
+    String status, {
+    Map<String, Object?> extra = const {},
+  }) => _api.patch(
+    '/jobs/$jobId/staff-status',
+    body: {'status': status, ...extra},
+  );
+
+  /// ApiException 透传业务码（illegalTransition/geofenceReject 等），其余兜底 unknown。
+  Failure _failureOf(Object? error) =>
+      error is ApiException ? error.failure : const Failure(FailureCode.unknown);
 
   @override
   Future<void> close() {

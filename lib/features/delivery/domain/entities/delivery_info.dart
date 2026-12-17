@@ -10,6 +10,7 @@ class DeliveryInfo extends Equatable {
     required this.qrExpiresAt,
     this.recipientPhone,
     this.recipientEmail,
+    this.pastSheets = const [],
   });
 
   final String jobId;
@@ -25,8 +26,22 @@ class DeliveryInfo extends Equatable {
   final String? recipientPhone;
   final String? recipientEmail;
 
+  /// P23「選擇以往維修單」：该店历史单据（補發用）。
+  final List<PastSheet> pastSheets;
+
   bool get qrExpired => DateTime.now().isAfter(qrExpiresAt);
 
   @override
   List<Object?> get props => [jobId, jpgUrl, qrPayload, qrExpiresAt];
+}
+
+/// P23 以往维修单条目：选中后按 JPG 链接補發。
+class PastSheet extends Equatable {
+  const PastSheet({required this.sheetNo, required this.jpgUrl});
+
+  final String sheetNo;
+  final String jpgUrl;
+
+  @override
+  List<Object?> get props => [sheetNo];
 }

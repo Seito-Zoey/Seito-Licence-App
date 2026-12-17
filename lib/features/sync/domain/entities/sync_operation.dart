@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 /// outbox 单条操作：本地写路径的每次状态迁移对应一条 op，
-/// 回网后按 opId 幂等批量补传 POST /sync/batch（docs/03 §4）。
+/// 回网后逐条补传（/sync/batch 已停用：job.* 走 PATCH staff-status/status）。
 enum SyncOpType {
   jobDepart,
   jobCancelDepart,
@@ -12,18 +12,6 @@ enum SyncOpType {
 }
 
 enum SyncOpStatus { pending, inFlight, failed }
-
-/// POST /sync/batch 的 `type` 线名（api-reference §6）。
-extension SyncOpTypeWireName on SyncOpType {
-  String get wireName => switch (this) {
-    SyncOpType.jobDepart => 'job.depart',
-    SyncOpType.jobCancelDepart => 'job.cancel_depart',
-    SyncOpType.jobArrive => 'job.arrive',
-    SyncOpType.jobCancelArrive => 'job.cancel_arrive',
-    SyncOpType.jobSubmit => 'job.submit',
-    SyncOpType.photoUpload => 'photo.upload',
-  };
-}
 
 class SyncOperation extends Equatable {
   const SyncOperation({

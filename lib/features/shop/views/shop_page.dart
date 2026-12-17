@@ -26,7 +26,7 @@ class ShopPage extends StatelessWidget {
     return BlocProvider(
       create: (context) => ShopHardwareBloc(
         shopRepository: context.read<ShopRepository>(),
-        clientCode: job.clientCode ?? job.jobId,
+        shopCode: job.shopCode ?? job.jobId,
       )..add(const ShopHardwareStarted()),
       child: _ShopView(job: job),
     );
@@ -60,6 +60,7 @@ class _ShopView extends StatelessWidget {
                     label: context.l10n.shopSnTitle,
                     onTap: () => context.push('/job/${job.jobId}/shop/sn'),
                   ),
+
                   const SizedBox(width: Insets.sm),
                   _EntryButton(
                     icon: Icons.build_circle_outlined,

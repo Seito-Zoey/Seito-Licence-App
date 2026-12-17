@@ -2,8 +2,16 @@ import 'package:equatable/equatable.dart';
 
 /// 领域层错误码：Bloc / Domain 只传 code，不传文案；UI 层经 [FailureL10n] 映射到 ARB。
 enum FailureCode {
+  /// 设备未联网（connectivity 判定为 none）
+  offline,
+
+  /// 已联网但请求失败（连接被拒、DNS、未知网络错误）
   network,
+
+  /// 请求超时（连接/发送/接收）
+  timeout,
   badRequest,
+  forbidden,
   unauthorized,
   sessionRevoked,
   sessionExpired,
@@ -13,6 +21,9 @@ enum FailureCode {
   illegalTransition,
   requiredPhotoMissing,
   idempotentConflict,
+  rateLimited,
+  fileTooLarge,
+  unsupportedMediaType,
   notFound,
   server,
   unknown,

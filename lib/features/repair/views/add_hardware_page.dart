@@ -13,6 +13,7 @@ import '../../today_jobs/domain/entities/job.dart';
 import '../bloc/repair_draft_bloc.dart';
 import '../bloc/repair_draft_event.dart';
 import '../../../shared/widgets/settings_menu_button.dart';
+import '../../../shared/widgets/confirm_dialog_actions.dart';
 import '../../../shared/widgets/app_back_button.dart';
 
 /// P13 新增维修硬件：拍/选 Barcode 照片 → 识别 SN →
@@ -62,7 +63,7 @@ class _AddHardwarePageState extends State<AddHardwarePage> {
   Future<void> _lookup(String sn) async {
     final repo = context.read<ShopRepository>();
     final list = await repo.fetchShopHardware(
-      widget.job.clientCode ?? widget.job.jobId,
+      widget.job.shopCode ?? widget.job.jobId,
     );
     if (!mounted) return;
     final hw = list.where((h) => h.sn == sn).firstOrNull;
@@ -76,12 +77,44 @@ class _AddHardwarePageState extends State<AddHardwarePage> {
   void _record() {
     final sn = _snCtrl.text.trim();
     if (sn.isEmpty) return;
+    if (_ownership == HardwareOwnership.seito) {
+      _showSeitoDialog();
+      return;
+    }
+    _commit(takeBackLend: false);
+  }
+
+  /// P14：Seito Equipment 专用画面——「是否需要收回借機」/「開始維修暫借機」。
+  Future<void> _showSeitoDialog() async {
+    final takeBack = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(dialogContext.l10n.repairAddHwSeito),
+        content: Text(dialogContext.l10n.repairSeitoQuestion),
+        actionsPadding: EdgeInsets.zero,
+        actions: [
+          ConfirmDialogActions(
+            confirmLabel: dialogContext.l10n.repairSeitoRepairLend,
+            cancelLabel: dialogContext.l10n.repairSeitoTakeBack,
+            onCancel: () => Navigator.of(dialogContext).pop(true),
+            onConfirm: () => Navigator.of(dialogContext).pop(false),
+          ),
+        ],
+      ),
+    );
+    if (takeBack == null || !mounted) return;
+    _commit(takeBackLend: takeBack);
+  }
+
+  void _commit({required bool takeBackLend}) {
+    final sn = _snCtrl.text.trim();
     context.read<RepairDraftBloc>().add(
       RepairHardwareAdded(
         sn: sn,
         modelNo: _modelCtrl.text.trim().isEmpty ? '—' : _modelCtrl.text.trim(),
         name: _nameCtrl.text.trim().isEmpty ? sn : _nameCtrl.text.trim(),
         ownership: _ownership,
+        takeBackLend: takeBackLend,
       ),
     );
     context.pop();

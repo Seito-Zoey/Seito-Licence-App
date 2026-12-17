@@ -1,10 +1,23 @@
 ﻿<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-permission android:name="android.permission.INTERNET"/>
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
-    <uses-permission android:name="android.permission.CAMERA"/>
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- 到场确认需要定位（PRD P06：店内 100m 围栏）；相机/通知用于拍照与推送 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- 启用 Google 地图时取消注释并填入 key（留空会导致地图崩溃，所以默认注释）
+    <application>
+        <meta-data
+            android:name="android.geo.API_KEY"
+            android:value="YOUR_ANDROID_MAPS_KEY" />
+    </application>
+    -->
+    <!-- TODO(security): 上线改用 HTTPS 并删掉 networkSecurityConfig 引用；
+         明文 HTTP 已按域名白名单收窄（res/xml/network_security_config.xml，
+         仅开发服务器/模拟器回环），其余域名一律强制 TLS -->
     <application
+        android:networkSecurityConfig="@xml/network_security_config"
         android:label="Seito Licence"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

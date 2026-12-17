@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../shared/l10n/failure_l10n.dart';
+import '../../../shared/widgets/failure_snack_bar.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
@@ -19,9 +19,7 @@ class LoginPage extends StatelessWidget {
       listenWhen: (_, current) => current is AuthSubmitFailure,
       listener: (context, state) {
         final failure = (state as AuthSubmitFailure).failure;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.messageForFailure(failure))),
-        );
+        showFailureSnackBar(context, failure);
       },
       builder: (context, state) => LoginView(
         isSubmitting: state is AuthSubmitInProgress,

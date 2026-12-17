@@ -11,6 +11,7 @@ class RepairDraft extends Equatable {
     this.hardwares = const [],
     this.fees = const [],
     this.startedAt,
+    this.deliveryNoteNo,
     this.signeeName,
     this.signeeRole,
     this.signaturePath,
@@ -20,6 +21,9 @@ class RepairDraft extends Equatable {
   final List<DraftHardware> hardwares;
   final List<SpecialFee> fees;
   final DateTime? startedAt;
+
+  /// P12「送貨單號碼」输入栏。
+  final String? deliveryNoteNo;
 
   /// P12 客戶簽名欄 / P21 负责人姓名、岗位（提交时随单上传）。
   final String? signeeName;
@@ -32,6 +36,7 @@ class RepairDraft extends Equatable {
     List<DraftHardware>? hardwares,
     List<SpecialFee>? fees,
     DateTime? startedAt,
+    String? deliveryNoteNo,
     String? signeeName,
     String? signeeRole,
     String? signaturePath,
@@ -40,6 +45,7 @@ class RepairDraft extends Equatable {
     hardwares: hardwares ?? this.hardwares,
     fees: fees ?? this.fees,
     startedAt: startedAt ?? this.startedAt,
+    deliveryNoteNo: deliveryNoteNo ?? this.deliveryNoteNo,
     signeeName: signeeName ?? this.signeeName,
     signeeRole: signeeRole ?? this.signeeRole,
     signaturePath: signaturePath ?? this.signaturePath,
@@ -55,6 +61,7 @@ class RepairDraft extends Equatable {
     hardwares,
     fees,
     startedAt,
+    deliveryNoteNo,
     signeeName,
     signeeRole,
     signaturePath,

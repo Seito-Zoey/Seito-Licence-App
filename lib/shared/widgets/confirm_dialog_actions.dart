@@ -11,11 +11,13 @@ class ConfirmDialogActions extends StatelessWidget {
   const ConfirmDialogActions({
     super.key,
     this.confirmLabel,
+    this.cancelLabel,
     this.onConfirm,
     this.onCancel,
   });
 
   final String? confirmLabel;
+  final String? cancelLabel;
   final VoidCallback? onConfirm;
   final VoidCallback? onCancel;
 
@@ -40,7 +42,8 @@ class ConfirmDialogActions extends StatelessWidget {
                 onTap: onCancel ?? () => Navigator.of(context).pop(false),
                 child: Center(
                   child: Text(
-                    l10n.btnCancel,
+                    cancelLabel ?? l10n.btnCancel,
+                    textAlign: TextAlign.center,
                     style: TextStyle(color: colors.textRegular, fontSize: 15),
                   ),
                 ),

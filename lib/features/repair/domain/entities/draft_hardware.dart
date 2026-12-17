@@ -66,6 +66,7 @@ class DraftHardware extends Equatable {
     this.problemCause,
     this.solution,
     this.remark,
+    this.note,
     this.parts = const [],
     this.lends = const [],
   });
@@ -87,6 +88,9 @@ class DraftHardware extends Equatable {
   final String? solution;
   final String? remark;
 
+  /// P17「文字備註」（備註相片配套，与问题栏 Remark 独立）。
+  final String? note;
+
   final List<SelectedPart> parts;
   final List<LendRecord> lends;
 
@@ -103,6 +107,7 @@ class DraftHardware extends Equatable {
     String? problemCause,
     String? solution,
     String? remark,
+    String? note,
     List<SelectedPart>? parts,
     List<LendRecord>? lends,
   }) {
@@ -119,6 +124,7 @@ class DraftHardware extends Equatable {
       problemCause: problemCause ?? this.problemCause,
       solution: solution ?? this.solution,
       remark: remark ?? this.remark,
+      note: note ?? this.note,
       parts: parts ?? this.parts,
       lends: lends ?? this.lends,
     );
@@ -131,6 +137,7 @@ class DraftHardware extends Equatable {
     finished,
     problem,
     problemSet,
+    note,
     parts,
     lends,
   ];

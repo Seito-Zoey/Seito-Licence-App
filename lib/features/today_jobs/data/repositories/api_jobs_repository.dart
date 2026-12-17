@@ -1,0 +1,294 @@
+import 'dart:async';
+
+import '../../../../shared/logging/app_logger.dart';
+import '../../../../shared/network/api_client.dart';
+import '../../../../shared/network/job_event_gateway.dart';
+import '../../domain/entities/job.dart';
+import '../../domain/entities/job_category.dart';
+import '../../domain/entities/job_status.dart';
+import '../../domain/repositories/jobs_repository.dart';
+
+/// 真实实现：读服务端 `/jobs/today` 与 `/jobs/{id}`；
+/// 负责人状态流转走 `PATCH /jobs/{id}/staff-status`（app-api-guide §4；
+/// `/sync/batch` 已停用 501）。
+///
+/// `submit`（维修单提交）依赖维修单模块，服务端尚未实现，仍显式抛 [UnsupportedError]。
+class ApiJobsRepository implements JobsRepository {
+  ApiJobsRepository(this._api, {JobEventSource? eventSource, AppLogger? logger})
+    : _eventSource = eventSource,
+      _logger = logger ?? const DevAppLogger() {
+    // TODO(push): 服务端暂不按 assigneeId 过滤，任何设备都会收到全部事件；
+    // 接入登录后应改为按 staffId 分房间投递。
+    _eventSource?.events.listen((event) {
+      // app-api-guide §9：cancelled/reassigned 的单子已不在我的列表，本地移除；
+      // completed 按 PRD P22 保留为绿色已完成卡片（/jobs/today 只回 OPEN）
+      if (event.type == 'job.completed') {
+        _markCompleted(event.jobId);
+      } else if (event.type == 'job.cancelled' ||
+          event.type == 'job.reassigned') {
+        _removeJob(event.jobId);
+      }
+      _scheduleRefresh();
+    });
+    // 首次连接不重复拉（初始化已拉过）；断线重连后补拉一次
+    _eventSource?.connection.listen((online) {
+      if (!online) return;
+      if (_hasConnected) _scheduleRefresh();
+      _hasConnected = true;
+    });
+  }
+
+  final ApiClient _api;
+  final JobEventSource? _eventSource;
+  final AppLogger _logger;
+
+  /// 当前登录员工的 staffId（= mn_staff.code）：会话建立后由 AuthBloc 同步注入，
+  /// 未登录时为 null（服务端按不过滤返回，会被路由守卫挡住）。
+  String? staffId;
+  bool _hasConnected = false;
+  Timer? _refreshDebounce;
+  bool _refreshInFlight = false;
+  bool _refreshQueued = false;
+
+  /// 合并 300ms 内的多条事件；刷新进行中则排队，完成后补拉一次。
+  void _scheduleRefresh() {
+    _refreshDebounce?.cancel();
+    _refreshDebounce = Timer(const Duration(milliseconds: 300), _runRefresh);
+  }
+
+  Future<void> _runRefresh() async {
+    if (_refreshInFlight) {
+      _refreshQueued = true;
+      return;
+    }
+    _refreshInFlight = true;
+    try {
+      await refresh();
+    } on Object {
+      // 静默失败：后续事件或手动刷新再试
+    } finally {
+      _refreshInFlight = false;
+      if (_refreshQueued) {
+        _refreshQueued = false;
+        _scheduleRefresh();
+      }
+    }
+  }
+
+  final _changes = StreamController<List<Job>>.broadcast();
+  List<Job> _cache = const [];
+
+  @override
+  Stream<List<Job>> watchTodayJobs() async* {
+    yield _cache;
+    yield* _changes.stream;
+  }
+
+  @override
+  Future<List<Job>> fetchTodayJobs() async {
+    final data = await _api.get(
+      '/jobs/today',
+      query: {if (staffId != null) 'staffId': staffId},
+    );
+    final jobs = _parseList(data);
+    // 服务端只回 OPEN：本地当天已完成的单并回列表（PRD P22 绿色卡片 +
+    // 「今天已完成」计数），仅在进程内保留，重启后以服务端为准。
+    _completedCache.removeWhere(
+      (c) => jobs.any((j) => j.jobId == c.jobId),
+    );
+    _cache = [...jobs, ..._completedCache];
+    _changes.add(_cache);
+    return _cache;
+  }
+
+  @override
+  Future<void> refresh() => fetchTodayJobs();
+
+  @override
+  Future<void> depart(String jobId) =>
+      _setStaffStatus(jobId, 'EN_ROUTE', toStatus: JobStatus.enRoute);
+
+  @override
+  Future<void> cancelDepart(String jobId) =>
+      _setStaffStatus(jobId, 'PENDING', toStatus: JobStatus.pending);
+
+  @override
+  Future<void> arrive(
+    String jobId, {
+    required double lat,
+    required double lng,
+  }) => _setStaffStatus(
+    jobId,
+    'ON_SITE',
+    extra: {'lat': lat, 'lng': lng},
+    toStatus: JobStatus.onSite,
+  );
+
+  @override
+  Future<void> cancelArrive(String jobId) =>
+      _setStaffStatus(jobId, 'EN_ROUTE', toStatus: JobStatus.enRoute);
+
+  @override
+  /// 完工：服务端暂无 record.submit，先用 `PATCH /jobs/{id}/status` 置 COMPLETED。
+  /// TODO(records): 维修单模块落地后改为提交整张维修单（含零件/照片/签名）。
+  Future<void> submit(String jobId) async {
+    _recentLocalOps[jobId] = DateTime.now();
+    await _api.patch('/jobs/$jobId/status', body: {'status': 'COMPLETED'});
+    _markCompleted(jobId);
+    _scheduleRefresh();
+  }
+
+  /// PATCH /jobs/{id}/staff-status：服务端按「当前+目标」判迁移，
+  /// 幂等（目标=当前 → 200）；非法迁移 403102、超围栏 403101（服务端暂关）。
+  /// 信封错误码由 ApiClient 统一抛 ApiException。
+  Future<void> _setStaffStatus(
+    String jobId,
+    String status, {
+    Map<String, Object?> extra = const {},
+    JobStatus? toStatus,
+  }) async {
+    // 先记入本地操作窗口：服务端会全量广播 job.updated 回推本机的改动，
+    // 事件可能先于 patch 响应到达（WS 是独立通道）
+    _recentLocalOps[jobId] = DateTime.now();
+    await _api.patch(
+      '/jobs/$jobId/staff-status',
+      body: {'status': status, ...extra},
+    );
+
+    // 乐观更新：先本地落状态让卡片立刻反馈（前往途中/到場等）；
+    // 服务端回读若有出入，由随后的刷新对齐。
+    if (toStatus != null) _patchStatus(jobId, toStatus);
+    _scheduleRefresh();
+  }
+
+  /// 本地保留的已完成单（服务端列表不含 COMPLETED）。
+  final _completedCache = <Job>[];
+
+  /// 本机刚写过的 jobId → 时间：服务端会把自己的改动广播回来（job.updated），
+  /// 通知层用它抑制「自己改的单又弹变更提示」。
+  final _recentLocalOps = <String, DateTime>{};
+
+  /// [jobId] 最近 [_selfOpWindow] 内是否有本机写操作。
+  bool isRecentLocalOp(String jobId, {Duration window = const Duration(seconds: 10)}) {
+    final now = DateTime.now();
+    _recentLocalOps.removeWhere((_, t) => now.difference(t) > window);
+    return _recentLocalOps.containsKey(jobId);
+  }
+
+  /// 完工：标记 completed 并移入保留列表，后续刷新不丢（PRD P22）。
+  void _markCompleted(String jobId) {
+    final job = _cache.where((j) => j.jobId == jobId).firstOrNull;
+    if (job == null) return;
+    final completed = job.copyWith(myStatus: JobStatus.completed);
+    if (!_completedCache.any((j) => j.jobId == jobId)) {
+      _completedCache.add(completed);
+    }
+    _cache = [
+      for (final j in _cache) j.jobId == jobId ? completed : j,
+    ];
+    _changes.add(_cache);
+  }
+
+  /// 把某工单从缓存移除并广播（job.cancelled / job.reassigned 事件）。
+  void _removeJob(String jobId) {
+    if (!_cache.any((j) => j.jobId == jobId)) return;
+    _completedCache.removeWhere((j) => j.jobId == jobId);
+    _cache = _cache.where((j) => j.jobId != jobId).toList(growable: false);
+    _changes.add(_cache);
+  }
+
+  /// 把缓存里某工单的状态更新并广播；列表/统计页即时反映。
+  void _patchStatus(String jobId, JobStatus status) {
+    if (!_cache.any((j) => j.jobId == jobId)) return;
+    _cache = [
+      for (final j in _cache)
+        j.jobId == jobId ? j.copyWith(myStatus: status) : j,
+    ];
+    _changes.add(_cache);
+  }
+
+  List<Job> _parseList(Object? data) {
+    if (data is! Map<String, dynamic>) return const [];
+    final rawJobs = data['jobs'];
+    if (rawJobs is! List) return const [];
+
+    return [
+      for (final raw in rawJobs)
+        if (raw is Map<String, dynamic>)
+          // 单条坏记录不应拖垮整页列表
+          ?_parseJob(raw),
+    ];
+  }
+
+  /// 按 app-api-guide §2 的 JobDetail 字段类型解析：类型不符的字段按缺省
+  /// 处理（`_str`/`_num` 返回 null），jobId 缺失的记录整条跳过。
+  Job? _parseJob(Map<String, dynamic> json) {
+    final shop = json['shop'] as Map<String, dynamic>? ?? const {};
+    final assignee = json['assignee'] as Map<String, dynamic>? ?? const {};
+    final client = json['client'] as Map<String, dynamic>? ?? const {};
+
+    // jobId 是路由与状态迁移的唯一标识，缺失的记录没有渲染意义
+    final jobId = _str(json['jobId']);
+    if (jobId == null || jobId.isEmpty) {
+      _logger.warn('jobs.parse_skip', {'reason': 'missing jobId'});
+      return null;
+    }
+
+    return Job(
+      jobId: jobId,
+      jobNo: _str(json['jobNo']) ?? '',
+      shopName: _str(shop['name']) ?? '',
+      problem: _str(json['problem']) ?? '',
+      createdAt: _parseDate(json['createdAt']) ?? DateTime.now(),
+      expectedArriveAt: _parseDate(json['expectedArriveAt']),
+      assigneeName: _str(assignee['name']) ?? _str(assignee['nameEn']) ?? '',
+      category: _parseCategory(_str(json['category'])),
+      // guide 未定义此字段；保留读取以便服务端日后下发，本地定位兜底
+      distanceMeters: _num(json['distanceHintM'])?.toInt(),
+      myStatus: _parseStatus(_str(json['myStatus'])),
+      shopCode: _str(shop['shopCode']),
+      clientCode: _str(shop['clientCode']) ?? _str(client['clientCode']),
+      clientName: _str(client['name']),
+      shopAddress: _str(shop['address']),
+      contactName: _str(shop['contact']),
+      contactTel: _str(shop['tel']),
+      warrantyType: _str(json['maintenanceType']),
+      repairNote: _str(json['maintenanceNote']),
+      serviceTime: _str(json['maintenanceAt']),
+      shopLat: _num(shop['lat']),
+      shopLng: _num(shop['lng']),
+      region: _parseRegion(_str(shop['region'])),
+    );
+  }
+
+  String? _str(Object? value) => value is String ? value : null;
+
+  double? _num(Object? value) => value is num ? value.toDouble() : null;
+
+  DateTime? _parseDate(Object? value) =>
+      value is String ? DateTime.tryParse(value)?.toLocal() : null;
+
+  JobCategory _parseCategory(String? value) => switch (value) {
+    'urgent' => JobCategory.urgent,
+    'booked_today' => JobCategory.bookedToday,
+    'no_ma' => JobCategory.noMa,
+    'booked_future' => JobCategory.bookedFuture,
+    _ => JobCategory.normal,
+  };
+
+  JobStatus _parseStatus(String? value) => switch (value) {
+    'enRoute' => JobStatus.enRoute,
+    'onSite' => JobStatus.onSite,
+    'repairing' => JobStatus.repairing,
+    'awaitingSign' => JobStatus.awaitingSign,
+    'completed' => JobStatus.completed,
+    _ => JobStatus.pending,
+  };
+
+  ShopRegion? _parseRegion(String? value) => switch (value) {
+    'HK' => ShopRegion.hk,
+    'MO' => ShopRegion.mo,
+    'CN' => ShopRegion.mainland,
+    _ => null,
+  };
+}

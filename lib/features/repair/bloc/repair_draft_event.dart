@@ -17,21 +17,35 @@ final class RepairDraftStarted extends RepairDraftEvent {
 }
 
 /// P13：拍照识别 SN 后「記錄到硬件清單」（默认红色「未完」）。
+/// [takeBackLend]：P14 Seito Equipment 专用画面选择「收回借機」时
+/// 附带生成一条已归还的借机记录。
 final class RepairHardwareAdded extends RepairDraftEvent {
   const RepairHardwareAdded({
     required this.sn,
     required this.modelNo,
     required this.name,
     this.ownership = HardwareOwnership.customer,
+    this.takeBackLend = false,
   });
 
   final String sn;
   final String modelNo;
   final String name;
   final HardwareOwnership ownership;
+  final bool takeBackLend;
 
   @override
-  List<Object?> get props => [sn, modelNo, name, ownership];
+  List<Object?> get props => [sn, modelNo, name, ownership, takeBackLend];
+}
+
+/// P12「送貨單號碼」栏输入。
+final class RepairDeliveryNoteChanged extends RepairDraftEvent {
+  const RepairDeliveryNoteChanged(this.deliveryNoteNo);
+
+  final String deliveryNoteNo;
+
+  @override
+  List<Object?> get props => [deliveryNoteNo];
 }
 
 /// 「取消維修」：移除该硬件及其草稿内容。
@@ -101,6 +115,17 @@ final class RepairProblemSaved extends RepairDraftEvent {
     solution,
     remark,
   ];
+}
+
+/// P17「儲存備註」：備註相片区的文字備註。
+final class RepairNoteSaved extends RepairDraftEvent {
+  const RepairNoteSaved({required this.hardwareLocalId, required this.note});
+
+  final String hardwareLocalId;
+  final String note;
+
+  @override
+  List<Object?> get props => [hardwareLocalId, note];
 }
 
 /// 「維修完成」：状态机校验（機器+維修後照片齐全）→ 已完。

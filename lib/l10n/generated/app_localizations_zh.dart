@@ -50,6 +50,39 @@ class AppLocalizationsZh extends AppLocalizations {
   String get btnSync => '同步';
 
   @override
+  String get listFilterAll => '全部';
+
+  @override
+  String jobEventCreated(String jobNo) {
+    return '新工單 $jobNo 已送達';
+  }
+
+  @override
+  String jobEventUpdated(String jobNo) {
+    return '工单 $jobNo 内容已变更';
+  }
+
+  @override
+  String jobEventCancelled(String jobNo) {
+    return '工单 $jobNo 已删除';
+  }
+
+  @override
+  String jobEventReassigned(String jobNo) {
+    return '工单 $jobNo 已转派给其他同事';
+  }
+
+  @override
+  String jobEventCompleted(String jobNo) {
+    return '工单 $jobNo 已完成';
+  }
+
+  @override
+  String jobEventReopened(String jobNo) {
+    return '工单 $jobNo 已重新开放';
+  }
+
+  @override
   String get btnLogout => '登出';
 
   @override
@@ -60,6 +93,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get errorNetwork => '網絡不可用，請檢查連線後重試。';
+
+  @override
+  String get errorUnsupportedMediaType => '只支援圖片檔（PNG / JPG / WEBP / GIF）。';
+
+  @override
+  String get errorFileTooLarge => '檔案超過 5MB，請壓縮後再上傳。';
+
+  @override
+  String get errorRateLimited => '操作過於頻繁，請稍後再試。';
+
+  @override
+  String get errorForbidden => '沒有權限執行此操作。';
+
+  @override
+  String get errorTimeout => '請求逾時，請稍後重試。';
+
+  @override
+  String get errorOffline => '裝置未連線，請開啟網絡後重試。';
 
   @override
   String get errorUnauthorized => '工作階段已失效，請重新登入。';
@@ -131,6 +182,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tabOrders => '工單';
+
+  @override
+  String get tabParts => '零件';
 
   @override
   String listTitle(String date) {
@@ -224,7 +278,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get detailConflictTitle => '預訂時間提醒';
 
   @override
-  String get detailConflictMessage => '您還有 1 小時內開始的預訂單：';
+  String get detailConflictMessage => '您於 1 小時內有預訂工單，確定仍要先前往此工單？';
 
   @override
   String get arrivalTitle => '到場確認';
@@ -258,6 +312,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get arrivalGpsDenied => '無法取得定位，請檢查定位權限與定位服務';
 
   @override
+  String get mapUnavailable => '地圖暫不可用';
+
+  @override
+  String get arrivalOpenSettings => '去設定';
+
+  @override
   String get arrivalArrived => '已到達';
 
   @override
@@ -267,7 +327,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get arrivalEnterShop => '進入店舖';
 
   @override
-  String get shopTitle => '店舖設備';
+  String get shopTitle => '門店設備';
 
   @override
   String get shopOwnershipCustomer => '客戶設備';
@@ -276,7 +336,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shopOwnershipSeito => 'Seito 設備';
 
   @override
-  String get shopHardwareEmpty => '此店舖暫無登記設備';
+  String get shopWarrantyPartsAndLabour => '人工及零件';
+
+  @override
+  String get shopWarrantyLabourOnly => '只包人工';
+
+  @override
+  String get shopHardwareEmpty => '此門店暫無登記設備';
 
   @override
   String get shopSnTitle => '掃描 SN';
@@ -339,6 +405,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shopPartsHint => '輸入中/英文零件名稱或零件號';
 
   @override
+  String get shopPartsLoadMore => '載入更多';
+
+  @override
   String shopPartsMinStock(String n) {
     return '最少存量 $n';
   }
@@ -361,43 +430,46 @@ class AppLocalizationsZh extends AppLocalizations {
   String get repairHardwareList => '已維修硬件清單';
 
   @override
-  String get repairAddHardware => '+ 新增維修硬件';
+  String get repairAddHardware => '+ 加入另一件硬件';
 
   @override
-  String get repairStatusFinished => '已完';
+  String get repairStatusFinished => '已完成';
 
   @override
-  String get repairStatusUnfinished => '未完';
+  String get repairStatusUnfinished => '未完成';
 
   @override
   String get repairFees => '特別費用';
 
   @override
-  String get repairAddFee => '+ 新增費用';
+  String get repairAddFee => '新增費用';
 
   @override
-  String get repairFeeCatMaClient => '保養客戶費用';
+  String get repairFeeCatMaClient => '非保養客戶費用';
 
   @override
-  String get repairFeeCatMaTime => '保養時間費用';
+  String get repairFeeCatMaTime => '非保養時間費用';
 
   @override
   String get repairFeeCatTransport => '運輸費';
 
   @override
-  String get repairFeeCatMisc => '雜費';
+  String get repairFeeCatLoan => '借機費';
+
+  @override
+  String get repairFeeCatMisc => '其他';
 
   @override
   String get repairFeeAmount => '金額';
 
   @override
-  String get repairSignee => '負責人姓名';
+  String get repairDeliveryNoteNo => '送貨單號碼';
 
   @override
-  String get repairSigneeRole => '崗位';
+  String get repairSave => '儲存';
 
   @override
-  String get repairNext => '下一步';
+  String get repairHwWorkTitle => '機器維修';
 
   @override
   String get repairPrevPage => '< 上一頁';
@@ -409,7 +481,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get repairTabProblem => '問題';
 
   @override
-  String get repairTabLends => '借機記錄';
+  String get repairTabLendOrParts => '借機或零件';
 
   @override
   String get repairPhotoCatMachine => '機器';
@@ -421,40 +493,55 @@ class AppLocalizationsZh extends AppLocalizations {
   String get repairPhotoCatAfter => '維修後';
 
   @override
-  String get repairPhotoCatParts => '備件';
+  String get repairPhotoCatNote => '備註';
 
   @override
-  String get repairPhotoRequired => '*必須輸入';
+  String get repairPhotoRequired => '*必需輸入';
 
   @override
-  String get repairPhotoCamera => '開啟手機拍攝';
+  String get repairPhotoAddTitle => '新增相片';
 
   @override
-  String get repairPhotoGallery => '從相簿選取';
+  String get repairPhotoOnlyHint => '只支援相片';
 
   @override
-  String get repairPhotoDeleteTitle => '確認刪除照片';
+  String get repairPhotoCamera => '開相機拍攝';
 
   @override
-  String get repairPhotoDeleteMessage => '確定要刪除這張照片嗎？刪除後將從草稿移除。';
+  String get repairPhotoGallery => '從相簿選擇';
+
+  @override
+  String get repairPhotoDeleteTitle => '確定刪除此相片？';
+
+  @override
+  String get repairPhotoDeleteMessage => '刪除後相片將從此項目移除';
+
+  @override
+  String get repairPhotoDeleteConfirm => '確定刪除';
 
   @override
   String get repairCancelRepair => '取消維修';
 
   @override
+  String get repairCancelRepairMessage => '將移除此硬件及其維修內容，確定取消？';
+
+  @override
   String get repairFinish => '維修完成';
 
   @override
-  String get repairProblemSave => '記錄問題';
+  String get repairNoteText => '文字備註';
 
   @override
-  String get repairLendAdd => '+ 添加借機';
+  String get repairNoteSave => '儲存備註';
 
   @override
-  String get repairLendReplace => '更換另一台借機';
+  String get repairLendAdd => '增加借機';
 
   @override
-  String get repairLendTakeBack => '收回客戶機器';
+  String get repairLendReplace => '替換另一台借機';
+
+  @override
+  String get repairLendTakeBack => '收回客人機器';
 
   @override
   String get repairLendLentAt => '借出日期';
@@ -475,10 +562,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get repairLendEmpty => '暫無借機記錄';
 
   @override
-  String get repairPartsSelected => '選擇零件';
+  String get repairPartsSelected => '已選零件';
 
   @override
-  String get repairPartsAdd => '+ 添加零件';
+  String get repairPartsAdd => '增加零件';
+
+  @override
+  String get repairPartsAddOther => '+ 加其他零件';
 
   @override
   String get repairPartsRemove => '取消零件';
@@ -513,7 +603,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get repairAddHwSn => 'SN';
 
   @override
-  String get repairAddHwRecord => '記錄到硬件清單';
+  String get repairAddHwRecord => '儲存到硬件清單';
 
   @override
   String get repairAddHwSeito => 'Seito 設備';
@@ -528,7 +618,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get repairSeitoTakeBack => '需要收回借機';
 
   @override
-  String get detailFieldShopName => '店舖名稱';
+  String get detailFieldClientName => '客戶名稱';
+
+  @override
+  String get detailFieldShopName => '門店名稱';
 
   @override
   String get detailFieldAddress => '店舖地址';
@@ -555,7 +648,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ordersEmpty => '暫無已完成工單';
 
   @override
-  String get signPreviewTitle => '臨時維修單';
+  String get ordersTitle => '工單';
+
+  @override
+  String get ordersRecent10 => '最近 10 張維修單';
+
+  @override
+  String get ordersArriveAt => '到場時間';
+
+  @override
+  String get ordersLeftAt => '離場時間';
+
+  @override
+  String get ordersStaff => '負責員工';
+
+  @override
+  String get ordersSheetTitle => '維修單詳情';
+
+  @override
+  String get signPreviewTitle => '世通系統 - 臨時維修工作單';
 
   @override
   String get signPreviewReadonly => '以下內容確認無誤後，請客戶簽署';
@@ -563,11 +674,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String signPreviewHardwareCount(String n) {
     return '維修硬件 $n 件';
-  }
-
-  @override
-  String signPreviewPhotos(String n) {
-    return '相片 $n 張';
   }
 
   @override
@@ -585,7 +691,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get signPreviewNext => '前往簽署';
 
   @override
-  String get signTitle => '客戶簽署';
+  String get signTitle => '客戶簽署確認';
 
   @override
   String get signName => '負責人姓名';
@@ -594,13 +700,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get signRole => '崗位';
 
   @override
-  String get signPadHint => '請在此簽名';
+  String get signPadHint => '請在框內簽署';
 
   @override
-  String get signClear => '清除';
+  String get signClear => '清除重簽';
 
   @override
-  String get signSubmit => '提交';
+  String get signSubmit => '確認提交';
 
   @override
   String get signNeedName => '請填寫負責人姓名';
@@ -609,9 +715,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get signNeedSignature => '請客戶簽名';
 
   @override
-  String signOutOfRange(int m) {
-    return '需回到店舖 ${m}m 內才可提交';
-  }
+  String get signOutOfRange => '目前位於店舖 100 米範圍外，無法進行客戶簽署提交';
 
   @override
   String get signLocating => '定位中…';
@@ -626,14 +730,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dlvTitle => '發送維修單';
 
   @override
-  String get dlvSheet => '維修單 JPG';
+  String get dlvSendThis => '發送本次維修單';
+
+  @override
+  String get dlvPastSection => '發送以往維修單';
+
+  @override
+  String get dlvPastList => '選擇以往維修單';
 
   @override
   String get dlvQrTitle => '下載 QR Code';
 
   @override
   String dlvQrExpiresIn(int m, String s) {
-    return '有效：$m 分 $s 秒';
+    return '有效期 $m 分 $s 秒';
   }
 
   @override
@@ -750,6 +860,39 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get btnSync => '同步';
 
   @override
+  String get listFilterAll => '全部';
+
+  @override
+  String jobEventCreated(String jobNo) {
+    return '新工单 $jobNo 已送达';
+  }
+
+  @override
+  String jobEventUpdated(String jobNo) {
+    return '工单 $jobNo 内容已变更';
+  }
+
+  @override
+  String jobEventCancelled(String jobNo) {
+    return '工单 $jobNo 已删除';
+  }
+
+  @override
+  String jobEventReassigned(String jobNo) {
+    return '工单 $jobNo 已转派给其他同事';
+  }
+
+  @override
+  String jobEventCompleted(String jobNo) {
+    return '工单 $jobNo 已完成';
+  }
+
+  @override
+  String jobEventReopened(String jobNo) {
+    return '工单 $jobNo 已重新开放';
+  }
+
+  @override
   String get btnLogout => '登出';
 
   @override
@@ -760,6 +903,24 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get errorNetwork => '网络不可用，请检查连接后重试。';
+
+  @override
+  String get errorUnsupportedMediaType => '只支持图片文件（PNG / JPG / WEBP / GIF）。';
+
+  @override
+  String get errorFileTooLarge => '文件超过 5MB，请压缩后再上传。';
+
+  @override
+  String get errorRateLimited => '操作过于频繁，请稍后再试。';
+
+  @override
+  String get errorForbidden => '没有权限执行此操作。';
+
+  @override
+  String get errorTimeout => '请求超时，请稍后重试。';
+
+  @override
+  String get errorOffline => '设备未联网，请开启网络后重试。';
 
   @override
   String get errorUnauthorized => '会话已失效，请重新登录。';
@@ -831,6 +992,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get tabOrders => '工单';
+
+  @override
+  String get tabParts => '零件';
 
   @override
   String listTitle(String date) {
@@ -924,7 +1088,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get detailConflictTitle => '预订时间提醒';
 
   @override
-  String get detailConflictMessage => '您还有 1 小时内开始的预订单：';
+  String get detailConflictMessage => '您于 1 小时内有预订工单，确定仍要先前往此工单？';
 
   @override
   String get arrivalTitle => '到场确认';
@@ -958,6 +1122,12 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get arrivalGpsDenied => '无法取得定位，请检查定位权限与定位服务';
 
   @override
+  String get mapUnavailable => '地图暂不可用';
+
+  @override
+  String get arrivalOpenSettings => '去设置';
+
+  @override
   String get arrivalArrived => '已到达';
 
   @override
@@ -967,7 +1137,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get arrivalEnterShop => '进入店铺';
 
   @override
-  String get shopTitle => '店铺设备';
+  String get shopTitle => '门店设备';
 
   @override
   String get shopOwnershipCustomer => '客户设备';
@@ -976,7 +1146,13 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get shopOwnershipSeito => 'Seito 设备';
 
   @override
-  String get shopHardwareEmpty => '此店铺暂无登记设备';
+  String get shopWarrantyPartsAndLabour => '人工及零件';
+
+  @override
+  String get shopWarrantyLabourOnly => '只包人工';
+
+  @override
+  String get shopHardwareEmpty => '此门店暂无登记设备';
 
   @override
   String get shopSnTitle => '扫描 SN';
@@ -1039,6 +1215,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get shopPartsHint => '输入中/英文零件名称或零件号';
 
   @override
+  String get shopPartsLoadMore => '加载更多';
+
+  @override
   String shopPartsMinStock(String n) {
     return '最少存量 $n';
   }
@@ -1061,43 +1240,46 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get repairHardwareList => '已维修硬件清单';
 
   @override
-  String get repairAddHardware => '+ 新增维修硬件';
+  String get repairAddHardware => '+ 加入另一件硬件';
 
   @override
-  String get repairStatusFinished => '已完';
+  String get repairStatusFinished => '已完成';
 
   @override
-  String get repairStatusUnfinished => '未完';
+  String get repairStatusUnfinished => '未完成';
 
   @override
   String get repairFees => '特别费用';
 
   @override
-  String get repairAddFee => '+ 新增费用';
+  String get repairAddFee => '新增费用';
 
   @override
-  String get repairFeeCatMaClient => '保养客户费用';
+  String get repairFeeCatMaClient => '非保养客户费用';
 
   @override
-  String get repairFeeCatMaTime => '保养时间费用';
+  String get repairFeeCatMaTime => '非保养时间费用';
 
   @override
   String get repairFeeCatTransport => '运输费';
 
   @override
-  String get repairFeeCatMisc => '杂费';
+  String get repairFeeCatLoan => '借机费';
+
+  @override
+  String get repairFeeCatMisc => '其他';
 
   @override
   String get repairFeeAmount => '金额';
 
   @override
-  String get repairSignee => '负责人姓名';
+  String get repairDeliveryNoteNo => '送货单号码';
 
   @override
-  String get repairSigneeRole => '岗位';
+  String get repairSave => '保存';
 
   @override
-  String get repairNext => '下一步';
+  String get repairHwWorkTitle => '机器维修';
 
   @override
   String get repairPrevPage => '< 上一页';
@@ -1109,7 +1291,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get repairTabProblem => '问题';
 
   @override
-  String get repairTabLends => '借机记录';
+  String get repairTabLendOrParts => '借机或零件';
 
   @override
   String get repairPhotoCatMachine => '机器';
@@ -1121,40 +1303,55 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get repairPhotoCatAfter => '维修后';
 
   @override
-  String get repairPhotoCatParts => '备件';
+  String get repairPhotoCatNote => '备注';
 
   @override
-  String get repairPhotoRequired => '*必须输入';
+  String get repairPhotoRequired => '*必需输入';
 
   @override
-  String get repairPhotoCamera => '开启手机拍摄';
+  String get repairPhotoAddTitle => '新增照片';
 
   @override
-  String get repairPhotoGallery => '从相簿选取';
+  String get repairPhotoOnlyHint => '仅支持照片';
 
   @override
-  String get repairPhotoDeleteTitle => '确认删除照片';
+  String get repairPhotoCamera => '开相机拍摄';
 
   @override
-  String get repairPhotoDeleteMessage => '确定要删除这张照片吗？删除后将从草稿移除。';
+  String get repairPhotoGallery => '从相册选择';
+
+  @override
+  String get repairPhotoDeleteTitle => '确定删除此照片？';
+
+  @override
+  String get repairPhotoDeleteMessage => '删除后照片将从此项目移除';
+
+  @override
+  String get repairPhotoDeleteConfirm => '确定删除';
 
   @override
   String get repairCancelRepair => '取消维修';
 
   @override
+  String get repairCancelRepairMessage => '将移除此硬件及其维修内容，确定取消？';
+
+  @override
   String get repairFinish => '维修完成';
 
   @override
-  String get repairProblemSave => '记录问题';
+  String get repairNoteText => '文字备注';
 
   @override
-  String get repairLendAdd => '+ 添加借机';
+  String get repairNoteSave => '保存备注';
 
   @override
-  String get repairLendReplace => '更换另一台借机';
+  String get repairLendAdd => '增加借机';
 
   @override
-  String get repairLendTakeBack => '收回客户机器';
+  String get repairLendReplace => '替换另一台借机';
+
+  @override
+  String get repairLendTakeBack => '收回客人机器';
 
   @override
   String get repairLendLentAt => '借出日期';
@@ -1175,10 +1372,13 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get repairLendEmpty => '暂无借机记录';
 
   @override
-  String get repairPartsSelected => '选择零件';
+  String get repairPartsSelected => '已选零件';
 
   @override
-  String get repairPartsAdd => '+ 添加零件';
+  String get repairPartsAdd => '增加零件';
+
+  @override
+  String get repairPartsAddOther => '+ 加其他零件';
 
   @override
   String get repairPartsRemove => '取消零件';
@@ -1213,7 +1413,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get repairAddHwSn => 'SN';
 
   @override
-  String get repairAddHwRecord => '记录到硬件清单';
+  String get repairAddHwRecord => '保存到硬件清单';
 
   @override
   String get repairAddHwSeito => 'Seito 设备';
@@ -1228,7 +1428,10 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get repairSeitoTakeBack => '需要收回借机';
 
   @override
-  String get detailFieldShopName => '店铺名称';
+  String get detailFieldClientName => '客户名称';
+
+  @override
+  String get detailFieldShopName => '门店名称';
 
   @override
   String get detailFieldAddress => '店铺地址';
@@ -1255,7 +1458,25 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get ordersEmpty => '暂无已完成工单';
 
   @override
-  String get signPreviewTitle => '临时维修单';
+  String get ordersTitle => '工单';
+
+  @override
+  String get ordersRecent10 => '最近 10 张维修单';
+
+  @override
+  String get ordersArriveAt => '到场时间';
+
+  @override
+  String get ordersLeftAt => '离场时间';
+
+  @override
+  String get ordersStaff => '负责员工';
+
+  @override
+  String get ordersSheetTitle => '维修单详情';
+
+  @override
+  String get signPreviewTitle => '世通系统 - 临时维修工作单';
 
   @override
   String get signPreviewReadonly => '以下内容确认无误后，请客户签署';
@@ -1263,11 +1484,6 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   @override
   String signPreviewHardwareCount(String n) {
     return '维修硬件 $n 件';
-  }
-
-  @override
-  String signPreviewPhotos(String n) {
-    return '相片 $n 张';
   }
 
   @override
@@ -1285,7 +1501,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get signPreviewNext => '前往签署';
 
   @override
-  String get signTitle => '客户签署';
+  String get signTitle => '客户签署确认';
 
   @override
   String get signName => '负责人姓名';
@@ -1294,13 +1510,13 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get signRole => '岗位';
 
   @override
-  String get signPadHint => '请在此签名';
+  String get signPadHint => '请在框内签署';
 
   @override
-  String get signClear => '清除';
+  String get signClear => '清除重签';
 
   @override
-  String get signSubmit => '提交';
+  String get signSubmit => '确认提交';
 
   @override
   String get signNeedName => '请填写负责人姓名';
@@ -1309,9 +1525,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get signNeedSignature => '请客户签名';
 
   @override
-  String signOutOfRange(int m) {
-    return '需回到店铺 ${m}m 内才可提交';
-  }
+  String get signOutOfRange => '目前位于店铺 100 米范围外，无法进行客户签署提交';
 
   @override
   String get signLocating => '定位中…';
@@ -1326,14 +1540,20 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get dlvTitle => '发送维修单';
 
   @override
-  String get dlvSheet => '维修单 JPG';
+  String get dlvSendThis => '发送本次维修单';
+
+  @override
+  String get dlvPastSection => '发送以往维修单';
+
+  @override
+  String get dlvPastList => '选择以往维修单';
 
   @override
   String get dlvQrTitle => '下载 QR Code';
 
   @override
   String dlvQrExpiresIn(int m, String s) {
-    return '有效：$m 分 $s 秒';
+    return '有效期 $m 分 $s 秒';
   }
 
   @override
@@ -1450,6 +1670,39 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get btnSync => '同步';
 
   @override
+  String get listFilterAll => '全部';
+
+  @override
+  String jobEventCreated(String jobNo) {
+    return '新工單 $jobNo 已送達';
+  }
+
+  @override
+  String jobEventUpdated(String jobNo) {
+    return '工單 $jobNo 內容已變更';
+  }
+
+  @override
+  String jobEventCancelled(String jobNo) {
+    return '工單 $jobNo 已刪除';
+  }
+
+  @override
+  String jobEventReassigned(String jobNo) {
+    return '工單 $jobNo 已轉派給其他同事';
+  }
+
+  @override
+  String jobEventCompleted(String jobNo) {
+    return '工單 $jobNo 已完成';
+  }
+
+  @override
+  String jobEventReopened(String jobNo) {
+    return '工單 $jobNo 已重新開放';
+  }
+
+  @override
   String get btnLogout => '登出';
 
   @override
@@ -1460,6 +1713,24 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get errorNetwork => '網絡不可用，請檢查連線後重試。';
+
+  @override
+  String get errorUnsupportedMediaType => '只支援圖片檔（PNG / JPG / WEBP / GIF）。';
+
+  @override
+  String get errorFileTooLarge => '檔案超過 5MB，請壓縮後再上傳。';
+
+  @override
+  String get errorRateLimited => '操作過於頻繁，請稍後再試。';
+
+  @override
+  String get errorForbidden => '沒有權限執行此操作。';
+
+  @override
+  String get errorTimeout => '請求逾時，請稍後重試。';
+
+  @override
+  String get errorOffline => '裝置未連線，請開啟網絡後重試。';
 
   @override
   String get errorUnauthorized => '工作階段已失效，請重新登入。';
@@ -1531,6 +1802,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get tabOrders => '工單';
+
+  @override
+  String get tabParts => '零件';
 
   @override
   String listTitle(String date) {
@@ -1624,7 +1898,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get detailConflictTitle => '預訂時間提醒';
 
   @override
-  String get detailConflictMessage => '您還有 1 小時內開始的預訂單：';
+  String get detailConflictMessage => '您於 1 小時內有預訂工單，確定仍要先前往此工單？';
 
   @override
   String get arrivalTitle => '到場確認';
@@ -1658,6 +1932,12 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get arrivalGpsDenied => '無法取得定位，請檢查定位權限與定位服務';
 
   @override
+  String get mapUnavailable => '地圖暫不可用';
+
+  @override
+  String get arrivalOpenSettings => '去設定';
+
+  @override
   String get arrivalArrived => '已到達';
 
   @override
@@ -1667,7 +1947,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get arrivalEnterShop => '進入店舖';
 
   @override
-  String get shopTitle => '店舖設備';
+  String get shopTitle => '門店設備';
 
   @override
   String get shopOwnershipCustomer => '客戶設備';
@@ -1676,7 +1956,13 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get shopOwnershipSeito => 'Seito 設備';
 
   @override
-  String get shopHardwareEmpty => '此店舖暫無登記設備';
+  String get shopWarrantyPartsAndLabour => '人工及零件';
+
+  @override
+  String get shopWarrantyLabourOnly => '只包人工';
+
+  @override
+  String get shopHardwareEmpty => '此門店暫無登記設備';
 
   @override
   String get shopSnTitle => '掃描 SN';
@@ -1739,6 +2025,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get shopPartsHint => '輸入中/英文零件名稱或零件號';
 
   @override
+  String get shopPartsLoadMore => '載入更多';
+
+  @override
   String shopPartsMinStock(String n) {
     return '最少存量 $n';
   }
@@ -1761,43 +2050,46 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get repairHardwareList => '已維修硬件清單';
 
   @override
-  String get repairAddHardware => '+ 新增維修硬件';
+  String get repairAddHardware => '+ 加入另一件硬件';
 
   @override
-  String get repairStatusFinished => '已完';
+  String get repairStatusFinished => '已完成';
 
   @override
-  String get repairStatusUnfinished => '未完';
+  String get repairStatusUnfinished => '未完成';
 
   @override
   String get repairFees => '特別費用';
 
   @override
-  String get repairAddFee => '+ 新增費用';
+  String get repairAddFee => '新增費用';
 
   @override
-  String get repairFeeCatMaClient => '保養客戶費用';
+  String get repairFeeCatMaClient => '非保養客戶費用';
 
   @override
-  String get repairFeeCatMaTime => '保養時間費用';
+  String get repairFeeCatMaTime => '非保養時間費用';
 
   @override
   String get repairFeeCatTransport => '運輸費';
 
   @override
-  String get repairFeeCatMisc => '雜費';
+  String get repairFeeCatLoan => '借機費';
+
+  @override
+  String get repairFeeCatMisc => '其他';
 
   @override
   String get repairFeeAmount => '金額';
 
   @override
-  String get repairSignee => '負責人姓名';
+  String get repairDeliveryNoteNo => '送貨單號碼';
 
   @override
-  String get repairSigneeRole => '崗位';
+  String get repairSave => '儲存';
 
   @override
-  String get repairNext => '下一步';
+  String get repairHwWorkTitle => '機器維修';
 
   @override
   String get repairPrevPage => '< 上一頁';
@@ -1809,7 +2101,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get repairTabProblem => '問題';
 
   @override
-  String get repairTabLends => '借機記錄';
+  String get repairTabLendOrParts => '借機或零件';
 
   @override
   String get repairPhotoCatMachine => '機器';
@@ -1821,40 +2113,55 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get repairPhotoCatAfter => '維修後';
 
   @override
-  String get repairPhotoCatParts => '備件';
+  String get repairPhotoCatNote => '備註';
 
   @override
-  String get repairPhotoRequired => '*必須輸入';
+  String get repairPhotoRequired => '*必需輸入';
 
   @override
-  String get repairPhotoCamera => '開啟手機拍攝';
+  String get repairPhotoAddTitle => '新增相片';
 
   @override
-  String get repairPhotoGallery => '從相簿選取';
+  String get repairPhotoOnlyHint => '只支援相片';
 
   @override
-  String get repairPhotoDeleteTitle => '確認刪除照片';
+  String get repairPhotoCamera => '開相機拍攝';
 
   @override
-  String get repairPhotoDeleteMessage => '確定要刪除這張照片嗎？刪除後將從草稿移除。';
+  String get repairPhotoGallery => '從相簿選擇';
+
+  @override
+  String get repairPhotoDeleteTitle => '確定刪除此相片？';
+
+  @override
+  String get repairPhotoDeleteMessage => '刪除後相片將從此項目移除';
+
+  @override
+  String get repairPhotoDeleteConfirm => '確定刪除';
 
   @override
   String get repairCancelRepair => '取消維修';
 
   @override
+  String get repairCancelRepairMessage => '將移除此硬件及其維修內容，確定取消？';
+
+  @override
   String get repairFinish => '維修完成';
 
   @override
-  String get repairProblemSave => '記錄問題';
+  String get repairNoteText => '文字備註';
 
   @override
-  String get repairLendAdd => '+ 添加借機';
+  String get repairNoteSave => '儲存備註';
 
   @override
-  String get repairLendReplace => '更換另一台借機';
+  String get repairLendAdd => '增加借機';
 
   @override
-  String get repairLendTakeBack => '收回客戶機器';
+  String get repairLendReplace => '替換另一台借機';
+
+  @override
+  String get repairLendTakeBack => '收回客人機器';
 
   @override
   String get repairLendLentAt => '借出日期';
@@ -1875,10 +2182,13 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get repairLendEmpty => '暫無借機記錄';
 
   @override
-  String get repairPartsSelected => '選擇零件';
+  String get repairPartsSelected => '已選零件';
 
   @override
-  String get repairPartsAdd => '+ 添加零件';
+  String get repairPartsAdd => '增加零件';
+
+  @override
+  String get repairPartsAddOther => '+ 加其他零件';
 
   @override
   String get repairPartsRemove => '取消零件';
@@ -1913,7 +2223,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get repairAddHwSn => 'SN';
 
   @override
-  String get repairAddHwRecord => '記錄到硬件清單';
+  String get repairAddHwRecord => '儲存到硬件清單';
 
   @override
   String get repairAddHwSeito => 'Seito 設備';
@@ -1928,7 +2238,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get repairSeitoTakeBack => '需要收回借機';
 
   @override
-  String get detailFieldShopName => '店舖名稱';
+  String get detailFieldClientName => '客戶名稱';
+
+  @override
+  String get detailFieldShopName => '門店名稱';
 
   @override
   String get detailFieldAddress => '店舖地址';
@@ -1955,7 +2268,25 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get ordersEmpty => '暫無已完成工單';
 
   @override
-  String get signPreviewTitle => '臨時維修單';
+  String get ordersTitle => '工單';
+
+  @override
+  String get ordersRecent10 => '最近 10 張維修單';
+
+  @override
+  String get ordersArriveAt => '到場時間';
+
+  @override
+  String get ordersLeftAt => '離場時間';
+
+  @override
+  String get ordersStaff => '負責員工';
+
+  @override
+  String get ordersSheetTitle => '維修單詳情';
+
+  @override
+  String get signPreviewTitle => '世通系統 - 臨時維修工作單';
 
   @override
   String get signPreviewReadonly => '以下內容確認無誤後，請客戶簽署';
@@ -1963,11 +2294,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String signPreviewHardwareCount(String n) {
     return '維修硬件 $n 件';
-  }
-
-  @override
-  String signPreviewPhotos(String n) {
-    return '相片 $n 張';
   }
 
   @override
@@ -1985,7 +2311,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get signPreviewNext => '前往簽署';
 
   @override
-  String get signTitle => '客戶簽署';
+  String get signTitle => '客戶簽署確認';
 
   @override
   String get signName => '負責人姓名';
@@ -1994,13 +2320,13 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get signRole => '崗位';
 
   @override
-  String get signPadHint => '請在此簽名';
+  String get signPadHint => '請在框內簽署';
 
   @override
-  String get signClear => '清除';
+  String get signClear => '清除重簽';
 
   @override
-  String get signSubmit => '提交';
+  String get signSubmit => '確認提交';
 
   @override
   String get signNeedName => '請填寫負責人姓名';
@@ -2009,9 +2335,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get signNeedSignature => '請客戶簽名';
 
   @override
-  String signOutOfRange(int m) {
-    return '需回到店舖 ${m}m 內才可提交';
-  }
+  String get signOutOfRange => '目前位於店舖 100 米範圍外，無法進行客戶簽署提交';
 
   @override
   String get signLocating => '定位中…';
@@ -2026,14 +2350,20 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get dlvTitle => '發送維修單';
 
   @override
-  String get dlvSheet => '維修單 JPG';
+  String get dlvSendThis => '發送本次維修單';
+
+  @override
+  String get dlvPastSection => '發送以往維修單';
+
+  @override
+  String get dlvPastList => '選擇以往維修單';
 
   @override
   String get dlvQrTitle => '下載 QR Code';
 
   @override
   String dlvQrExpiresIn(int m, String s) {
-    return '有效：$m 分 $s 秒';
+    return '有效期 $m 分 $s 秒';
   }
 
   @override

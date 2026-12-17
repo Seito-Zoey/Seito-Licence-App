@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../shared/l10n/failure_l10n.dart';
+import '../../../shared/widgets/failure_snack_bar.dart';
 import '../../../shared/l10n/l10n_x.dart';
 import '../../../shared/map/shop_map_view.dart';
 import '../../../shared/theme/app_theme_colors.dart';
@@ -17,6 +17,8 @@ import '../bloc/geofence_cubit.dart';
 import '../bloc/geofence_state.dart';
 import '../../../shared/widgets/settings_menu_button.dart';
 import '../../../shared/widgets/confirm_dialog_actions.dart';
+import '../domain/entities/device_position.dart';
+import '../domain/repositories/position_source.dart';
 import '../../../shared/widgets/app_back_button.dart';
 
 /// P06 到場確認：地图 + 围栏状态条 + 「確認到達/取消到達」。
@@ -30,9 +32,7 @@ class ArrivalView extends StatelessWidget {
       listenWhen: (p, c) => c is ArrivalFailure,
       listener: (context, state) {
         if (state is ArrivalFailure) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.messageForFailure(state.failure))),
-          );
+          showFailureSnackBar(context, state.failure);
         }
       },
       builder: (context, arrival) {
@@ -106,11 +106,11 @@ class _FencePanel extends StatelessWidget {
       builder: (context, geo) {
         final arrived = job.myStatus == JobStatus.onSite;
         final located = geo is GeofenceLocated ? geo : null;
+        // TODO(location): debug 包跳过围栏限制，便于模拟器联调；release 保持原逻辑
         final canConfirm =
             !arrived &&
             arrival is ArrivalReady &&
-            located != null &&
-            located.withinFence;
+            (kDebugMode || (located != null && located.withinFence));
 
         return Padding(
           padding: const EdgeInsets.all(Insets.lg),
@@ -171,7 +171,7 @@ class _FencePanel extends StatelessWidget {
 
   Future<void> _confirmArrival(
     BuildContext context,
-    GeofenceLocated located,
+    GeofenceLocated? located,
   ) async {
     final bloc = context.read<ArrivalBloc>();
     final confirmed = await showDialog<bool>(
@@ -179,7 +179,9 @@ class _FencePanel extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         title: Text(dialogContext.l10n.arrivalConfirm),
         content: Text(
-          dialogContext.l10n.arrivalDialogMessage(located.distanceM.round()),
+          dialogContext.l10n.arrivalDialogMessage(
+            located?.distanceM.round() ?? 0,
+          ),
         ),
         actionsPadding: EdgeInsets.zero,
         actions: [
@@ -188,7 +190,14 @@ class _FencePanel extends StatelessWidget {
       ),
     );
     if (confirmed ?? false) {
-      bloc.add(ArrivalConfirmRequested(located.position));
+      // debug 且没有定位时，用店铺坐标兜底，保证请求仍带 lat/lng
+      final position = located?.position ??
+          DevicePosition(
+            lat: job.shopLat ?? 0,
+            lng: job.shopLng ?? 0,
+            accuracyM: 0,
+          );
+      bloc.add(ArrivalConfirmRequested(position));
     }
   }
 
@@ -225,9 +234,25 @@ class _StatusLine extends StatelessWidget {
         colors.textSecondary,
         context.l10n.arrivalLocating,
       ),
-      GeofenceUnavailable() => _line(
-        colors.danger,
-        context.l10n.arrivalGpsDenied,
+      GeofenceUnavailable(:final reason) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _line(colors.danger, context.l10n.arrivalGpsDenied),
+          if (reason == 'deniedForever' || reason == 'serviceDisabled') ...[
+            const SizedBox(height: Insets.sm),
+            TextButton(
+              onPressed: () {
+                final source = context.read<PositionSource>();
+                if (reason == 'serviceDisabled') {
+                  source.openLocationSettings();
+                } else {
+                  source.openAppSettings();
+                }
+              },
+              child: Text(context.l10n.arrivalOpenSettings),
+            ),
+          ],
+        ],
       ),
       GeofenceLocated(
         :final distanceM,

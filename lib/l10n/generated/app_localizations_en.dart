@@ -50,6 +50,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get btnSync => 'Sync';
 
   @override
+  String get listFilterAll => 'All';
+
+  @override
+  String jobEventCreated(String jobNo) {
+    return 'New job $jobNo received';
+  }
+
+  @override
+  String jobEventUpdated(String jobNo) {
+    return 'Job $jobNo updated';
+  }
+
+  @override
+  String jobEventCancelled(String jobNo) {
+    return 'Job $jobNo cancelled';
+  }
+
+  @override
+  String jobEventReassigned(String jobNo) {
+    return 'Job $jobNo reassigned to another staff';
+  }
+
+  @override
+  String jobEventCompleted(String jobNo) {
+    return 'Job $jobNo completed';
+  }
+
+  @override
+  String jobEventReopened(String jobNo) {
+    return 'Job $jobNo reopened';
+  }
+
+  @override
   String get btnLogout => 'Sign out';
 
   @override
@@ -61,6 +94,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorNetwork =>
       'Network unavailable. Please check your connection and retry.';
+
+  @override
+  String get errorUnsupportedMediaType =>
+      'Only image files (PNG / JPG / WEBP / GIF) are supported.';
+
+  @override
+  String get errorFileTooLarge => 'File exceeds 5 MB. Compress it and retry.';
+
+  @override
+  String get errorRateLimited => 'Too many requests. Please try again later.';
+
+  @override
+  String get errorForbidden => 'You do not have permission to do that.';
+
+  @override
+  String get errorTimeout => 'The request timed out. Please try again.';
+
+  @override
+  String get errorOffline =>
+      'Your device is offline. Turn on networking and retry.';
 
   @override
   String get errorUnauthorized => 'Session expired. Please sign in again.';
@@ -141,6 +194,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tabOrders => 'Orders';
+
+  @override
+  String get tabParts => 'Parts';
 
   @override
   String listTitle(String date) {
@@ -235,7 +291,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detailConflictMessage =>
-      'You have bookings starting within 1 hour:';
+      'You have a booking within 1 hour. Still head to this job first?';
 
   @override
   String get arrivalTitle => 'Arrival check-in';
@@ -271,6 +327,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Location unavailable — check permission & service';
 
   @override
+  String get mapUnavailable => 'Map unavailable';
+
+  @override
+  String get arrivalOpenSettings => 'Open settings';
+
+  @override
   String get arrivalArrived => 'Arrived';
 
   @override
@@ -288,6 +350,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shopOwnershipSeito => 'Seito Equipment';
+
+  @override
+  String get shopWarrantyPartsAndLabour => 'Parts & labour';
+
+  @override
+  String get shopWarrantyLabourOnly => 'Labour only';
 
   @override
   String get shopHardwareEmpty => 'No registered devices at this shop';
@@ -353,6 +421,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shopPartsHint => 'Search by Chinese / English name or part no.';
 
   @override
+  String get shopPartsLoadMore => 'Load more';
+
+  @override
   String shopPartsMinStock(String n) {
     return 'Min. stock $n';
   }
@@ -375,7 +446,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repairHardwareList => 'Hardware under repair';
 
   @override
-  String get repairAddHardware => '+ Add hardware';
+  String get repairAddHardware => '+ Add another hardware';
 
   @override
   String get repairStatusFinished => 'Done';
@@ -387,31 +458,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repairFees => 'Special fees';
 
   @override
-  String get repairAddFee => '+ Add fee';
+  String get repairAddFee => 'Add fee';
 
   @override
-  String get repairFeeCatMaClient => 'MA client fee';
+  String get repairFeeCatMaClient => 'Non-MA client fee';
 
   @override
-  String get repairFeeCatMaTime => 'MA time fee';
+  String get repairFeeCatMaTime => 'Non-MA time fee';
 
   @override
   String get repairFeeCatTransport => 'Transport';
 
   @override
-  String get repairFeeCatMisc => 'Misc';
+  String get repairFeeCatLoan => 'Loan fee';
+
+  @override
+  String get repairFeeCatMisc => 'Other';
 
   @override
   String get repairFeeAmount => 'Amount';
 
   @override
-  String get repairSignee => 'Person in charge';
+  String get repairDeliveryNoteNo => 'Delivery note no.';
 
   @override
-  String get repairSigneeRole => 'Position';
+  String get repairSave => 'Save';
 
   @override
-  String get repairNext => 'Next';
+  String get repairHwWorkTitle => 'Machine repair';
 
   @override
   String get repairPrevPage => '< Back';
@@ -423,7 +497,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repairTabProblem => 'Problem';
 
   @override
-  String get repairTabLends => 'Lend records';
+  String get repairTabLendOrParts => 'Lend / Parts';
 
   @override
   String get repairPhotoCatMachine => 'Machine';
@@ -435,10 +509,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repairPhotoCatAfter => 'After';
 
   @override
-  String get repairPhotoCatParts => 'Spare parts';
+  String get repairPhotoCatNote => 'Note';
 
   @override
   String get repairPhotoRequired => '*required';
+
+  @override
+  String get repairPhotoAddTitle => 'Add photo';
+
+  @override
+  String get repairPhotoOnlyHint => 'Photos only';
 
   @override
   String get repairPhotoCamera => 'Take photo';
@@ -447,23 +527,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repairPhotoGallery => 'Pick from gallery';
 
   @override
-  String get repairPhotoDeleteTitle => 'Delete photo';
+  String get repairPhotoDeleteTitle => 'Delete this photo?';
 
   @override
   String get repairPhotoDeleteMessage =>
-      'Delete this photo? It will be removed from the draft.';
+      'The photo will be removed from this item.';
+
+  @override
+  String get repairPhotoDeleteConfirm => 'Delete';
 
   @override
   String get repairCancelRepair => 'Cancel repair';
 
   @override
+  String get repairCancelRepairMessage =>
+      'This hardware and its repair content will be removed. Continue?';
+
+  @override
   String get repairFinish => 'Finish repair';
 
   @override
-  String get repairProblemSave => 'Save problem';
+  String get repairNoteText => 'Text note';
 
   @override
-  String get repairLendAdd => '+ Add lend';
+  String get repairNoteSave => 'Save note';
+
+  @override
+  String get repairLendAdd => 'Add lend';
 
   @override
   String get repairLendReplace => 'Swap lend unit';
@@ -493,7 +583,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repairPartsSelected => 'Selected parts';
 
   @override
-  String get repairPartsAdd => '+ Add part';
+  String get repairPartsAdd => 'Add part';
+
+  @override
+  String get repairPartsAddOther => '+ Add another part';
 
   @override
   String get repairPartsRemove => 'Remove part';
@@ -529,7 +622,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repairAddHwSn => 'SN';
 
   @override
-  String get repairAddHwRecord => 'Add to repair list';
+  String get repairAddHwRecord => 'Save to hardware list';
 
   @override
   String get repairAddHwSeito => 'Seito Equipment';
@@ -542,6 +635,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repairSeitoTakeBack => 'Take back lend';
+
+  @override
+  String get detailFieldClientName => 'Client Name';
 
   @override
   String get detailFieldShopName => 'Shop Name';
@@ -571,7 +667,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ordersEmpty => 'No completed orders yet';
 
   @override
-  String get signPreviewTitle => 'Interim Service Sheet';
+  String get ordersTitle => 'Orders';
+
+  @override
+  String get ordersRecent10 => 'Last 10 service sheets';
+
+  @override
+  String get ordersArriveAt => 'Arrived';
+
+  @override
+  String get ordersLeftAt => 'Left';
+
+  @override
+  String get ordersStaff => 'Staff';
+
+  @override
+  String get ordersSheetTitle => 'Service sheet';
+
+  @override
+  String get signPreviewTitle => 'Seito System - Interim Service Sheet';
 
   @override
   String get signPreviewReadonly =>
@@ -580,11 +694,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String signPreviewHardwareCount(String n) {
     return '$n hardware item(s)';
-  }
-
-  @override
-  String signPreviewPhotos(String n) {
-    return '$n photo(s)';
   }
 
   @override
@@ -602,7 +711,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signPreviewNext => 'Go to signing';
 
   @override
-  String get signTitle => 'Customer signature';
+  String get signTitle => 'Customer sign-off';
 
   @override
   String get signName => 'Contact name';
@@ -611,13 +720,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signRole => 'Position';
 
   @override
-  String get signPadHint => 'Sign here';
+  String get signPadHint => 'Sign inside the box';
 
   @override
-  String get signClear => 'Clear';
+  String get signClear => 'Clear & re-sign';
 
   @override
-  String get signSubmit => 'Submit';
+  String get signSubmit => 'Confirm & submit';
 
   @override
   String get signNeedName => 'Please fill in the contact name';
@@ -626,9 +735,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signNeedSignature => 'Customer signature required';
 
   @override
-  String signOutOfRange(int m) {
-    return 'Must be within ${m}m of the shop to submit';
-  }
+  String get signOutOfRange =>
+      'Outside the 100 m shop range — customer sign-off cannot be submitted';
 
   @override
   String get signLocating => 'Locating…';
@@ -643,7 +751,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dlvTitle => 'Send service sheet';
 
   @override
-  String get dlvSheet => 'Service sheet (JPG)';
+  String get dlvSendThis => 'Send this service sheet';
+
+  @override
+  String get dlvPastSection => 'Send a previous sheet';
+
+  @override
+  String get dlvPastList => 'Choose a previous sheet';
 
   @override
   String get dlvQrTitle => 'Download QR Code';

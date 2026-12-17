@@ -72,5 +72,18 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<!-- TODO(security): 上线改 HTTPS 后整段删除。
+	     ATS 本身不管辖 IP 字面量地址（开发 API 是 http://192.168.9.59:3000），
+	     NSAllowsLocalNetworking 只放行 localhost/.local/局域网，
+	     真实域名一律强制 ATS；改用域名开发服务器时加 NSExceptionDomains -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>GOOGLE_MAPS_API_KEY</key>
+	<string></string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>需要定位以确认您已到达客户门店（100 米范围内）并记录到场时间。</string>
 </dict>
 </plist>

@@ -21,7 +21,9 @@ class Job extends Equatable {
     required this.category,
     required this.distanceMeters,
     required this.myStatus,
+    this.shopCode,
     this.clientCode,
+    this.clientName,
     this.shopAddress,
     this.contactName,
     this.contactTel,
@@ -48,7 +50,14 @@ class Job extends Equatable {
   final int? distanceMeters;
   final JobStatus myStatus;
 
+  /// 门店编号（P07/P08/P11 用）
+  final String? shopCode;
+
+  /// 服务主体（客户）编号
   final String? clientCode;
+
+  /// 服务主体（客户）名称
+  final String? clientName;
   final String? shopAddress;
   final String? contactName;
   final String? contactTel;
@@ -76,7 +85,9 @@ class Job extends Equatable {
       category: category,
       distanceMeters: distanceMeters ?? this.distanceMeters,
       myStatus: myStatus ?? this.myStatus,
+      shopCode: shopCode,
       clientCode: clientCode,
+      clientName: clientName,
       shopAddress: shopAddress,
       contactName: contactName,
       contactTel: contactTel,

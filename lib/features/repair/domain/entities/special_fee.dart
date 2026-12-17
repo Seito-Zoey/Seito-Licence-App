@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
-/// 特别费用类别（P12）：保養客戶費用/保養時間費用/運輸用/保養時間費用/運輸費/雜費。
-enum FeeCategory { maClient, maTime, transport, misc }
+/// 特别费用类别（P12）：非保養客戶費用/非保養時間費用/運輸費/借機費/其他。
+enum FeeCategory { maClient, maTime, transport, loan, misc }
 
 class SpecialFee extends Equatable {
   const SpecialFee({

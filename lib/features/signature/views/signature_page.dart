@@ -6,7 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:signature/signature.dart';
 
-import '../../../shared/l10n/failure_l10n.dart';
+import '../../../shared/widgets/failure_snack_bar.dart';
 import '../../../shared/l10n/l10n_x.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
@@ -17,6 +17,7 @@ import '../../repair/bloc/repair_draft_bloc.dart';
 import '../../repair/bloc/repair_draft_event.dart';
 import '../../repair/bloc/repair_draft_state.dart';
 import '../../repair/domain/repositories/draft_store.dart';
+import '../../shop/domain/repositories/completed_records_store.dart';
 import '../../today_jobs/domain/entities/job.dart';
 import '../../today_jobs/domain/repositories/jobs_repository.dart';
 import '../bloc/submit_bloc.dart';
@@ -36,9 +37,10 @@ class SignaturePage extends StatelessWidget {
       providers: [
         BlocProvider(
           create: (context) => SubmitBloc(
-            jobId: job.jobId,
+            job: job,
             jobsRepository: context.read<JobsRepository>(),
             draftStore: context.read<DraftStore>(),
+            recordsStore: context.read<CompletedRecordsStore>(),
           ),
         ),
         if (job.shopLat != null && job.shopLng != null)
@@ -94,7 +96,11 @@ class _SignatureViewState extends State<_SignatureView> {
     super.dispose();
   }
 
-  bool get _formOk => _nameCtrl.text.trim().isNotEmpty && _pad.isNotEmpty;
+  // PRD P21：三個必填 —— 負責人姓名 / 崗位 / 簽署
+  bool get _formOk =>
+      _nameCtrl.text.trim().isNotEmpty &&
+      _roleCtrl.text.trim().isNotEmpty &&
+      _pad.isNotEmpty;
 
   Future<void> _submit() async {
     final submitBloc = context.read<SubmitBloc>();
@@ -137,13 +143,10 @@ class _SignatureViewState extends State<_SignatureView> {
               ],
             ),
           );
-          if (context.mounted) {
-            context.go('/job/${widget.job.jobId}/delivery', extra: widget.job);
-          }
+          // PRD 6.3：提交簽署後返回今日 Call 主頁（已完成卡片 → 發送維修單）
+          if (context.mounted) context.go('/');
         } else if (state is SubmitFailed) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.messageForFailure(state.failure))),
-          );
+          showFailureSnackBar(context, state.failure);
         }
       },
       child: Scaffold(
@@ -202,13 +205,6 @@ class _SignatureViewState extends State<_SignatureView> {
                         ],
                       ),
                     ),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: _pad.isEmpty ? null : () => _pad.clear(),
-                        child: Text(context.l10n.signClear),
-                      ),
-                    ),
                     const _GeofenceHint(),
                   ],
                 ),
@@ -223,22 +219,35 @@ class _SignatureViewState extends State<_SignatureView> {
                                   as GeofenceLocated)
                               .withinFence
                         : true; // 无坐标时不做围栏（fake 数据兜底）
-                    return FilledButton(
-                      onPressed:
-                          _formOk &&
-                              withinFence &&
-                              submitState is! SubmitInFlight
-                          ? _submit
-                          : null,
-                      child: submitState is SubmitInFlight
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator.adaptive(
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : Text(context.l10n.signSubmit),
+                    return Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed:
+                                _pad.isEmpty ? null : () => _pad.clear(),
+                            child: Text(context.l10n.signClear),
+                          ),
+                        ),
+                        const SizedBox(width: Insets.sm),
+                        Expanded(
+                          child: FilledButton(
+                            onPressed:
+                                _formOk &&
+                                    withinFence &&
+                                    submitState is! SubmitInFlight
+                                ? _submit
+                                : null,
+                            child: submitState is SubmitInFlight
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator
+                                        .adaptive(strokeWidth: 2),
+                                  )
+                                : Text(context.l10n.signSubmit),
+                          ),
+                        ),
+                      ],
                     );
                   },
                 ),
@@ -273,8 +282,8 @@ class _GeofenceHint extends StatelessWidget {
           GeofenceLocated(:final distanceM, :final withinFence)
               when withinFence =>
             (context.l10n.jobDistanceM(distanceM.round()), colors.success),
-          GeofenceLocated(:final distanceM) => (
-            context.l10n.signOutOfRange(distanceM.round()),
+          GeofenceLocated() => (
+            context.l10n.signOutOfRange,
             colors.danger,
           ),
         };

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../shared/l10n/failure_l10n.dart';
+import '../../../shared/widgets/failure_snack_bar.dart';
 import '../../../shared/l10n/l10n_x.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
@@ -19,6 +20,7 @@ import '../../../shared/widgets/settings_menu_button.dart';
 import '../../../shared/widgets/bottom_action_bar.dart';
 import '../../../shared/widgets/confirm_dialog_actions.dart';
 import '../../../shared/widgets/app_back_button.dart';
+import '../../../shared/widgets/dashed_border_card.dart';
 
 /// P12 repair execution: hardware list + special fees + charge name.
 /// RepairDraftBloc is provided by the repair ShellRoute (shared).
@@ -33,16 +35,14 @@ class RepairPage extends StatelessWidget {
       listenWhen: (p, c) => c is RepairDraftReady && c.notice != null && p != c,
       listener: (context, state) {
         final notice = (state as RepairDraftReady).notice!;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.messageForFailure(notice))),
-        );
+        showFailureSnackBar(context, notice);
       },
       builder: (context, state) {
         final colors = context.appColors;
         return Scaffold(
           appBar: AppBar(
             leading: const AppBackButton(),
-            title: Text('${context.l10n.repairTitle} 路 ${job.jobNo}'),
+            title: Text('${context.l10n.repairTitle} ${job.jobNo}'),
             actions: const [SettingsMenuButton()],
           ),
           body: SafeArea(
@@ -87,7 +87,7 @@ class _Body extends StatelessWidget {
                   onTap: () =>
                       context.push('/job/${job.jobId}/repair/hw/${hw.localId}'),
                 ),
-              _AddHardwareTile(jobId: job.jobId),
+              _AddHardwareTile(job: job),
               const SizedBox(height: Insets.lg),
               _SectionTitle(context.l10n.repairFees),
               if (draft.fees.isEmpty)
@@ -111,15 +111,15 @@ class _Body extends StatelessWidget {
                 label: Text(context.l10n.repairAddFee),
               ),
               const SizedBox(height: Insets.lg),
-              _SectionTitle(context.l10n.repairSignee),
+              _SectionTitle(context.l10n.repairDeliveryNoteNo),
               TextFormField(
-                initialValue: draft.signeeName,
+                initialValue: draft.deliveryNoteNo,
                 decoration: InputDecoration(
-                  hintText: context.l10n.repairSignee,
+                  hintText: context.l10n.repairDeliveryNoteNo,
                   isDense: true,
                 ),
                 onChanged: (v) => context.read<RepairDraftBloc>().add(
-                  RepairSigneeChanged(name: v),
+                  RepairDeliveryNoteChanged(v),
                 ),
               ),
             ],
@@ -133,7 +133,7 @@ class _Body extends StatelessWidget {
                     extra: job,
                   )
                 : null,
-            child: Text(context.l10n.repairNext),
+            child: Text(context.l10n.repairSave),
           ),
         ),
       ],
@@ -211,29 +211,22 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
+/// PRD P12：虚线红框「+ 加入另一件硬件」卡片。
 class _AddHardwareTile extends StatelessWidget {
-  const _AddHardwareTile({required this.jobId});
+  const _AddHardwareTile({required this.job});
 
-  final String jobId;
+  final Job job;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    return InkWell(
-      borderRadius: BorderRadius.circular(Radii.md),
-      onTap: () => context.push('/job/$jobId/repair/add'),
-      child: Container(
-        height: 56,
-        decoration: BoxDecoration(
-          border: Border.all(color: colors.textSecondary),
-          borderRadius: BorderRadius.circular(Radii.md),
-        ),
-        child: Center(
-          child: Text(
-            context.l10n.repairAddHardware,
-            style: TextStyle(color: colors.info, fontSize: 14),
-          ),
-        ),
+    return DashedBorderCard(
+      borderColor: colors.danger,
+      onTap: () =>
+          context.push('/job/${job.jobId}/repair/add', extra: job),
+      child: Text(
+        context.l10n.repairAddHardware,
+        style: TextStyle(color: colors.danger, fontSize: 14),
       ),
     );
   }

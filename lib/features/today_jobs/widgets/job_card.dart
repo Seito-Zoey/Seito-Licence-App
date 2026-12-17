@@ -13,13 +13,16 @@ import 'job_category_style.dart';
 /// 左上 工單編號/店舖/問題/建立時間；左下 Expected arrive；
 /// 右上 員工姓名；右中 分類徽章；右下 距離。
 class JobCard extends StatelessWidget {
-  const JobCard({super.key, required this.job, this.onTap});
+  const JobCard({super.key, required this.job, this.onTap, this.distanceMeters});
 
   final Job job;
   final VoidCallback? onTap;
 
+  /// 距离覆盖：服务端 JobDetail 不带距离字段时，由外层用本地定位算好传入。
+  final int? distanceMeters;
+
   String _distance(BuildContext context) {
-    final m = job.distanceMeters;
+    final m = distanceMeters ?? job.distanceMeters;
     if (m == null) return '';
     if (m < 1000) {
       return context.l10n.jobDistanceM(m);
@@ -39,7 +42,11 @@ class JobCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final style = jobCategoryStyle(colors, job.category);
+    final completed = job.myStatus == JobStatus.completed;
+    // PRD 3.6：已完成工單整卡轉綠，不再保留分類色。
+    final style = completed
+        ? (accent: colors.success, surface: colors.successSurface)
+        : jobCategoryStyle(colors, job.category);
     final removed = job.myStatus == JobStatus.removedByServer;
     final expected = job.expectedArriveAt;
     final expectedText = expected == null
@@ -143,11 +150,13 @@ class JobCard extends StatelessWidget {
                     _StatusTag(
                       label: context.l10n.jobEnRoute,
                       color: colors.info,
+                      icon: Icons.directions_run,
                     )
-                  else if (job.myStatus == JobStatus.completed)
+                  else if (completed)
                     _StatusTag(
                       label: context.l10n.jobCompleted,
                       color: colors.success,
+                      icon: Icons.check_circle,
                     ),
                   Text(
                     _distance(context),
@@ -197,10 +206,15 @@ class _CategoryBadge extends StatelessWidget {
 }
 
 class _StatusTag extends StatelessWidget {
-  const _StatusTag({required this.label, required this.color});
+  const _StatusTag({
+    required this.label,
+    required this.color,
+    required this.icon,
+  });
 
   final String label;
   final Color color;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -209,7 +223,7 @@ class _StatusTag extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.directions_run, size: 14, color: color),
+          Icon(icon, size: 14, color: color),
           const SizedBox(width: Insets.xs),
           Text(
             label,

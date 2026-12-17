@@ -8,7 +8,7 @@ class ApiException implements Exception {
   final Failure failure;
   final String? traceId;
 
-  /// 信封错误码 → FailureCode（docs/03-api-contract.md §1.2）。
+  /// 信封错误码 → FailureCode（对齐 server README 的错误码表）。
   /// 未列出的 4xx/5xx 兜底为 unknown/server，原始码经 [Failure.rawCode] 上抛。
   static FailureCode failureCodeFrom(int code) => switch (code) {
     400100 => FailureCode.badRequest,
@@ -16,12 +16,18 @@ class ApiException implements Exception {
     401100 => FailureCode.unauthorized,
     401101 => FailureCode.sessionRevoked,
     401102 => FailureCode.sessionExpired,
-    403100 => FailureCode.jobReassigned,
+    403100 => FailureCode.forbidden,
     403101 => FailureCode.geofenceReject,
     403102 => FailureCode.illegalTransition,
+    404000 => FailureCode.notFound,
     404100 => FailureCode.jobNotFound,
-    404101 || 404102 => FailureCode.notFound,
+    404101 || 404102 || 404103 || 404104 || 404105 || 404106 =>
+      FailureCode.notFound,
+    409000 || 409101 => FailureCode.idempotentConflict,
     409100 => FailureCode.idempotentConflict,
+    413100 => FailureCode.fileTooLarge,
+    415100 => FailureCode.unsupportedMediaType,
+    429100 => FailureCode.rateLimited,
     _ when code >= 400000 && code < 500000 => FailureCode.unknown,
     _ when code >= 500000 => FailureCode.server,
     _ => FailureCode.unknown,

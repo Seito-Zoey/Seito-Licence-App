@@ -5,6 +5,9 @@ import 'package:equatable/equatable.dart';
 import '../../../shared/error/failure.dart';
 import '../../../shared/logging/app_logger.dart';
 import '../../repair/domain/repositories/draft_store.dart';
+import '../../shop/domain/entities/repair_record.dart';
+import '../../shop/domain/repositories/completed_records_store.dart';
+import '../../today_jobs/domain/entities/job.dart';
 import '../../today_jobs/domain/repositories/jobs_repository.dart';
 
 sealed class SubmitEvent extends Equatable {
@@ -53,20 +56,23 @@ final class SubmitFailed extends SubmitState {
 /// DraftStore.clear（草稿生命周期终点）。droppable 防重复提交。
 class SubmitBloc extends Bloc<SubmitEvent, SubmitState> {
   SubmitBloc({
-    required this.jobId,
+    required this.job,
     required JobsRepository jobsRepository,
     required DraftStore draftStore,
+    required CompletedRecordsStore recordsStore,
     AppLogger? logger,
   }) : _jobs = jobsRepository,
        _drafts = draftStore,
+       _records = recordsStore,
        _logger = logger ?? const DevAppLogger(),
        super(const SubmitIdle()) {
     on<SubmitRequested>(_onSubmit, transformer: droppable());
   }
 
-  final String jobId;
+  final Job job;
   final JobsRepository _jobs;
   final DraftStore _drafts;
+  final CompletedRecordsStore _records;
   final AppLogger _logger;
 
   Future<void> _onSubmit(
@@ -77,12 +83,37 @@ class SubmitBloc extends Bloc<SubmitEvent, SubmitState> {
     try {
       // TODO(sync): 上传 signature + draft payload 后由 outbox 记
       // job.submit op；fake 阶段直接走内存态迁移。
-      await _jobs.submit(jobId);
-      await _drafts.clear(jobId);
-      _logger.info('sign.submitted', {'jobId': jobId});
+      await _jobs.submit(job.jobId);
+      // 服务端 records 端点未落地：把已提交草稿转成本地维修记录，
+      // P08/P09/P11 记录页即可看到这张单（SR 正式单号由服务端生成后替换）。
+      final draft = await _drafts.load(job.jobId);
+      if (draft != null) {
+        _records.addAll(
+          job.shopCode ?? job.jobId,
+          [
+            for (final hw in draft.hardwares)
+              RepairRecord(
+                recordId: 'local-${job.jobId}-${hw.localId}',
+                recordNo: 'SR-${job.jobNo}',
+                repairAt: draft.startedAt ?? DateTime.now(),
+                summary: hw.problem ?? hw.name,
+                hardwareName: hw.name,
+                modelNo: hw.modelNo,
+                sn: hw.sn,
+                problem: hw.problem,
+                problemSet: hw.problemSet,
+                problemCause: hw.problemCause,
+                solution: hw.solution,
+                remark: hw.remark,
+              ),
+          ],
+        );
+      }
+      await _drafts.clear(job.jobId);
+      _logger.info('sign.submitted', {'jobId': job.jobId});
       emit(const SubmitSuccess());
     } catch (e, st) {
-      _logger.error('sign.submit_failed', {'jobId': jobId}, e, st);
+      _logger.error('sign.submit_failed', {'jobId': job.jobId}, e, st);
       emit(const SubmitFailed(Failure(FailureCode.network)));
     }
   }

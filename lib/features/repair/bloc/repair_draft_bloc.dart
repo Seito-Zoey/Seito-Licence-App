@@ -39,6 +39,8 @@ class RepairDraftBloc extends Bloc<RepairDraftEvent, RepairDraftState> {
     on<RepairLendAdded>(_mutate(_addLend));
     on<RepairLendReturned>(_mutate(_returnLend));
     on<RepairSigneeChanged>(_mutate(_changeSignee));
+    on<RepairDeliveryNoteChanged>(_mutate(_changeDeliveryNote));
+    on<RepairNoteSaved>(_mutate(_saveNote));
   }
 
   final String _jobId;
@@ -84,20 +86,34 @@ class RepairDraftBloc extends Bloc<RepairDraftEvent, RepairDraftState> {
   }
 
   // ── handlers ─────────────────────────────────────────
-  RepairDraft _addHardware(RepairHardwareAdded e) => _draft.copyWith(
-    hardwares: [
-      ..._draft.hardwares,
-      DraftHardware(
-        localId: _uuid.v4(),
-        sn: e.sn,
-        modelNo: e.modelNo,
-        name: e.name,
-        ownership: e.ownership,
-        photos: const {},
-        finished: false,
-      ),
-    ],
-  );
+  RepairDraft _addHardware(RepairHardwareAdded e) {
+    final now = DateTime.now();
+    return _draft.copyWith(
+      hardwares: [
+        ..._draft.hardwares,
+        DraftHardware(
+          localId: _uuid.v4(),
+          sn: e.sn,
+          modelNo: e.modelNo,
+          name: e.name,
+          ownership: e.ownership,
+          photos: const {},
+          finished: false,
+          lends: [
+            // P14「收回借機」：登记为一条已归还的借机记录
+            if (e.takeBackLend)
+              LendRecord(
+                lendId: _uuid.v4(),
+                lentAt: now,
+                expectedReturnAt: now,
+                returnedAt: now,
+                note: e.sn,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 
   RepairDraft _removeHardware(RepairHardwareRemoved e) => _draft.copyWith(
     hardwares: _draft.hardwares
@@ -215,6 +231,12 @@ class RepairDraftBloc extends Bloc<RepairDraftEvent, RepairDraftState> {
       ],
     ),
   );
+
+  RepairDraft _changeDeliveryNote(RepairDeliveryNoteChanged e) =>
+      _draft.copyWith(deliveryNoteNo: e.deliveryNoteNo);
+
+  RepairDraft _saveNote(RepairNoteSaved e) =>
+      _updateHardware(e.hardwareLocalId, (hw) => hw.copyWith(note: e.note));
 
   RepairDraft _changeSignee(RepairSigneeChanged e) => _draft.copyWith(
     signeeName: e.name ?? _draft.signeeName,

@@ -18,6 +18,7 @@ const _hw = ShopHardware(
   modelNo: 'FEC PP-9755W',
   sn: 'SN1',
   ownership: HardwareOwnership.customer,
+  warrantyScope: WarrantyScope.partsAndLabour,
 );
 
 RepairRecord _record(String id, String no) => RepairRecord(
@@ -36,7 +37,7 @@ void main() {
     build: () {
       when(() => repo.fetchShopHardware('C1'))
           .thenAnswer((_) async => [_hw]);
-      return ShopHardwareBloc(shopRepository: repo, clientCode: 'C1');
+      return ShopHardwareBloc(shopRepository: repo, shopCode: 'C1');
     },
     act: (bloc) => bloc.add(const ShopHardwareStarted()),
     expect: () => [
@@ -80,7 +81,7 @@ void main() {
             _record('R2', 'RM300001'),
             _record('R3', 'SR300006'),
           ]);
-      return ShopRecordsBloc(shopRepository: repo, clientCode: 'C1');
+      return ShopRecordsBloc(shopRepository: repo, shopCode: 'C1');
     },
     act: (bloc) async {
       bloc.add(const ShopRecordsStarted());
@@ -127,11 +128,28 @@ void main() {
   );
 
   blocTest<PartsSearchBloc, PartsSearchState>(
-    'empty query resets to idle',
-    build: () => PartsSearchBloc(shopRepository: repo),
+    'Started 立即加载全部（不走 debounce）',
+    build: () {
+      when(() => repo.searchParts(any()))
+          .thenAnswer((_) async => const <Part>[]);
+      return PartsSearchBloc(shopRepository: repo);
+    },
+    act: (bloc) => bloc.add(const PartsSearchStarted()),
+    wait: const Duration(milliseconds: 50),
+    expect: () => [isA<PartsSearchInProgress>(), isA<PartsSearchSuccess>()],
+    verify: (_) => verify(() => repo.searchParts('')).called(1),
+  );
+
+  blocTest<PartsSearchBloc, PartsSearchState>(
+    'empty query loads all parts instead of going idle',
+    build: () {
+      when(() => repo.searchParts(any()))
+          .thenAnswer((_) async => const <Part>[]);
+      return PartsSearchBloc(shopRepository: repo);
+    },
     act: (bloc) => bloc.add(const PartsQueryChanged('   ')),
     wait: const Duration(milliseconds: 500),
-    expect: () => [isA<PartsSearchIdle>()],
-    verify: (_) => verifyNever(() => repo.searchParts(any())),
+    expect: () => [isA<PartsSearchInProgress>(), isA<PartsSearchSuccess>()],
+    verify: (_) => verify(() => repo.searchParts(any())).called(1),
   );
 }

@@ -179,6 +179,48 @@ abstract class AppLocalizations {
   /// **'Sync'**
   String get btnSync;
 
+  /// No description provided for @listFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get listFilterAll;
+
+  /// No description provided for @jobEventCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'New job {jobNo} received'**
+  String jobEventCreated(String jobNo);
+
+  /// No description provided for @jobEventUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Job {jobNo} updated'**
+  String jobEventUpdated(String jobNo);
+
+  /// No description provided for @jobEventCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Job {jobNo} cancelled'**
+  String jobEventCancelled(String jobNo);
+
+  /// No description provided for @jobEventReassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Job {jobNo} reassigned to another staff'**
+  String jobEventReassigned(String jobNo);
+
+  /// No description provided for @jobEventCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Job {jobNo} completed'**
+  String jobEventCompleted(String jobNo);
+
+  /// No description provided for @jobEventReopened.
+  ///
+  /// In en, this message translates to:
+  /// **'Job {jobNo} reopened'**
+  String jobEventReopened(String jobNo);
+
   /// No description provided for @btnLogout.
   ///
   /// In en, this message translates to:
@@ -202,6 +244,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Network unavailable. Please check your connection and retry.'**
   String get errorNetwork;
+
+  /// No description provided for @errorUnsupportedMediaType.
+  ///
+  /// In en, this message translates to:
+  /// **'Only image files (PNG / JPG / WEBP / GIF) are supported.'**
+  String get errorUnsupportedMediaType;
+
+  /// No description provided for @errorFileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'File exceeds 5 MB. Compress it and retry.'**
+  String get errorFileTooLarge;
+
+  /// No description provided for @errorRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Please try again later.'**
+  String get errorRateLimited;
+
+  /// No description provided for @errorForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to do that.'**
+  String get errorForbidden;
+
+  /// No description provided for @errorTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The request timed out. Please try again.'**
+  String get errorTimeout;
+
+  /// No description provided for @errorOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your device is offline. Turn on networking and retry.'**
+  String get errorOffline;
 
   /// No description provided for @errorUnauthorized.
   ///
@@ -340,6 +418,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Orders'**
   String get tabOrders;
+
+  /// No description provided for @tabParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts'**
+  String get tabParts;
 
   /// No description provided for @listTitle.
   ///
@@ -494,7 +578,7 @@ abstract class AppLocalizations {
   /// No description provided for @detailConflictMessage.
   ///
   /// In en, this message translates to:
-  /// **'You have bookings starting within 1 hour:'**
+  /// **'You have a booking within 1 hour. Still head to this job first?'**
   String get detailConflictMessage;
 
   /// No description provided for @arrivalTitle.
@@ -551,6 +635,18 @@ abstract class AppLocalizations {
   /// **'Location unavailable — check permission & service'**
   String get arrivalGpsDenied;
 
+  /// No description provided for @mapUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Map unavailable'**
+  String get mapUnavailable;
+
+  /// No description provided for @arrivalOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get arrivalOpenSettings;
+
   /// No description provided for @arrivalArrived.
   ///
   /// In en, this message translates to:
@@ -586,6 +682,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Seito Equipment'**
   String get shopOwnershipSeito;
+
+  /// No description provided for @shopWarrantyPartsAndLabour.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts & labour'**
+  String get shopWarrantyPartsAndLabour;
+
+  /// No description provided for @shopWarrantyLabourOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Labour only'**
+  String get shopWarrantyLabourOnly;
 
   /// No description provided for @shopHardwareEmpty.
   ///
@@ -713,6 +821,12 @@ abstract class AppLocalizations {
   /// **'Search by Chinese / English name or part no.'**
   String get shopPartsHint;
 
+  /// No description provided for @shopPartsLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get shopPartsLoadMore;
+
   /// No description provided for @shopPartsMinStock.
   ///
   /// In en, this message translates to:
@@ -752,7 +866,7 @@ abstract class AppLocalizations {
   /// No description provided for @repairAddHardware.
   ///
   /// In en, this message translates to:
-  /// **'+ Add hardware'**
+  /// **'+ Add another hardware'**
   String get repairAddHardware;
 
   /// No description provided for @repairStatusFinished.
@@ -776,19 +890,19 @@ abstract class AppLocalizations {
   /// No description provided for @repairAddFee.
   ///
   /// In en, this message translates to:
-  /// **'+ Add fee'**
+  /// **'Add fee'**
   String get repairAddFee;
 
   /// No description provided for @repairFeeCatMaClient.
   ///
   /// In en, this message translates to:
-  /// **'MA client fee'**
+  /// **'Non-MA client fee'**
   String get repairFeeCatMaClient;
 
   /// No description provided for @repairFeeCatMaTime.
   ///
   /// In en, this message translates to:
-  /// **'MA time fee'**
+  /// **'Non-MA time fee'**
   String get repairFeeCatMaTime;
 
   /// No description provided for @repairFeeCatTransport.
@@ -797,10 +911,16 @@ abstract class AppLocalizations {
   /// **'Transport'**
   String get repairFeeCatTransport;
 
+  /// No description provided for @repairFeeCatLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan fee'**
+  String get repairFeeCatLoan;
+
   /// No description provided for @repairFeeCatMisc.
   ///
   /// In en, this message translates to:
-  /// **'Misc'**
+  /// **'Other'**
   String get repairFeeCatMisc;
 
   /// No description provided for @repairFeeAmount.
@@ -809,23 +929,23 @@ abstract class AppLocalizations {
   /// **'Amount'**
   String get repairFeeAmount;
 
-  /// No description provided for @repairSignee.
+  /// No description provided for @repairDeliveryNoteNo.
   ///
   /// In en, this message translates to:
-  /// **'Person in charge'**
-  String get repairSignee;
+  /// **'Delivery note no.'**
+  String get repairDeliveryNoteNo;
 
-  /// No description provided for @repairSigneeRole.
+  /// No description provided for @repairSave.
   ///
   /// In en, this message translates to:
-  /// **'Position'**
-  String get repairSigneeRole;
+  /// **'Save'**
+  String get repairSave;
 
-  /// No description provided for @repairNext.
+  /// No description provided for @repairHwWorkTitle.
   ///
   /// In en, this message translates to:
-  /// **'Next'**
-  String get repairNext;
+  /// **'Machine repair'**
+  String get repairHwWorkTitle;
 
   /// No description provided for @repairPrevPage.
   ///
@@ -845,11 +965,11 @@ abstract class AppLocalizations {
   /// **'Problem'**
   String get repairTabProblem;
 
-  /// No description provided for @repairTabLends.
+  /// No description provided for @repairTabLendOrParts.
   ///
   /// In en, this message translates to:
-  /// **'Lend records'**
-  String get repairTabLends;
+  /// **'Lend / Parts'**
+  String get repairTabLendOrParts;
 
   /// No description provided for @repairPhotoCatMachine.
   ///
@@ -869,17 +989,29 @@ abstract class AppLocalizations {
   /// **'After'**
   String get repairPhotoCatAfter;
 
-  /// No description provided for @repairPhotoCatParts.
+  /// No description provided for @repairPhotoCatNote.
   ///
   /// In en, this message translates to:
-  /// **'Spare parts'**
-  String get repairPhotoCatParts;
+  /// **'Note'**
+  String get repairPhotoCatNote;
 
   /// No description provided for @repairPhotoRequired.
   ///
   /// In en, this message translates to:
   /// **'*required'**
   String get repairPhotoRequired;
+
+  /// No description provided for @repairPhotoAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get repairPhotoAddTitle;
+
+  /// No description provided for @repairPhotoOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos only'**
+  String get repairPhotoOnlyHint;
 
   /// No description provided for @repairPhotoCamera.
   ///
@@ -896,14 +1028,20 @@ abstract class AppLocalizations {
   /// No description provided for @repairPhotoDeleteTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delete photo'**
+  /// **'Delete this photo?'**
   String get repairPhotoDeleteTitle;
 
   /// No description provided for @repairPhotoDeleteMessage.
   ///
   /// In en, this message translates to:
-  /// **'Delete this photo? It will be removed from the draft.'**
+  /// **'The photo will be removed from this item.'**
   String get repairPhotoDeleteMessage;
+
+  /// No description provided for @repairPhotoDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get repairPhotoDeleteConfirm;
 
   /// No description provided for @repairCancelRepair.
   ///
@@ -911,22 +1049,34 @@ abstract class AppLocalizations {
   /// **'Cancel repair'**
   String get repairCancelRepair;
 
+  /// No description provided for @repairCancelRepairMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This hardware and its repair content will be removed. Continue?'**
+  String get repairCancelRepairMessage;
+
   /// No description provided for @repairFinish.
   ///
   /// In en, this message translates to:
   /// **'Finish repair'**
   String get repairFinish;
 
-  /// No description provided for @repairProblemSave.
+  /// No description provided for @repairNoteText.
   ///
   /// In en, this message translates to:
-  /// **'Save problem'**
-  String get repairProblemSave;
+  /// **'Text note'**
+  String get repairNoteText;
+
+  /// No description provided for @repairNoteSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save note'**
+  String get repairNoteSave;
 
   /// No description provided for @repairLendAdd.
   ///
   /// In en, this message translates to:
-  /// **'+ Add lend'**
+  /// **'Add lend'**
   String get repairLendAdd;
 
   /// No description provided for @repairLendReplace.
@@ -986,8 +1136,14 @@ abstract class AppLocalizations {
   /// No description provided for @repairPartsAdd.
   ///
   /// In en, this message translates to:
-  /// **'+ Add part'**
+  /// **'Add part'**
   String get repairPartsAdd;
+
+  /// No description provided for @repairPartsAddOther.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Add another part'**
+  String get repairPartsAddOther;
 
   /// No description provided for @repairPartsRemove.
   ///
@@ -1052,7 +1208,7 @@ abstract class AppLocalizations {
   /// No description provided for @repairAddHwRecord.
   ///
   /// In en, this message translates to:
-  /// **'Add to repair list'**
+  /// **'Save to hardware list'**
   String get repairAddHwRecord;
 
   /// No description provided for @repairAddHwSeito.
@@ -1078,6 +1234,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Take back lend'**
   String get repairSeitoTakeBack;
+
+  /// No description provided for @detailFieldClientName.
+  ///
+  /// In en, this message translates to:
+  /// **'Client Name'**
+  String get detailFieldClientName;
 
   /// No description provided for @detailFieldShopName.
   ///
@@ -1133,10 +1295,46 @@ abstract class AppLocalizations {
   /// **'No completed orders yet'**
   String get ordersEmpty;
 
+  /// No description provided for @ordersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get ordersTitle;
+
+  /// No description provided for @ordersRecent10.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 10 service sheets'**
+  String get ordersRecent10;
+
+  /// No description provided for @ordersArriveAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived'**
+  String get ordersArriveAt;
+
+  /// No description provided for @ordersLeftAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get ordersLeftAt;
+
+  /// No description provided for @ordersStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get ordersStaff;
+
+  /// No description provided for @ordersSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Service sheet'**
+  String get ordersSheetTitle;
+
   /// No description provided for @signPreviewTitle.
   ///
   /// In en, this message translates to:
-  /// **'Interim Service Sheet'**
+  /// **'Seito System - Interim Service Sheet'**
   String get signPreviewTitle;
 
   /// No description provided for @signPreviewReadonly.
@@ -1150,12 +1348,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{n} hardware item(s)'**
   String signPreviewHardwareCount(String n);
-
-  /// No description provided for @signPreviewPhotos.
-  ///
-  /// In en, this message translates to:
-  /// **'{n} photo(s)'**
-  String signPreviewPhotos(String n);
 
   /// No description provided for @signPreviewFees.
   ///
@@ -1184,7 +1376,7 @@ abstract class AppLocalizations {
   /// No description provided for @signTitle.
   ///
   /// In en, this message translates to:
-  /// **'Customer signature'**
+  /// **'Customer sign-off'**
   String get signTitle;
 
   /// No description provided for @signName.
@@ -1202,19 +1394,19 @@ abstract class AppLocalizations {
   /// No description provided for @signPadHint.
   ///
   /// In en, this message translates to:
-  /// **'Sign here'**
+  /// **'Sign inside the box'**
   String get signPadHint;
 
   /// No description provided for @signClear.
   ///
   /// In en, this message translates to:
-  /// **'Clear'**
+  /// **'Clear & re-sign'**
   String get signClear;
 
   /// No description provided for @signSubmit.
   ///
   /// In en, this message translates to:
-  /// **'Submit'**
+  /// **'Confirm & submit'**
   String get signSubmit;
 
   /// No description provided for @signNeedName.
@@ -1232,8 +1424,8 @@ abstract class AppLocalizations {
   /// No description provided for @signOutOfRange.
   ///
   /// In en, this message translates to:
-  /// **'Must be within {m}m of the shop to submit'**
-  String signOutOfRange(int m);
+  /// **'Outside the 100 m shop range — customer sign-off cannot be submitted'**
+  String get signOutOfRange;
 
   /// No description provided for @signLocating.
   ///
@@ -1259,11 +1451,23 @@ abstract class AppLocalizations {
   /// **'Send service sheet'**
   String get dlvTitle;
 
-  /// No description provided for @dlvSheet.
+  /// No description provided for @dlvSendThis.
   ///
   /// In en, this message translates to:
-  /// **'Service sheet (JPG)'**
-  String get dlvSheet;
+  /// **'Send this service sheet'**
+  String get dlvSendThis;
+
+  /// No description provided for @dlvPastSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a previous sheet'**
+  String get dlvPastSection;
+
+  /// No description provided for @dlvPastList.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a previous sheet'**
+  String get dlvPastList;
 
   /// No description provided for @dlvQrTitle.
   ///

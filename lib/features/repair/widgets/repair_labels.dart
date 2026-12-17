@@ -9,12 +9,13 @@ String photoCategoryLabel(BuildContext context, PhotoCategory c) => switch (c) {
   PhotoCategory.machine => context.l10n.repairPhotoCatMachine,
   PhotoCategory.before => context.l10n.repairPhotoCatBefore,
   PhotoCategory.after => context.l10n.repairPhotoCatAfter,
-  PhotoCategory.parts => context.l10n.repairPhotoCatParts,
+  PhotoCategory.note => context.l10n.repairPhotoCatNote,
 };
 
 String feeCategoryLabel(BuildContext context, FeeCategory c) => switch (c) {
   FeeCategory.maClient => context.l10n.repairFeeCatMaClient,
   FeeCategory.maTime => context.l10n.repairFeeCatMaTime,
   FeeCategory.transport => context.l10n.repairFeeCatTransport,
+  FeeCategory.loan => context.l10n.repairFeeCatLoan,
   FeeCategory.misc => context.l10n.repairFeeCatMisc,
 };

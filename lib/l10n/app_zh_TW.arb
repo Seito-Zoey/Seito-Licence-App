@@ -13,10 +13,65 @@
   "btnCancel": "取消",
   "btnRetry": "重試",
   "btnSync": "同步",
+  "listFilterAll": "全部",
+  "jobEventCreated": "新工單 {jobNo} 已送達",
+  "@jobEventCreated": {
+    "placeholders": {
+      "jobNo": {
+        "type": "String"
+      }
+    }
+  },
+  "jobEventUpdated": "工單 {jobNo} 內容已變更",
+  "@jobEventUpdated": {
+    "placeholders": {
+      "jobNo": {
+        "type": "String"
+      }
+    }
+  },
+  "jobEventCancelled": "工單 {jobNo} 已刪除",
+  "@jobEventCancelled": {
+    "placeholders": {
+      "jobNo": {
+        "type": "String"
+      }
+    }
+  },
+  "jobEventReassigned": "工單 {jobNo} 已轉派給其他同事",
+  "@jobEventReassigned": {
+    "placeholders": {
+      "jobNo": {
+        "type": "String"
+      }
+    }
+  },
+  "jobEventCompleted": "工單 {jobNo} 已完成",
+  "@jobEventCompleted": {
+    "placeholders": {
+      "jobNo": {
+        "type": "String"
+      }
+    }
+  },
+  "jobEventReopened": "工單 {jobNo} 已重新開放",
+  "@jobEventReopened": {
+    "placeholders": {
+      "jobNo": {
+        "type": "String"
+      }
+    }
+  },
   "btnLogout": "登出",
   "btnBack": "返回",
   "errorUnknown": "未知錯誤",
   "errorNetwork": "網絡不可用，請檢查連線後重試。",
+  "errorUnsupportedMediaType": "只支援圖片檔（PNG / JPG / WEBP / GIF）。",
+  "errorFileTooLarge": "檔案超過 5MB，請壓縮後再上傳。",
+  "errorRateLimited": "操作過於頻繁，請稍後再試。",
+  "errorForbidden": "沒有權限執行此操作。",
+  "errorTimeout": "請求逾時，請稍後重試。",
+  "errorOffline": "裝置未連線，請開啟網絡後重試。",
   "errorUnauthorized": "工作階段已失效，請重新登入。",
   "errorServer": "伺服器錯誤，請稍後再試。",
   "errorPhotoRequired": "請先拍攝「機器」與「維修後」相片（各至少一張）",
@@ -47,6 +102,7 @@
   "sessionRelogin": "重新登入",
   "tabHome": "主頁",
   "tabOrders": "工單",
+  "tabParts": "零件",
   "listTitle": "{date}工作清單",
   "@listTitle": {
     "placeholders": {
@@ -128,7 +184,7 @@
   "detailGoConfirm": "確認前往",
   "detailCancelDepart": "取消前往",
   "detailConflictTitle": "預訂時間提醒",
-  "detailConflictMessage": "您還有 1 小時內開始的預訂單：",
+  "detailConflictMessage": "您於 1 小時內有預訂工單，確定仍要先前往此工單？",
   "arrivalTitle": "到場確認",
   "arrivalConfirm": "確認到達",
   "arrivalCancelArrive": "取消到達",
@@ -152,13 +208,17 @@
   "arrivalLocating": "定位中…",
   "arrivalLowAccuracy": "定位精度不足，請移動到開闊位置後重試",
   "arrivalGpsDenied": "無法取得定位，請檢查定位權限與定位服務",
+  "mapUnavailable": "地圖暫不可用",
+  "arrivalOpenSettings": "去設定",
   "arrivalArrived": "已到達",
   "arrivalNoShopLocation": "此工單缺少店舖座標，無法確認到達",
   "arrivalEnterShop": "進入店舖",
-  "shopTitle": "店舖設備",
+  "shopTitle": "門店設備",
   "shopOwnershipCustomer": "客戶設備",
   "shopOwnershipSeito": "Seito 設備",
-  "shopHardwareEmpty": "此店舖暫無登記設備",
+  "shopWarrantyPartsAndLabour": "人工及零件",
+  "shopWarrantyLabourOnly": "只包人工",
+  "shopHardwareEmpty": "此門店暫無登記設備",
   "shopSnTitle": "掃描 SN",
   "shopSnHint": "掃描 Barcode / QR Code，或手動輸入 SN",
   "shopSnInputHint": "輸入 SN，例如 XD7R005035",
@@ -179,6 +239,7 @@
   "shopRecordsEmpty": "暫無記錄",
   "shopPartsTitle": "零件搜索",
   "shopPartsHint": "輸入中/英文零件名稱或零件號",
+  "shopPartsLoadMore": "載入更多",
   "shopPartsMinStock": "最少存量 {n}",
   "@shopPartsMinStock": {
     "placeholders": {
@@ -199,46 +260,53 @@
   "shopStartRepair": "開始維修",
   "repairTitle": "維修",
   "repairHardwareList": "已維修硬件清單",
-  "repairAddHardware": "+ 新增維修硬件",
-  "repairStatusFinished": "已完",
-  "repairStatusUnfinished": "未完",
+  "repairAddHardware": "+ 加入另一件硬件",
+  "repairStatusFinished": "已完成",
+  "repairStatusUnfinished": "未完成",
   "repairFees": "特別費用",
-  "repairAddFee": "+ 新增費用",
-  "repairFeeCatMaClient": "保養客戶費用",
-  "repairFeeCatMaTime": "保養時間費用",
+  "repairAddFee": "新增費用",
+  "repairFeeCatMaClient": "非保養客戶費用",
+  "repairFeeCatMaTime": "非保養時間費用",
   "repairFeeCatTransport": "運輸費",
-  "repairFeeCatMisc": "雜費",
+  "repairFeeCatLoan": "借機費",
+  "repairFeeCatMisc": "其他",
   "repairFeeAmount": "金額",
-  "repairSignee": "負責人姓名",
-  "repairSigneeRole": "崗位",
-  "repairNext": "下一步",
+  "repairDeliveryNoteNo": "送貨單號碼",
+  "repairSave": "儲存",
+  "repairHwWorkTitle": "機器維修",
   "repairPrevPage": "< 上一頁",
   "repairTabPhotos": "相片",
   "repairTabProblem": "問題",
-  "repairTabLends": "借機記錄",
+  "repairTabLendOrParts": "借機或零件",
   "repairPhotoCatMachine": "機器",
   "repairPhotoCatBefore": "維修前",
   "repairPhotoCatAfter": "維修後",
-  "repairPhotoCatParts": "備件",
-  "repairPhotoRequired": "*必須輸入",
-  "repairPhotoCamera": "開啟手機拍攝",
-  "repairPhotoGallery": "從相簿選取",
-  "repairPhotoDeleteTitle": "確認刪除照片",
-  "repairPhotoDeleteMessage": "確定要刪除這張照片嗎？刪除後將從草稿移除。",
+  "repairPhotoCatNote": "備註",
+  "repairPhotoRequired": "*必需輸入",
+  "repairPhotoAddTitle": "新增相片",
+  "repairPhotoOnlyHint": "只支援相片",
+  "repairPhotoCamera": "開相機拍攝",
+  "repairPhotoGallery": "從相簿選擇",
+  "repairPhotoDeleteTitle": "確定刪除此相片？",
+  "repairPhotoDeleteMessage": "刪除後相片將從此項目移除",
+  "repairPhotoDeleteConfirm": "確定刪除",
   "repairCancelRepair": "取消維修",
+  "repairCancelRepairMessage": "將移除此硬件及其維修內容，確定取消？",
   "repairFinish": "維修完成",
-  "repairProblemSave": "記錄問題",
-  "repairLendAdd": "+ 添加借機",
-  "repairLendReplace": "更換另一台借機",
-  "repairLendTakeBack": "收回客戶機器",
+  "repairNoteText": "文字備註",
+  "repairNoteSave": "儲存備註",
+  "repairLendAdd": "增加借機",
+  "repairLendReplace": "替換另一台借機",
+  "repairLendTakeBack": "收回客人機器",
   "repairLendLentAt": "借出日期",
   "repairLendExpectedReturn": "預計歸還",
   "repairLendStatus": "狀態",
   "repairLendReturned": "已歸還",
   "repairLendLending": "借出中",
   "repairLendEmpty": "暫無借機記錄",
-  "repairPartsSelected": "選擇零件",
-  "repairPartsAdd": "+ 添加零件",
+  "repairPartsSelected": "已選零件",
+  "repairPartsAdd": "增加零件",
+  "repairPartsAddOther": "+ 加其他零件",
   "repairPartsRemove": "取消零件",
   "repairPartsPickTitle": "選擇零件",
   "repairPartsQty": "數量 {n}",
@@ -256,12 +324,13 @@
   "repairAddHwModelNo": "設備型號",
   "repairAddHwName": "設備名稱",
   "repairAddHwSn": "SN",
-  "repairAddHwRecord": "記錄到硬件清單",
+  "repairAddHwRecord": "儲存到硬件清單",
   "repairAddHwSeito": "Seito 設備",
   "repairSeitoQuestion": "是否需要收回借機？",
   "repairSeitoRepairLend": "開始維修借機",
   "repairSeitoTakeBack": "需要收回借機",
-  "detailFieldShopName": "店舖名稱",
+  "detailFieldClientName": "客戶名稱",
+  "detailFieldShopName": "門店名稱",
   "detailFieldAddress": "店舖地址",
   "detailFieldContact": "聯絡人 / 電話",
   "detailFieldOrderTime": "落單時間",
@@ -270,18 +339,16 @@
   "detailFieldRepairNote": "維修備註",
   "detailFieldServiceTime": "保養時間",
   "ordersEmpty": "暫無已完成工單",
-  "signPreviewTitle": "臨時維修單",
+  "ordersTitle": "工單",
+  "ordersRecent10": "最近 10 張維修單",
+  "ordersArriveAt": "到場時間",
+  "ordersLeftAt": "離場時間",
+  "ordersStaff": "負責員工",
+  "ordersSheetTitle": "維修單詳情",
+  "signPreviewTitle": "世通系統 - 臨時維修工作單",
   "signPreviewReadonly": "以下內容確認無誤後，請客戶簽署",
   "signPreviewHardwareCount": "維修硬件 {n} 件",
   "@signPreviewHardwareCount": {
-    "placeholders": {
-      "n": {
-        "type": "String"
-      }
-    }
-  },
-  "signPreviewPhotos": "相片 {n} 張",
-  "@signPreviewPhotos": {
     "placeholders": {
       "n": {
         "type": "String"
@@ -299,29 +366,24 @@
   },
   "signPreviewBack": "返回修改",
   "signPreviewNext": "前往簽署",
-  "signTitle": "客戶簽署",
+  "signTitle": "客戶簽署確認",
   "signName": "負責人姓名",
   "signRole": "崗位",
-  "signPadHint": "請在此簽名",
-  "signClear": "清除",
-  "signSubmit": "提交",
+  "signPadHint": "請在框內簽署",
+  "signClear": "清除重簽",
+  "signSubmit": "確認提交",
   "signNeedName": "請填寫負責人姓名",
   "signNeedSignature": "請客戶簽名",
-  "signOutOfRange": "需回到店舖 {m}m 內才可提交",
-  "@signOutOfRange": {
-    "placeholders": {
-      "m": {
-        "type": "int"
-      }
-    }
-  },
+  "signOutOfRange": "目前位於店舖 100 米範圍外，無法進行客戶簽署提交",
   "signLocating": "定位中…",
   "signDoneTitle": "提交成功",
   "signDoneMessage": "維修單已完成，回今日Call",
   "dlvTitle": "發送維修單",
-  "dlvSheet": "維修單 JPG",
+  "dlvSendThis": "發送本次維修單",
+  "dlvPastSection": "發送以往維修單",
+  "dlvPastList": "選擇以往維修單",
   "dlvQrTitle": "下載 QR Code",
-  "dlvQrExpiresIn": "有效：{m} 分 {s} 秒",
+  "dlvQrExpiresIn": "有效期 {m} 分 {s} 秒",
   "@dlvQrExpiresIn": {
     "placeholders": {
       "m": {

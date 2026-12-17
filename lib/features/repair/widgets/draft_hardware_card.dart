@@ -81,7 +81,9 @@ class DraftHardwareCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(Radii.sm),
                 ),
                 child: Text(
-                  context.l10n.repairStatusFinished,
+                  hardware.finished
+                      ? context.l10n.repairStatusFinished
+                      : context.l10n.repairStatusUnfinished,
                   style: TextStyle(
                     color: hardware.finished ? colors.success : colors.danger,
                     fontSize: 11,

@@ -34,12 +34,17 @@
 | 段 | 含义 | 例 |
 |---|---|---|
 | 200xxx | 成功 | `200000` OK |
-| 400xxx | 请求错误 | `400100` 参数校验失败、`400101` opId 重复格式非法 |
+| 400xxx | 请求错误 | `400100` 参数校验失败、`400101` opId 格式非法 |
 | 401xxx | 认证/会话 | `401100` token 失效、`401101` `SESSION_REVOKED`（他机登入互踢）、`401102` `SESSION_EXPIRED`（02:00） |
-| 403xxx | 权限/业务禁止 | `403100` 工单已转派非本人、`403101` `GEOFENCE_REJECT`（>100m）、`403102` 工单状态不允许该操作 |
-| 404xxx | 不存在 | `404100` 工单、`404101` SN、`404102` SR 单 |
-| 409xxx | 冲突 | `409100` 幂等冲突（同 opId 不同 payload） |
+| 403xxx | 权限/业务禁止 | `403100` 通用禁止、`403101` `GEOFENCE_REJECT`（>100m）、`403102` 工单状态不允许该操作 |
+| 404xxx | 不存在 | `404000` 资源不存在（通用）、`404100` 工单、`404101` SN、`404102` SR 单、`404103` 店铺、`404104` 员工、`404105` 零件、`404106` 型号 |
+| 409xxx | 冲突 | `409000` 通用冲突（唯一约束/外键）、`409100` 幂等冲突（同 opId 不同 payload）、`409101` 零件编号已存在 |
+| 413xxx | 上传体积 | `413100` 文件超过限制（5MB） |
+| 415xxx | 上传类型 | `415100` 不支持的文件类型（仅 png/jpeg/webp/gif） |
+| 429xxx | 频率限制 | `429100` 请求过于频繁 |
 | 500xxx | 服务端 | `500100` 通用 |
+
+> `code` 是唯一判断依据，客户端按 `code` 映射本地化文案；`message` 仅供开发排查，不要直接展示给用户。
 
 ## 2. 认证与会话 `/auth`
 
@@ -209,14 +214,44 @@ depart/arrive/submit 等写操作一律走 `/sync/batch`（在线时 batch 立�
 | POST | `/records/{srNo}/send` | `{channel:"email","to":"..."}`（WhatsApp 走客户端 `whatsapp://`，不经后端） |
 | GET | `/records/{srNo}` | P23「選擇以往維修單」补发数据源 |
 
-## 9. 推送消息格式（FCM data）
+## 9. 推送消息格式（CloudEvents 1.0）
 
-```json
-{ "type": "job.created|job.updated|job.deleted|job.reassigned",
-  "jobId": "J2026-01024", "jobNo": "2610-01024", "summary": "已轉派予其他同事", "traceId": "..." }
+> **⚠️ 旧格式已废弃 —— 此需求忽略**
+>
+> 原格式 `{ "type": "job.created|...", "jobId", "jobNo", "summary": "已轉派予其他同事", "traceId" }` 不再使用，原因：
+> 1. `summary` 是服务端硬编码文案，无法支持 App 的简/繁/英三语，文案必须由接收方组装；
+> 2. 文案字段容易夹带客户信息（店名、地址），与本节「消息不含客户 PII」自相矛盾；
+> 3. 缺少标准信封（无事件 ID、无发生时间），无法做去重、重试与事件总线对接。
+>
+> 后端现在**只推送纯结构化数据，不携带任何文案**。
+
+推送统一使用 **CloudEvents 1.0** 信封，WebSocket 与 FCM 复用同一结构：
+
+```jsonc
+{
+  "specversion": "1.0",
+  "id": "0f8fad5b-d9cb-469f-a165-70867728950e",   // 事件唯一 ID，客户端去重
+  "source": "seito-licence-server",
+  "type": "job.created",                            // job.created|job.updated|job.deleted|job.reassigned
+  "subject": "J2026-01024",                         // = data.jobId，便于路由/去重
+  "time": "2026-12-14T02:00:00.000Z",               // 事件发生时间（UTC）
+  "traceid": "0b9c7f3e-...",                        // CloudEvents 扩展属性
+  "data": {
+    "jobId": "J2026-01024",
+    "jobNo": "2610-01024",
+    "assigneeId": "S001",
+    "category": "booked_today"
+  }
+}
 ```
 
-消息不含客户 PII；App 收到 → invalidate 列表 + 系统通知。
+约定：
+
+- `data` **只放结构化字段**：不含 `summary`/任何文案，不含店名、地址、联系人、电话等客户信息。
+- 通知与卡片文案由接收方按 `type` + `data.jobNo` 用本地 ARB 资源组装，服务端不下发可展示文本。
+- 需要店名、地址等详情时，按 `data.jobId` 调 `GET /jobs/{jobId}` 拉取，不要在推送里携带。
+- 事件不落库：断线重连后必须重新拉取列表补偿，不能只依赖事件增量。
+- FCM 的 data 消息要求所有值为字符串，发送时把整个事件序列化为单个字段（如 `{"ce": "<json>"}`），结构不变。
 
 ## 10. 客户端映射速查
 

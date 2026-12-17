@@ -14,6 +14,8 @@ import '../features/auth/views/session_expired_page.dart';
 import '../shared/logging/app_logger.dart';
 import '../features/delivery/views/delivery_page.dart';
 import '../features/job_detail/views/job_detail_page.dart';
+import '../features/orders/domain/entities/repair_sheet.dart';
+import '../features/orders/views/order_sheet_page.dart';
 import '../features/orders/views/orders_page.dart';
 import '../features/repair/bloc/repair_draft_bloc.dart';
 import '../features/repair/bloc/repair_draft_event.dart';
@@ -81,7 +83,18 @@ GoRouter createRouter(AuthBloc authBloc) {
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(path: '/orders', builder: (_, _) => const OrdersPage()),
+              GoRoute(
+                path: '/orders',
+                builder: (_, _) => const OrdersPage(),
+                routes: [
+                  // P26 唯读详情：分支内 push，保留底部 tab
+                  GoRoute(
+                    path: 'sheet/:sheetNo',
+                    builder: (_, state) =>
+                        OrderSheetPage(sheet: state.extra as RepairSheet),
+                  ),
+                ],
+              ),
             ],
           ),
         ],
@@ -157,7 +170,7 @@ GoRouter createRouter(AuthBloc authBloc) {
                 builder: (_, state) {
                   final job = state.extra as Job;
                   return ShopRecordsPage(
-                    clientCode: job.clientCode ?? job.jobId,
+                    shopCode: job.shopCode ?? job.jobId,
                     jobId: state.pathParameters['id'],
                   );
                 },

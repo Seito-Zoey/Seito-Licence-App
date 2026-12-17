@@ -10,6 +10,7 @@ import '../../domain/repositories/auth_repository.dart';
 
 /// MOCK：跳过 Entra，直接返回固定员工的假 session。
 /// expiresAt 设到次日 02:00（本地时区近似，真实值由服务端下发）。
+@Deprecated('MOCK 实现：接入真实后端后删除（USE_FAKE_DATA=false 时改用 Api 实现）')
 class FakeAuthRepository implements AuthRepository {
   FakeAuthRepository({this.latency = const Duration(milliseconds: 800)});
 
@@ -19,8 +20,8 @@ class FakeAuthRepository implements AuthRepository {
   /// MOCK mn_staff 行（key=code char(7)，email 内嵌于 Staff）。
   /// code 不足 7 位时前缀补零后查表。
   static const _staffByCode = {
-    '0000001': Staff(
-      code: '0000001',
+    '1000001': Staff(
+      code: '1000001',
       name1: '陳大文',
       name2: 'Frankie Chan',
       dept: 'SRV',
@@ -29,8 +30,8 @@ class FakeAuthRepository implements AuthRepository {
       deptDesc: BilingualDesc(desc1: 'Service Dept', desc2: '維修部'),
       postDesc: BilingualDesc(desc1: 'Field Technician', desc2: '現場維修技師'),
     ),
-    '0000002': Staff(
-      code: '0000002',
+    '1000002': Staff(
+      code: '1000002',
       name1: '李志明',
       name2: 'Demo Lee',
       dept: 'SRV',

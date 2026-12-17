@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -115,6 +113,9 @@ class _JobHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final df = DateFormat('yyyy-MM-dd HH:mm');
+    final client = job.clientName;
+    final clientShop =
+        client == null || client.isEmpty ? job.shopName : '$client · ${job.shopName}';
     Widget row(String label, String value) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
@@ -141,7 +142,7 @@ class _JobHeader extends StatelessWidget {
         padding: const EdgeInsets.all(Insets.md),
         child: Column(
           children: [
-            row(job.jobNo, job.shopName),
+            row(job.jobNo, clientShop),
             row(context.l10n.detailFieldProblem, job.problem),
             if (draft.startedAt != null)
               row(
@@ -161,6 +162,7 @@ class _JobHeader extends StatelessWidget {
   }
 }
 
+/// P20 设备卡：型号、SN + 5 个問題欄位（不顯示相片縮圖）。
 class _HwRow extends StatelessWidget {
   const _HwRow({required this.hw});
 
@@ -169,8 +171,6 @@ class _HwRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final photoCount = hw.photos.values.fold<int>(0, (n, l) => n + l.length);
-    final thumb = hw.photos.values.expand((l) => l).firstOrNull?.localPath;
     return Card(
       margin: const EdgeInsets.symmetric(vertical: Insets.xs),
       child: Padding(
@@ -178,53 +178,23 @@ class _HwRow extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                if (thumb != null)
-                  Padding(
-                    padding: const EdgeInsets.only(right: Insets.sm),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(Radii.sm),
-                      child: Image.file(
-                        File(thumb),
-                        width: 40,
-                        height: 40,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                  ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        hw.name,
-                        style: TextStyle(
-                          color: colors.textPrimary,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      Text(
-                        'SN: ${hw.sn} · ${hw.modelNo}',
-                        style: TextStyle(
-                          color: colors.textSecondary,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Text(
-                  context.l10n.signPreviewPhotos('$photoCount'),
-                  style: TextStyle(color: colors.textSecondary, fontSize: 12),
-                ),
-              ],
+            Text(
+              hw.name,
+              style: TextStyle(
+                color: colors.textPrimary,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-            if (hw.problem != null && hw.problem!.isNotEmpty)
-              _line(context.l10n.shopRecordFieldProblem, hw.problem!),
-            if (hw.solution != null && hw.solution!.isNotEmpty)
-              _line(context.l10n.shopRecordFieldSolution, hw.solution!),
+            Text(
+              '${hw.modelNo} · SN: ${hw.sn}',
+              style: TextStyle(color: colors.textSecondary, fontSize: 12),
+            ),
+            _line(context.l10n.shopRecordFieldProblem, hw.problem),
+            _line(context.l10n.shopRecordFieldProblemSet, hw.problemSet),
+            _line(context.l10n.shopRecordFieldProblemCause, hw.problemCause),
+            _line(context.l10n.shopRecordFieldSolution, hw.solution),
+            _line(context.l10n.shopRecordFieldRemark, hw.remark),
             if (hw.parts.isNotEmpty)
               _line(
                 context.l10n.repairPartsSelected,
@@ -236,7 +206,7 @@ class _HwRow extends StatelessWidget {
     );
   }
 
-  Widget _line(String label, String value) {
+  Widget _line(String label, String? value) {
     return Builder(
       builder: (context) {
         final colors = context.appColors;
@@ -254,7 +224,7 @@ class _HwRow extends StatelessWidget {
               ),
               Expanded(
                 child: Text(
-                  value,
+                  value == null || value.isEmpty ? '-' : value,
                   style: TextStyle(color: colors.textRegular, fontSize: 13),
                 ),
               ),

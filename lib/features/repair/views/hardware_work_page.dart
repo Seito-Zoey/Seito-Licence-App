@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../../shared/l10n/failure_l10n.dart';
+import '../../../shared/widgets/failure_snack_bar.dart';
 import '../../../shared/l10n/l10n_x.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
@@ -20,6 +20,7 @@ import '../domain/entities/draft_photo.dart';
 import '../../../shared/widgets/settings_menu_button.dart';
 import '../../../shared/widgets/confirm_dialog_actions.dart';
 import '../../../shared/widgets/app_back_button.dart';
+import '../../../shared/widgets/dashed_border_card.dart';
 
 /// P15-19 单件硬件工作页：「相片 / 问题 / 借機記錄」3 tab +
 /// 底部「取消維修 / 維修完成」。
@@ -39,9 +40,7 @@ class HardwareWorkPage extends StatelessWidget {
       listenWhen: (p, c) => c is RepairDraftReady && c.notice != null && p != c,
       listener: (context, state) {
         final notice = (state as RepairDraftReady).notice!;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.messageForFailure(notice))),
-        );
+        showFailureSnackBar(context, notice);
       },
       builder: (context, state) {
         final colors = context.appColors;
@@ -54,9 +53,16 @@ class HardwareWorkPage extends StatelessWidget {
         };
         return Scaffold(
           appBar: AppBar(
-            title: Text(hw?.name ?? context.l10n.repairTitle),
+            title: Text(context.l10n.repairHwWorkTitle),
             leading: const AppBackButton(),
-            actions: const [SettingsMenuButton()],
+            actions: [
+              // PRD P15：標題右側「< 上一頁」返回键
+              TextButton(
+                onPressed: () => context.pop(),
+                child: Text(context.l10n.repairPrevPage),
+              ),
+              const SettingsMenuButton(),
+            ],
           ),
           body: SafeArea(
             child: hw == null
@@ -98,7 +104,7 @@ class _WorkBody extends StatelessWidget {
                   tabs: [
                     Tab(text: context.l10n.repairTabPhotos),
                     Tab(text: context.l10n.repairTabProblem),
-                    Tab(text: context.l10n.repairTabLends),
+                    Tab(text: context.l10n.repairTabLendOrParts),
                   ],
                 ),
                 Expanded(
@@ -131,9 +137,7 @@ class _WorkBody extends StatelessWidget {
                 child: FilledButton(
                   onPressed: hardware.finished
                       ? null
-                      : () => context.read<RepairDraftBloc>().add(
-                          RepairHardwareFinishRequested(hardware.localId),
-                        ),
+                      : () => _finishRepair(context),
                   child: Text(context.l10n.repairFinish),
                 ),
               ),
@@ -144,13 +148,29 @@ class _WorkBody extends StatelessWidget {
     );
   }
 
+  /// 維修完成 → 返回已維修硬件清單（P12）。
+  /// 必填相片不齐时 Bloc emit notice（snack 由上层 BlocConsumer 弹），不跳走。
+  Future<void> _finishRepair(BuildContext context) async {
+    final bloc = context.read<RepairDraftBloc>();
+    bloc.add(RepairHardwareFinishRequested(hardware.localId));
+    // 等该事件处理产出的首个 Ready：finished=true → 返回清单
+    final next = await bloc.stream.firstWhere(
+      (s) => s is RepairDraftReady,
+    ).timeout(const Duration(seconds: 5), onTimeout: () => bloc.state);
+    if (!context.mounted || next is! RepairDraftReady) return;
+    final finished = next.draft.hardwares.any(
+      (h) => h.localId == hardware.localId && h.finished,
+    );
+    if (finished) context.pop();
+  }
+
   Future<void> _cancelRepair(BuildContext context) async {
     final bloc = context.read<RepairDraftBloc>();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(dialogContext.l10n.repairCancelRepair),
-        content: Text(dialogContext.l10n.repairPhotoDeleteMessage),
+        content: Text(dialogContext.l10n.repairCancelRepairMessage),
         actionsPadding: EdgeInsets.zero,
         actions: const [ConfirmDialogActions()],
       ),
@@ -162,7 +182,7 @@ class _WorkBody extends StatelessWidget {
   }
 }
 
-// ── 相片 tab ─────────────────────────────────────────────
+// ── 相片 tab（P15-17：4 张独立卡片；備註卡附文字備註）───────
 class _PhotosTab extends StatelessWidget {
   const _PhotosTab({required this.hardware});
 
@@ -176,14 +196,14 @@ class _PhotosTab extends StatelessWidget {
       padding: const EdgeInsets.all(Insets.lg),
       children: [
         for (final cat in _categories)
-          _PhotoRow(hardware: hardware, category: cat),
+          _PhotoCard(hardware: hardware, category: cat),
       ],
     );
   }
 }
 
-class _PhotoRow extends StatelessWidget {
-  const _PhotoRow({required this.hardware, required this.category});
+class _PhotoCard extends StatelessWidget {
+  const _PhotoCard({required this.hardware, required this.category});
 
   final DraftHardware hardware;
   final PhotoCategory category;
@@ -195,76 +215,96 @@ class _PhotoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final photos = hardware.photos[category] ?? const <DraftPhoto>[];
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Insets.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text(
-                photoCategoryLabel(context, category),
-                style: TextStyle(
-                  color: colors.textPrimary,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              if (_required)
-                Text(
-                  ' ${context.l10n.repairPhotoRequired}',
-                  style: TextStyle(color: colors.danger, fontSize: 12),
-                ),
-            ],
-          ),
-          const SizedBox(height: Insets.sm),
-          SizedBox(
-            height: 72,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
+    return Card(
+      margin: const EdgeInsets.only(bottom: Insets.lg),
+      child: Padding(
+        padding: const EdgeInsets.all(Insets.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                for (final p in photos)
-                  Padding(
-                    padding: const EdgeInsets.only(right: Insets.sm),
-                    child: _PhotoThumb(
-                      photo: p,
-                      onLongPress: () => _confirmDelete(context, p),
-                    ),
+                Text(
+                  photoCategoryLabel(context, category),
+                  style: TextStyle(
+                    color: colors.textPrimary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
                   ),
-                _AddPhotoTile(onTap: () => _pickPhoto(context, category)),
+                ),
+                if (_required)
+                  Text(
+                    ' ${context.l10n.repairPhotoRequired}',
+                    style: TextStyle(color: colors.danger, fontSize: 12),
+                  ),
               ],
             ),
-          ),
-        ],
+            const SizedBox(height: Insets.sm),
+            SizedBox(
+              height: 92,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  for (var i = 0; i < photos.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(right: Insets.sm),
+                      child: _PhotoThumb(
+                        photo: photos[i],
+                        index: i + 1,
+                        onLongPress: () => _confirmDelete(context, photos[i]),
+                      ),
+                    ),
+                  _AddPhotoTile(onTap: () => _pickPhoto(context, category)),
+                ],
+              ),
+            ),
+            if (category == PhotoCategory.note) _NoteEditor(hardware: hardware),
+          ],
+        ),
       ),
     );
   }
 
+  /// P16：点「+」弹「新增相片」模态窗（只支援相片提示 +
+  /// 開相機拍攝/從相簿選擇/取消 三键）。
   Future<void> _pickPhoto(BuildContext context, PhotoCategory category) async {
     final bloc = context.read<RepairDraftBloc>();
-    final source = await showModalBottomSheet<ImageSource>(
+    final source = await showDialog<ImageSource>(
       context: context,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
+      builder: (dialogContext) => AlertDialog(
+        title: Text(dialogContext.l10n.repairPhotoAddTitle),
+        content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: Text(sheetContext.l10n.repairPhotoCamera),
-              onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
+            Text(dialogContext.l10n.repairPhotoOnlyHint),
+            const SizedBox(height: Insets.md),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () =>
+                    Navigator.of(dialogContext).pop(ImageSource.camera),
+                icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                label: Text(dialogContext.l10n.repairPhotoCamera),
+              ),
             ),
-            ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
-              title: Text(sheetContext.l10n.repairPhotoGallery),
-              onTap: () => Navigator.of(sheetContext).pop(ImageSource.gallery),
-            ),
-            ListTile(
-              leading: const Icon(Icons.close),
-              title: Text(sheetContext.l10n.btnCancel),
-              onTap: () => Navigator.of(sheetContext).pop(),
+            const SizedBox(height: Insets.xs),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () =>
+                    Navigator.of(dialogContext).pop(ImageSource.gallery),
+                icon: const Icon(Icons.photo_library_outlined, size: 18),
+                label: Text(dialogContext.l10n.repairPhotoGallery),
+              ),
             ),
           ],
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(dialogContext.l10n.btnCancel),
+          ),
+        ],
       ),
     );
     if (source == null) return;
@@ -283,6 +323,7 @@ class _PhotoRow extends StatelessWidget {
     );
   }
 
+  /// P16：长按缩图 →「確定刪除此相片？」确认窗。
   Future<void> _confirmDelete(BuildContext context, DraftPhoto photo) async {
     final bloc = context.read<RepairDraftBloc>();
     final confirmed = await showDialog<bool>(
@@ -291,7 +332,11 @@ class _PhotoRow extends StatelessWidget {
         title: Text(dialogContext.l10n.repairPhotoDeleteTitle),
         content: Text(dialogContext.l10n.repairPhotoDeleteMessage),
         actionsPadding: EdgeInsets.zero,
-        actions: const [ConfirmDialogActions()],
+        actions: [
+          ConfirmDialogActions(
+            confirmLabel: dialogContext.l10n.repairPhotoDeleteConfirm,
+          ),
+        ],
       ),
     );
     if (confirmed ?? false) {
@@ -305,24 +350,101 @@ class _PhotoRow extends StatelessWidget {
   }
 }
 
+/// P17：備註卡内的文字備註 + 「儲存備註」。
+class _NoteEditor extends StatefulWidget {
+  const _NoteEditor({required this.hardware});
+
+  final DraftHardware hardware;
+
+  @override
+  State<_NoteEditor> createState() => _NoteEditorState();
+}
+
+class _NoteEditorState extends State<_NoteEditor> {
+  late final TextEditingController _ctrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = TextEditingController(text: widget.hardware.note);
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: Insets.sm),
+        TextField(
+          controller: _ctrl,
+          maxLines: 3,
+          decoration: InputDecoration(
+            labelText: context.l10n.repairNoteText,
+            isDense: true,
+          ),
+        ),
+        const SizedBox(height: Insets.sm),
+        Align(
+          alignment: Alignment.centerRight,
+          child: FilledButton.tonal(
+            onPressed: () {
+              context.read<RepairDraftBloc>().add(
+                RepairNoteSaved(
+                  hardwareLocalId: widget.hardware.localId,
+                  note: _ctrl.text,
+                ),
+              );
+              FocusScope.of(context).unfocus();
+            },
+            child: Text(context.l10n.repairNoteSave),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// PRD P15-16：缩图带编号 1,2...；长按弹删除确认。
 class _PhotoThumb extends StatelessWidget {
-  const _PhotoThumb({required this.photo, required this.onLongPress});
+  const _PhotoThumb({
+    required this.photo,
+    required this.index,
+    required this.onLongPress,
+  });
 
   final DraftPhoto photo;
+  final int index;
   final VoidCallback onLongPress;
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return GestureDetector(
       onLongPress: onLongPress,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(Radii.sm),
-        child: Image.file(
-          File(photo.localPath),
-          width: 72,
-          height: 72,
-          fit: BoxFit.cover,
-        ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(Radii.sm),
+            child: Image.file(
+              File(photo.localPath),
+              width: 72,
+              height: 72,
+              fit: BoxFit.cover,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            '$index',
+            style: TextStyle(color: colors.textSecondary, fontSize: 11),
+          ),
+        ],
       ),
     );
   }
@@ -429,14 +551,14 @@ class _ProblemTabState extends State<_ProblemTab> {
             );
             FocusScope.of(context).unfocus();
           },
-          child: Text(context.l10n.repairProblemSave),
+          child: Text(context.l10n.repairSave),
         ),
       ],
     );
   }
 }
 
-// ── 借機記錄 tab（P19：借机列表 + Seito 专用按钮 + 選擇零件）──
+// ── 借機或零件 tab（P19：三操作按钮 + 借機記錄 + 已選零件）──
 class _LendsTab extends StatelessWidget {
   const _LendsTab({required this.jobId, required this.hardware});
 
@@ -447,29 +569,31 @@ class _LendsTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final isSeito = hardware.ownership == HardwareOwnership.seito;
+    final hasOpenLend = hardware.lends.any((l) => !l.isReturned);
     return ListView(
       padding: const EdgeInsets.all(Insets.lg),
       children: [
+        // P19 三操作按钮：增加零件 / 增加借機（Seito→替換另一台借機）/ 收回客人機器
         Wrap(
           spacing: Insets.sm,
           runSpacing: Insets.xs,
           children: [
             OutlinedButton(
-              onPressed: () => _addLend(context),
-              child: Text(context.l10n.repairLendAdd),
+              onPressed: () => _pickPart(context),
+              child: Text(context.l10n.repairPartsAdd),
             ),
-            if (isSeito) ...[
-              OutlinedButton(
-                onPressed: () => _addLend(context),
-                child: Text(context.l10n.repairLendReplace),
+            OutlinedButton(
+              onPressed: () => _addLend(context),
+              child: Text(
+                isSeito
+                    ? context.l10n.repairLendReplace
+                    : context.l10n.repairLendAdd,
               ),
-              OutlinedButton(
-                onPressed: hardware.lends.any((l) => !l.isReturned)
-                    ? () => _returnLend(context)
-                    : null,
-                child: Text(context.l10n.repairLendTakeBack),
-              ),
-            ],
+            ),
+            OutlinedButton(
+              onPressed: hasOpenLend ? () => _returnLend(context) : null,
+              child: Text(context.l10n.repairLendTakeBack),
+            ),
           ],
         ),
         const SizedBox(height: Insets.lg),
@@ -494,7 +618,9 @@ class _LendsTab extends StatelessWidget {
                   style: TextStyle(color: colors.textSecondary, fontSize: 12),
                 ),
                 trailing: Text(
-                  context.l10n.repairLendReturned,
+                  l.isReturned
+                      ? context.l10n.repairLendReturned
+                      : context.l10n.repairLendLending,
                   style: TextStyle(
                     color: l.isReturned ? colors.textSecondary : colors.info,
                     fontSize: 12,
@@ -504,37 +630,23 @@ class _LendsTab extends StatelessWidget {
               ),
             ),
         const Divider(height: Insets.lg),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                context.l10n.repairPartsSelected,
-                style: TextStyle(
-                  color: colors.textSecondary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            TextButton.icon(
-              onPressed: () => _pickPart(context),
-              icon: const Icon(Icons.add, size: 16),
-              label: Text(context.l10n.repairPartsAdd),
-            ),
-          ],
+        Text(
+          context.l10n.repairPartsSelected,
+          style: TextStyle(
+            color: colors.textSecondary,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
         ),
+        const SizedBox(height: Insets.sm),
         for (final p in hardware.parts)
           Card(
             margin: const EdgeInsets.symmetric(vertical: Insets.xs),
             child: ListTile(
               dense: true,
               title: Text(
-                '${p.partNo} ${p.nameZh} / ${p.nameEn}',
+                '${p.partNo} ${p.nameZh} / ${p.nameEn} × ${p.qty}',
                 style: TextStyle(color: colors.textPrimary, fontSize: 13),
-              ),
-              subtitle: Text(
-                context.l10n.repairPartsQty('${p.qty}'),
-                style: TextStyle(color: colors.textSecondary, fontSize: 12),
               ),
               trailing: TextButton(
                 onPressed: () => context.read<RepairDraftBloc>().add(
@@ -550,6 +662,23 @@ class _LendsTab extends StatelessWidget {
               ),
             ),
           ),
+        const SizedBox(height: Insets.sm),
+        // P19：「+ 加其他零件」虛線卡片
+        DashedBorderCard(
+          borderColor: colors.textSecondary,
+          height: 44,
+          onTap: () => _pickPart(context),
+          child: Text(
+            context.l10n.repairPartsAddOther,
+            style: TextStyle(color: colors.textRegular, fontSize: 13),
+          ),
+        ),
+        const SizedBox(height: Insets.lg),
+        // P19：「儲存」返回已維修硬件清單
+        FilledButton(
+          onPressed: () => context.pop(),
+          child: Text(context.l10n.repairSave),
+        ),
       ],
     );
   }

@@ -1,5 +1,7 @@
 import 'dart:developer' as developer;
 
+import 'package:flutter/foundation.dart';
+
 /// 结构化日志接口：Domain/Bloc 只依赖它。字段走 map，禁拼字符串、禁记 PII
 /// （客户姓名、电话、地址、签名、坐标原文、token 一律不落日志）。
 abstract interface class AppLogger {
@@ -49,5 +51,8 @@ final class DevAppLogger implements AppLogger {
     if (fields.isNotEmpty) {
       developer.log('  $fields', name: 'seito.$level');
     }
+    // developer.log 只进 logcat(seito.*)，flutter run 控制台看不到；
+    // debugPrint 双写一份到 flutter tag，方便联调时直接看
+    debugPrint('[seito.$level] $event $fields');
   }
 }

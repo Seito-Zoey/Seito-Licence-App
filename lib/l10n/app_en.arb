@@ -13,10 +13,65 @@
   "btnCancel": "Cancel",
   "btnRetry": "Retry",
   "btnSync": "Sync",
+  "listFilterAll": "All",
+  "jobEventCreated": "New job {jobNo} received",
+  "@jobEventCreated": {
+    "placeholders": {
+      "jobNo": {
+        "type": "String"
+      }
+    }
+  },
+  "jobEventUpdated": "Job {jobNo} updated",
+  "@jobEventUpdated": {
+    "placeholders": {
+      "jobNo": {
+        "type": "String"
+      }
+    }
+  },
+  "jobEventCancelled": "Job {jobNo} cancelled",
+  "@jobEventCancelled": {
+    "placeholders": {
+      "jobNo": {
+        "type": "String"
+      }
+    }
+  },
+  "jobEventReassigned": "Job {jobNo} reassigned to another staff",
+  "@jobEventReassigned": {
+    "placeholders": {
+      "jobNo": {
+        "type": "String"
+      }
+    }
+  },
+  "jobEventCompleted": "Job {jobNo} completed",
+  "@jobEventCompleted": {
+    "placeholders": {
+      "jobNo": {
+        "type": "String"
+      }
+    }
+  },
+  "jobEventReopened": "Job {jobNo} reopened",
+  "@jobEventReopened": {
+    "placeholders": {
+      "jobNo": {
+        "type": "String"
+      }
+    }
+  },
   "btnLogout": "Sign out",
   "btnBack": "Back",
   "errorUnknown": "Unknown error",
   "errorNetwork": "Network unavailable. Please check your connection and retry.",
+  "errorUnsupportedMediaType": "Only image files (PNG / JPG / WEBP / GIF) are supported.",
+  "errorFileTooLarge": "File exceeds 5 MB. Compress it and retry.",
+  "errorRateLimited": "Too many requests. Please try again later.",
+  "errorForbidden": "You do not have permission to do that.",
+  "errorTimeout": "The request timed out. Please try again.",
+  "errorOffline": "Your device is offline. Turn on networking and retry.",
   "errorUnauthorized": "Session expired. Please sign in again.",
   "errorServer": "Server error. Please try again later.",
   "errorPhotoRequired": "Take the Machine and After-repair photos first (at least one each)",
@@ -47,6 +102,7 @@
   "sessionRelogin": "Sign in again",
   "tabHome": "Home",
   "tabOrders": "Orders",
+  "tabParts": "Parts",
   "listTitle": "{date} Work List",
   "@listTitle": {
     "placeholders": {
@@ -128,7 +184,7 @@
   "detailGoConfirm": "Confirm departure",
   "detailCancelDepart": "Cancel departure",
   "detailConflictTitle": "Upcoming booking",
-  "detailConflictMessage": "You have bookings starting within 1 hour:",
+  "detailConflictMessage": "You have a booking within 1 hour. Still head to this job first?",
   "arrivalTitle": "Arrival check-in",
   "arrivalConfirm": "Confirm arrival",
   "arrivalCancelArrive": "Cancel arrival",
@@ -152,12 +208,16 @@
   "arrivalLocating": "Locating…",
   "arrivalLowAccuracy": "GPS accuracy too low — move to an open area",
   "arrivalGpsDenied": "Location unavailable — check permission & service",
+  "mapUnavailable": "Map unavailable",
+  "arrivalOpenSettings": "Open settings",
   "arrivalArrived": "Arrived",
   "arrivalNoShopLocation": "No shop coordinates on this job — cannot check in",
   "arrivalEnterShop": "Enter shop",
   "shopTitle": "Shop hardware",
   "shopOwnershipCustomer": "Customer device",
   "shopOwnershipSeito": "Seito Equipment",
+  "shopWarrantyPartsAndLabour": "Parts & labour",
+  "shopWarrantyLabourOnly": "Labour only",
   "shopHardwareEmpty": "No registered devices at this shop",
   "shopSnTitle": "Scan SN",
   "shopSnHint": "Scan a Barcode / QR Code, or enter the SN manually",
@@ -179,6 +239,7 @@
   "shopRecordsEmpty": "No records",
   "shopPartsTitle": "Parts search",
   "shopPartsHint": "Search by Chinese / English name or part no.",
+  "shopPartsLoadMore": "Load more",
   "shopPartsMinStock": "Min. stock {n}",
   "@shopPartsMinStock": {
     "placeholders": {
@@ -199,36 +260,42 @@
   "shopStartRepair": "Start repair",
   "repairTitle": "Repair",
   "repairHardwareList": "Hardware under repair",
-  "repairAddHardware": "+ Add hardware",
+  "repairAddHardware": "+ Add another hardware",
   "repairStatusFinished": "Done",
   "repairStatusUnfinished": "Pending",
   "repairFees": "Special fees",
-  "repairAddFee": "+ Add fee",
-  "repairFeeCatMaClient": "MA client fee",
-  "repairFeeCatMaTime": "MA time fee",
+  "repairAddFee": "Add fee",
+  "repairFeeCatMaClient": "Non-MA client fee",
+  "repairFeeCatMaTime": "Non-MA time fee",
   "repairFeeCatTransport": "Transport",
-  "repairFeeCatMisc": "Misc",
+  "repairFeeCatLoan": "Loan fee",
+  "repairFeeCatMisc": "Other",
   "repairFeeAmount": "Amount",
-  "repairSignee": "Person in charge",
-  "repairSigneeRole": "Position",
-  "repairNext": "Next",
+  "repairDeliveryNoteNo": "Delivery note no.",
+  "repairSave": "Save",
+  "repairHwWorkTitle": "Machine repair",
   "repairPrevPage": "< Back",
   "repairTabPhotos": "Photos",
   "repairTabProblem": "Problem",
-  "repairTabLends": "Lend records",
+  "repairTabLendOrParts": "Lend / Parts",
   "repairPhotoCatMachine": "Machine",
   "repairPhotoCatBefore": "Before",
   "repairPhotoCatAfter": "After",
-  "repairPhotoCatParts": "Spare parts",
+  "repairPhotoCatNote": "Note",
   "repairPhotoRequired": "*required",
+  "repairPhotoAddTitle": "Add photo",
+  "repairPhotoOnlyHint": "Photos only",
   "repairPhotoCamera": "Take photo",
   "repairPhotoGallery": "Pick from gallery",
-  "repairPhotoDeleteTitle": "Delete photo",
-  "repairPhotoDeleteMessage": "Delete this photo? It will be removed from the draft.",
+  "repairPhotoDeleteTitle": "Delete this photo?",
+  "repairPhotoDeleteMessage": "The photo will be removed from this item.",
+  "repairPhotoDeleteConfirm": "Delete",
   "repairCancelRepair": "Cancel repair",
+  "repairCancelRepairMessage": "This hardware and its repair content will be removed. Continue?",
   "repairFinish": "Finish repair",
-  "repairProblemSave": "Save problem",
-  "repairLendAdd": "+ Add lend",
+  "repairNoteText": "Text note",
+  "repairNoteSave": "Save note",
+  "repairLendAdd": "Add lend",
   "repairLendReplace": "Swap lend unit",
   "repairLendTakeBack": "Take back customer unit",
   "repairLendLentAt": "Lent on",
@@ -238,7 +305,8 @@
   "repairLendLending": "On loan",
   "repairLendEmpty": "No lend records",
   "repairPartsSelected": "Selected parts",
-  "repairPartsAdd": "+ Add part",
+  "repairPartsAdd": "Add part",
+  "repairPartsAddOther": "+ Add another part",
   "repairPartsRemove": "Remove part",
   "repairPartsPickTitle": "Pick a part",
   "repairPartsQty": "Qty {n}",
@@ -256,11 +324,12 @@
   "repairAddHwModelNo": "Model no.",
   "repairAddHwName": "Device name",
   "repairAddHwSn": "SN",
-  "repairAddHwRecord": "Add to repair list",
+  "repairAddHwRecord": "Save to hardware list",
   "repairAddHwSeito": "Seito Equipment",
   "repairSeitoQuestion": "Take back the lend unit?",
   "repairSeitoRepairLend": "Repair lend unit",
   "repairSeitoTakeBack": "Take back lend",
+  "detailFieldClientName": "Client Name",
   "detailFieldShopName": "Shop Name",
   "detailFieldAddress": "Shop Address",
   "detailFieldContact": "Contact / Tel",
@@ -270,18 +339,16 @@
   "detailFieldRepairNote": "Repair Note",
   "detailFieldServiceTime": "Service Time",
   "ordersEmpty": "No completed orders yet",
-  "signPreviewTitle": "Interim Service Sheet",
+  "ordersTitle": "Orders",
+  "ordersRecent10": "Last 10 service sheets",
+  "ordersArriveAt": "Arrived",
+  "ordersLeftAt": "Left",
+  "ordersStaff": "Staff",
+  "ordersSheetTitle": "Service sheet",
+  "signPreviewTitle": "Seito System - Interim Service Sheet",
   "signPreviewReadonly": "Please confirm the details, then proceed to signing",
   "signPreviewHardwareCount": "{n} hardware item(s)",
   "@signPreviewHardwareCount": {
-    "placeholders": {
-      "n": {
-        "type": "String"
-      }
-    }
-  },
-  "signPreviewPhotos": "{n} photo(s)",
-  "@signPreviewPhotos": {
     "placeholders": {
       "n": {
         "type": "String"
@@ -299,27 +366,22 @@
   },
   "signPreviewBack": "Back to edit",
   "signPreviewNext": "Go to signing",
-  "signTitle": "Customer signature",
+  "signTitle": "Customer sign-off",
   "signName": "Contact name",
   "signRole": "Position",
-  "signPadHint": "Sign here",
-  "signClear": "Clear",
-  "signSubmit": "Submit",
+  "signPadHint": "Sign inside the box",
+  "signClear": "Clear & re-sign",
+  "signSubmit": "Confirm & submit",
   "signNeedName": "Please fill in the contact name",
   "signNeedSignature": "Customer signature required",
-  "signOutOfRange": "Must be within {m}m of the shop to submit",
-  "@signOutOfRange": {
-    "placeholders": {
-      "m": {
-        "type": "int"
-      }
-    }
-  },
+  "signOutOfRange": "Outside the 100 m shop range — customer sign-off cannot be submitted",
   "signLocating": "Locating…",
   "signDoneTitle": "Submitted",
   "signDoneMessage": "Repair completed. Back to today's calls",
   "dlvTitle": "Send service sheet",
-  "dlvSheet": "Service sheet (JPG)",
+  "dlvSendThis": "Send this service sheet",
+  "dlvPastSection": "Send a previous sheet",
+  "dlvPastList": "Choose a previous sheet",
   "dlvQrTitle": "Download QR Code",
   "dlvQrExpiresIn": "Valid for {m}m {s}s",
   "@dlvQrExpiresIn": {
