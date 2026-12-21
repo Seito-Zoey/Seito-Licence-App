@@ -16,7 +16,8 @@ class ApiAuthRepository implements AuthRepository {
     AppLogger? logger,
   }) : _logger = logger ?? const DevAppLogger();
 
-  /// 重发冷却（客户端节流；服务端不返回此字段）。
+  /// 重发冷却兜底秒数：服务端在响应里带 cooldownEndsAt，这里仅作
+  /// 缺省/解析失败时的回退值。
   static const _resendCooldownSec = 60;
 
   final ApiClient _api;
@@ -33,9 +34,13 @@ class ApiAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<OtpChallenge> sendOtp(String staffCode) async {
+  Future<OtpChallenge> sendOtp(String staffCode, {String? language}) async {
     final staffId = normalizeStaffCode(staffCode);
-    final data = await _api.post('/auth/otp/send', body: {'staffId': staffId});
+    final data = await _api.post(
+      '/auth/otp/send',
+      // language 决定邮件文案语言；缺省服务端回退 zh-TW
+      body: {'staffId': staffId, 'language': ?language},
+    );
     if (data is! Map<String, dynamic>) {
       _logger.warn('auth.otp_send_bad_payload', {'staffCode': staffId});
       throw const FormatException('otp/send payload is not an object');
@@ -44,7 +49,7 @@ class ApiAuthRepository implements AuthRepository {
       staffCode: staffId,
       emailMasked: _str(data['emailMasked']) ?? '',
       expiresAt: _parseDate(data['expiresAt']),
-      resendAfterSec: _resendCooldownSec,
+      resendAfterSec: _cooldownSec(data['cooldownEndsAt']),
     );
   }
 
@@ -118,6 +123,18 @@ class ApiAuthRepository implements AuthRepository {
         name2: _str(staffJson['nameEn']) ?? '',
         position: _str(staffJson['position']) ?? '',
       ),
+    );
+  }
+
+  /// 由服务端 cooldownEndsAt 派生剩余冷却秒数；缺失/无法解析/已过
+  /// 都回退到默认值（冷却已过时回 0，让服务端 429200 做最终裁决）。
+  static int _cooldownSec(Object? value) {
+    if (value is! String) return _resendCooldownSec;
+    final endsAt = DateTime.tryParse(value)?.toLocal();
+    if (endsAt == null) return _resendCooldownSec;
+    return endsAt.difference(DateTime.now()).inSeconds.clamp(
+      0,
+      _resendCooldownSec,
     );
   }
 

@@ -23,3 +23,8 @@ final class ArrivalConfirmRequested extends ArrivalEvent {
 final class ArrivalCancelRequested extends ArrivalEvent {
   const ArrivalCancelRequested();
 }
+
+/// 在途阻断弹窗已关闭：复位 ArrivalReady 让按钮重新可用。
+final class ArrivalBlockedDismissed extends ArrivalEvent {
+  const ArrivalBlockedDismissed();
+}

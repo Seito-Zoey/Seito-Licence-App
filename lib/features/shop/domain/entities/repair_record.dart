@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
-/// 记录类型：SR 开头 = 維修單；RM 开头 = 裝機單（PRD P11 两个 tab）。
-enum RecordType { repair, install }
+/// 记录类型：SR 开头 = 現場單；RM 开头 = 遙控單（PRD P11「現場/遙控」两个 tab）。
+enum RecordType { field, remote }
 
 /// 维修/裝机记录（P08 最近 5 条、P11 最近 10 条共用；
 /// P09 唯读详情页用 detail 字段）。
@@ -42,7 +42,7 @@ class RepairRecord extends Equatable {
   final String? remark;
 
   RecordType get type =>
-      recordNo.startsWith('RM') ? RecordType.install : RecordType.repair;
+      recordNo.startsWith('RM') ? RecordType.remote : RecordType.field;
 
   @override
   List<Object?> get props => [recordId];

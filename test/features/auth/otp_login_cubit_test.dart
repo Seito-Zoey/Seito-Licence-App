@@ -14,6 +14,7 @@ class _StubAuthRepository implements AuthRepository {
 
   Object? verifyError;
   bool? lastForce;
+  int sendCount = 0;
 
   static final challenge = OtpChallenge(
     staffCode: '1000001',
@@ -40,7 +41,10 @@ class _StubAuthRepository implements AuthRepository {
   Future<Session> signInWithMicrosoft() => throw UnimplementedError();
 
   @override
-  Future<OtpChallenge> sendOtp(String staffCode) async => challenge;
+  Future<OtpChallenge> sendOtp(String staffCode, {String? language}) async {
+    sendCount++;
+    return challenge;
+  }
 
   @override
   Future<Session> verifyOtp(
@@ -126,6 +130,146 @@ void main() {
       expect: () => [
         isA<OtpVerifying>(),
         isA<OtpLoginFailed>(),
+        isA<OtpAwaitingCode>(),
+      ],
+    );
+  });
+
+  group('OtpLoginCubit 安全闭环', () {
+    late _StubAuthRepository repo;
+
+    blocTest<OtpLoginCubit, OtpLoginState>(
+      'otpAttemptsExceeded（401105）→ 回第一步重新发码（码已核销）',
+      build: () {
+        repo = _StubAuthRepository()
+          ..verifyError = const AppException(
+            Failure(FailureCode.otpAttemptsExceeded, rawCode: 401105),
+          );
+        return OtpLoginCubit(authRepository: repo);
+      },
+      seed: () => OtpAwaitingCode(_StubAuthRepository.challenge),
+      act: (cubit) => cubit.verify('000000'),
+      expect: () => [
+        isA<OtpVerifying>(),
+        isA<OtpLoginFailed>(),
+        isA<OtpEnteringStaffCode>().having(
+          (s) => s.staffCode,
+          'staffCode',
+          '1000001',
+        ),
+      ],
+    );
+
+    blocTest<OtpLoginCubit, OtpLoginState>(
+      '本地累计 5 次 otpInvalid → 回第一步（服务端未报 401105 也兜底）',
+      build: () {
+        repo = _StubAuthRepository()
+          ..verifyError = const AppException(
+            Failure(FailureCode.otpInvalid, rawCode: 401103),
+          );
+        return OtpLoginCubit(authRepository: repo);
+      },
+      seed: () => OtpAwaitingCode(_StubAuthRepository.challenge),
+      act: (cubit) async {
+        for (var i = 0; i < 5; i++) {
+          await cubit.verify('000000');
+        }
+      },
+      verify: (cubit) =>
+          expect(cubit.state, isA<OtpEnteringStaffCode>()),
+    );
+
+    blocTest<OtpLoginCubit, OtpLoginState>(
+      'otpExpired → 留在等待输入态走 resend 补码（不踢回第一步）',
+      build: () {
+        repo = _StubAuthRepository()
+          ..verifyError = const AppException(
+            Failure(FailureCode.otpExpired, rawCode: 401104),
+          );
+        return OtpLoginCubit(authRepository: repo);
+      },
+      seed: () => OtpAwaitingCode(_StubAuthRepository.challenge),
+      act: (cubit) => cubit.verify('000000'),
+      expect: () => [
+        isA<OtpVerifying>(),
+        isA<OtpLoginFailed>(),
+        isA<OtpAwaitingCode>(),
+      ],
+    );
+
+    blocTest<OtpLoginCubit, OtpLoginState>(
+      '发码间隔 <30s → rateLimited，不打服务端（防邮箱轰炸/工号枚举）',
+      build: () {
+        repo = _StubAuthRepository();
+        return OtpLoginCubit(authRepository: repo);
+      },
+      act: (cubit) async {
+        await cubit.sendOtp('1000001');
+        await cubit.sendOtp('1000002');
+      },
+      verify: (_) => expect(repo.sendCount, 1),
+      expect: () => [
+        isA<OtpSending>(),
+        isA<OtpAwaitingCode>(),
+        isA<OtpLoginFailed>().having(
+          (s) => s.failure.code,
+          'failure.code',
+          FailureCode.rateLimited,
+        ),
+        isA<OtpEnteringStaffCode>().having(
+          (s) => s.staffCode,
+          'staffCode',
+          '1000002',
+        ),
+      ],
+    );
+
+    blocTest<OtpLoginCubit, OtpLoginState>(
+      '冷却期内 resend → rateLimited 留在等待输入态，不打服务端',
+      build: () {
+        repo = _StubAuthRepository();
+        return OtpLoginCubit(authRepository: repo);
+      },
+      act: (cubit) async {
+        await cubit.sendOtp('1000001');
+        await cubit.resend();
+      },
+      verify: (_) => expect(repo.sendCount, 1),
+      expect: () => [
+        isA<OtpSending>(),
+        isA<OtpAwaitingCode>(),
+        isA<OtpLoginFailed>().having(
+          (s) => s.failure.code,
+          'failure.code',
+          FailureCode.rateLimited,
+        ),
+        isA<OtpAwaitingCode>(),
+      ],
+    );
+
+    blocTest<OtpLoginCubit, OtpLoginState>(
+      '验码失败后 resend 立即放行（旧码已失效，不受发码冷却限制）',
+      build: () {
+        repo = _StubAuthRepository();
+        return OtpLoginCubit(authRepository: repo);
+      },
+      act: (cubit) async {
+        await cubit.sendOtp('1000001');
+        repo.verifyError = const AppException(
+          Failure(FailureCode.otpInvalid, rawCode: 401103),
+        );
+        await cubit.verify('000000');
+        repo.verifyError = null;
+        await cubit.resend();
+      },
+      verify: (_) => expect(repo.sendCount, 2),
+      expect: () => [
+        isA<OtpSending>(),
+        isA<OtpAwaitingCode>(),
+        isA<OtpVerifying>(),
+        isA<OtpLoginFailed>(),
+        isA<OtpAwaitingCode>(),
+        isA<OtpSending>(),
         isA<OtpAwaitingCode>(),
       ],
     );

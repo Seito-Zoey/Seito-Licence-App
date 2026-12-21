@@ -86,16 +86,16 @@ void main() {
     act: (bloc) async {
       bloc.add(const ShopRecordsStarted());
       await Future<void>.delayed(Duration.zero);
-      bloc.add(const ShopRecordsTabChanged(RecordType.install));
+      bloc.add(const ShopRecordsTabChanged(RecordType.remote));
     },
     expect: () => [
       isA<ShopRecordsLoading>(),
       isA<ShopRecordsReady>()
           .having((s) => s.records.length, 'repair', 2)
-          .having((s) => s.activeTab, 'tab', RecordType.repair),
+          .having((s) => s.activeTab, 'tab', RecordType.field),
       isA<ShopRecordsReady>()
           .having((s) => s.records.single.recordNo, 'no', 'RM300001')
-          .having((s) => s.activeTab, 'tab', RecordType.install),
+          .having((s) => s.activeTab, 'tab', RecordType.remote),
     ],
   );
 

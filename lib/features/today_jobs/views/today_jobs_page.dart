@@ -11,6 +11,7 @@ import '../../../shared/l10n/l10n_x.dart';
 import '../../notifications/bloc/notifications_cubit.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
+import '../../../shared/widgets/account_actions.dart';
 import '../bloc/today_jobs_bloc.dart';
 import '../bloc/today_jobs_event.dart';
 import '../bloc/today_jobs_state.dart';
@@ -61,7 +62,19 @@ class _TodayJobsPageState extends State<TodayJobsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<TodayJobsBloc, TodayJobsState>(
+    // 头部栏挂在页面层：加载失败/加载中只是 body 内容，不能整屏盖掉 AppBar
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(context.l10n.appName),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: Insets.sm),
+            child: AccountActions(),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: BlocConsumer<TodayJobsBloc, TodayJobsState>(
       listenWhen: (p, c) =>
           c is TodayJobsLoadSuccess && c.failure != null && p != c,
       listener: (context, state) {
@@ -105,6 +118,8 @@ class _TodayJobsPageState extends State<TodayJobsPage> {
                 : context.push('/job/${job.jobId}', extra: job),
           ),
       },
+        ),
+      ),
     );
   }
 }

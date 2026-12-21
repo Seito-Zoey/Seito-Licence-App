@@ -59,7 +59,7 @@ class _LanguageSwitchState extends State<LanguageSwitch> {
                     padding: const EdgeInsets.all(2),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(Radii.lg),
-                      border: Border.all(color: colors.border, width: 0.6),
+                      border: Border.all(color: colors.divider, width: 0.6),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,

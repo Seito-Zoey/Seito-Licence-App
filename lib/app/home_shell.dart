@@ -34,7 +34,7 @@ class HomeShell extends StatelessWidget {
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: colors.surface,
-          border: Border(top: BorderSide(color: colors.border, width: 0.6)),
+          border: Border(top: BorderSide(color: colors.divider, width: 0.6)),
         ),
         padding: const EdgeInsets.symmetric(
           horizontal: Insets.lg,

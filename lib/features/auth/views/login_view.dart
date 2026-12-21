@@ -63,12 +63,12 @@ class LoginView extends StatelessWidget {
                           onPressed: onUseOtp,
                           icon: Icon(
                             Icons.mail_outline,
-                            color: colors.textInverse,
+                            color: colors.onPrimary,
                           ),
                           label: Text(
                             l10n.loginUseOtp,
                             style: TextStyle(
-                              color: colors.textInverse,
+                              color: colors.onPrimary,
                               fontSize: 16,
                             ),
                           ),

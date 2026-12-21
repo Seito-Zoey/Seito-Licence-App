@@ -56,7 +56,7 @@ class _PartsSearchViewState extends State<_PartsSearchView> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.all(Insets.lg),
+              padding: const EdgeInsets.all(Insets.md),
               child: TextField(
                 autofocus: true,
                 decoration: InputDecoration(
@@ -87,7 +87,8 @@ class _PartsSearchViewState extends State<_PartsSearchView> {
                       style: TextStyle(color: colors.textRegular, fontSize: 14),
                     ),
                   ),
-                  PartsSearchSuccess(:final parts) => parts.isEmpty
+                  PartsSearchSuccess(:final parts) =>
+                    parts.isEmpty
                         ? Center(
                             child: Text(
                               context.l10n.shopPartsEmpty,
@@ -108,12 +109,9 @@ class _PartsSearchViewState extends State<_PartsSearchView> {
                               if (i >= _shown(parts).length) {
                                 return Center(
                                   child: TextButton(
-                                    onPressed: () => setState(
-                                      () => _visible += _pageSize,
-                                    ),
-                                    child: Text(
-                                      context.l10n.shopPartsLoadMore,
-                                    ),
+                                    onPressed: () =>
+                                        setState(() => _visible += _pageSize),
+                                    child: Text(context.l10n.shopPartsLoadMore),
                                   ),
                                 );
                               }

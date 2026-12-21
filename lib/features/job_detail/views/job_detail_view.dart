@@ -14,6 +14,7 @@ import '../bloc/job_detail_state.dart';
 import '../../../shared/widgets/settings_menu_button.dart';
 import '../../../shared/widgets/bottom_action_bar.dart';
 import '../../../shared/widgets/confirm_dialog_actions.dart';
+import '../../../shared/widgets/active_jobs_dialog.dart';
 import '../../../shared/widgets/app_back_button.dart';
 import '../../../shared/widgets/failure_snack_bar.dart';
 
@@ -25,11 +26,24 @@ class JobDetailView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<JobDetailBloc, JobDetailState>(
-      listenWhen: (p, c) => c is JobDetailConfirming || c is JobDetailFailure,
+      listenWhen: (p, c) =>
+          c is JobDetailConfirming ||
+          c is JobDetailBlocked ||
+          c is JobDetailFailure,
       listener: (context, state) {
         switch (state) {
-          case JobDetailConfirming(:final conflicts):
-            _showDepartDialog(context, conflicts);
+          case JobDetailConfirming(:final conflicts, :final forArrival):
+            // 「到場確認」入口无冲突时不弹窗，直接进 P06（PRD 3.4 无此确认弹窗）
+            if (forArrival && conflicts.isEmpty) {
+              context.read<JobDetailBloc>().add(
+                const JobDetailDepartDismissed(),
+              );
+              context.push('/job/${state.job.jobId}/arrive', extra: state.job);
+            } else {
+              _showDepartDialog(context, state.job, conflicts, forArrival);
+            }
+          case JobDetailBlocked(:final activeJobs):
+            _showActiveJobsDialog(context, activeJobs);
           case JobDetailFailure(:final failure):
             showFailureSnackBar(context, failure);
           default:
@@ -61,24 +75,49 @@ class JobDetailView extends StatelessWidget {
 
   Future<void> _showDepartDialog(
     BuildContext context,
+    Job job,
     List<Job> conflicts,
+    bool forArrival,
   ) async {
     final bloc = context.read<JobDetailBloc>();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => conflicts.isEmpty
-          ? _ConfirmDialog()
+          ? const _ConfirmDialog()
           : _ConflictDialog(conflicts: conflicts),
     );
+    if (forArrival) {
+      // 「到場確認」入口：确认不触发 depart，复位 Confirming 后导航 P06
+      bloc.add(const JobDetailDepartDismissed());
+      if ((confirmed ?? false) && context.mounted) {
+        context.push('/job/${job.jobId}/arrive', extra: job);
+      }
+      return;
+    }
     bloc.add(
       confirmed ?? false
           ? const JobDetailDepartConfirmed()
           : const JobDetailDepartDismissed(),
     );
   }
+
+  Future<void> _showActiveJobsDialog(
+    BuildContext context,
+    List<Job> activeJobs,
+  ) async {
+    final bloc = context.read<JobDetailBloc>();
+    final goToActive = await ActiveJobsDialog.show(context, activeJobs);
+    if (!context.mounted) return;
+    bloc.add(const JobDetailDepartDismissed());
+    if (goToActive) {
+      context.push('/job/${activeJobs.first.jobId}', extra: activeJobs.first);
+    }
+  }
 }
 
 class _ConfirmDialog extends StatelessWidget {
+  const _ConfirmDialog();
+
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
@@ -122,6 +161,7 @@ class _ConflictDialog extends StatelessWidget {
       ),
       actionsPadding: EdgeInsets.zero,
       actions: [
+        // PRD 3.3：冲突警告窗的确认钮统一为「確定前往」，不分入口
         ConfirmDialogActions(confirmLabel: context.l10n.detailGoConfirm),
       ],
     );
@@ -210,10 +250,10 @@ class _FieldList extends StatelessWidget {
   }
 }
 
-/// 底部动作条（PRD 3.3/3.4：pending 只有「我現在過去」，不同时出现到場確認）：
-/// - pending →「我現在過去」（确认弹窗 → enRoute）
+/// 底部动作条（PRD 3.3/3.4：「我現在過去」非強制——pending 也可直达到场）：
+/// - pending →「我現在過去」（主，确认弹窗 → enRoute）+「到場確認」（次，进 P06）
 /// - enRoute →「到場確認」（主，进 P06 地图页）+「取消前往」（次）
-/// - onSite 以后交由 P06+ 流程页面，此处不再显示。
+/// - onSite →「進入店舖」（主）+「取消到場」（次，回退 enRoute，释放在途占用）
 class _DepartBar extends StatelessWidget {
   const _DepartBar({required this.job, required this.busy});
 
@@ -234,6 +274,12 @@ class _DepartBar extends StatelessWidget {
               : () => bloc.add(const JobDetailDepartRequested()),
           child: Text(context.l10n.detailGoNow),
         ),
+        OutlinedButton(
+          onPressed: busy
+              ? null
+              : () => bloc.add(const JobDetailGoArrivalRequested()),
+          child: Text(context.l10n.arrivalTitle),
+        ),
       ],
       JobStatus.enRoute => [
         FilledButton(
@@ -251,6 +297,12 @@ class _DepartBar extends StatelessWidget {
         FilledButton(
           onPressed: goShop,
           child: Text(context.l10n.arrivalEnterShop),
+        ),
+        OutlinedButton(
+          onPressed: busy
+              ? null
+              : () => bloc.add(const JobDetailArriveCancelRequested()),
+          child: Text(context.l10n.arrivalCancelArrive),
         ),
       ],
       _ => const <Widget>[],

@@ -45,6 +45,15 @@ class LanguageFileCodec {
     }
   }
 
+  /// [Locale] → 服务端语言值（`zh-CN` / `zh-TW` / `en`，见 api guide §1.3）。
+  /// 规则与 [fileValueForLocale] 一致：zh_HK/MO 归 zh-TW，其余 zh_* 归 zh-CN。
+  static String apiValueForLocale(Locale locale) =>
+      switch (fileValueForLocale(locale)) {
+        english => 'en',
+        simplifiedChinese => 'zh-CN',
+        _ => 'zh-TW',
+      };
+
   /// 语言文件名 → [Locale]；无法识别时返回 null。
   static Locale? localeForFileValue(String? value) {
     switch ((value ?? '').trim().toUpperCase()) {

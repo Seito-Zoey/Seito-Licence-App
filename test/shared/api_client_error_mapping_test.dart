@@ -89,6 +89,24 @@ void main() {
     expect((await _captureError(client)).failure.code, FailureCode.rateLimited);
   });
 
+  test('429 + 429200（OTP 重发冷却）：rateLimited + retryAfterSec 透传', () async {
+    final client = _client(
+      (_) => _json(
+        429,
+        _envelope(429200, data: {
+          'retryAfterSec': 37,
+          'cooldownEndsAt': '2026-12-18T02:50:00.000Z',
+        }),
+      ),
+    );
+
+    final error = await _captureError(client);
+
+    expect(error.failure.code, FailureCode.rateLimited);
+    expect(error.failure.rawCode, 429200);
+    expect(error.failure.retryAfterSec, 37);
+  });
+
   test('非信封响应（502 HTML）：按 HTTP 状态兜底为 server', () async {
     final client = _client(
       (_) => ResponseBody.fromString('<html>bad gateway</html>', 502, headers: {

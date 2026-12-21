@@ -88,8 +88,8 @@ class ShopRecordsBloc extends Bloc<ShopRecordsEvent, ShopRecordsState> {
       _all = await _repo.fetchShopRecords(_shopCode);
       emit(
         ShopRecordsReady(
-          records: _filter(RecordType.repair),
-          activeTab: RecordType.repair,
+          records: _filter(RecordType.field),
+          activeTab: RecordType.field,
         ),
       );
     } catch (e, st) {

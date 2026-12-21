@@ -16,12 +16,15 @@ import '../bloc/arrival_state.dart';
 import '../bloc/geofence_cubit.dart';
 import '../bloc/geofence_state.dart';
 import '../../../shared/widgets/settings_menu_button.dart';
+import '../../../shared/widgets/active_jobs_dialog.dart';
 import '../../../shared/widgets/confirm_dialog_actions.dart';
 import '../domain/entities/device_position.dart';
 import '../domain/repositories/position_source.dart';
 import '../../../shared/widgets/app_back_button.dart';
 
-/// P06 到場確認：地图 + 围栏状态条 + 「確認到達/取消到達」。
+/// P06 到場確認（PRD 3.4）：地图 Pin + 定位点（无围栏圆圈）、
+/// 距离/警告状态条、底部「我已到場」——100m 外停用；
+/// 到场后按钮变灰，再次點擊可取消到場狀態。
 /// 按钮可用性由 GeofenceCubit 决定（≤100m 且精度 ≤50m）。
 class ArrivalView extends StatelessWidget {
   const ArrivalView({super.key});
@@ -29,10 +32,15 @@ class ArrivalView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<ArrivalBloc, ArrivalState>(
-      listenWhen: (p, c) => c is ArrivalFailure,
+      listenWhen: (p, c) => c is ArrivalFailure || c is ArrivalBlocked,
       listener: (context, state) {
-        if (state is ArrivalFailure) {
-          showFailureSnackBar(context, state.failure);
+        switch (state) {
+          case ArrivalFailure(:final failure):
+            showFailureSnackBar(context, failure);
+          case ArrivalBlocked(:final activeJobs):
+            _showActiveJobsDialog(context, activeJobs);
+          default:
+            break;
         }
       },
       builder: (context, arrival) {
@@ -54,6 +62,19 @@ class ArrivalView extends StatelessWidget {
         );
       },
     );
+  }
+
+  Future<void> _showActiveJobsDialog(
+    BuildContext context,
+    List<Job> activeJobs,
+  ) async {
+    final bloc = context.read<ArrivalBloc>();
+    final goToActive = await ActiveJobsDialog.show(context, activeJobs);
+    if (!context.mounted) return;
+    bloc.add(const ArrivalBlockedDismissed());
+    if (goToActive) {
+      context.push('/job/${activeJobs.first.jobId}', extra: activeJobs.first);
+    }
   }
 }
 
@@ -101,11 +122,15 @@ class _FencePanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (job.shopLat == null) return const SizedBox.shrink();
+    final colors = context.appColors;
 
     return BlocBuilder<GeofenceCubit, GeofenceState>(
       builder: (context, geo) {
         final arrived = job.myStatus == JobStatus.onSite;
         final located = geo is GeofenceLocated ? geo : null;
+        // Checking（一人一单预检）与 Submitting 都算 busy：禁用 + spinner
+        final busy =
+            arrival is ArrivalChecking || arrival is ArrivalSubmitting;
         // TODO(location): debug 包跳过围栏限制，便于模拟器联调；release 保持原逻辑
         final canConfirm =
             !arrived &&
@@ -120,30 +145,18 @@ class _FencePanel extends StatelessWidget {
               _StatusLine(geo: geo, arrived: arrived),
               const SizedBox(height: Insets.md),
               if (arrived) ...[
+                // PRD 3.4：确认后「我已到場」按钮变灰，再次點擊可取消到場狀態
                 FilledButton(
-                  onPressed: () =>
-                      context.push('/job/${job.jobId}/shop', extra: job),
-                  child: Text(context.l10n.arrivalEnterShop),
-                ),
-                const SizedBox(height: Insets.sm),
-                OutlinedButton(
-                  onPressed: arrival is ArrivalSubmitting
+                  style: FilledButton.styleFrom(
+                    backgroundColor: colors.surfaceMuted,
+                    foregroundColor: colors.textSecondary,
+                  ),
+                  onPressed: busy
                       ? null
                       : () => context.read<ArrivalBloc>().add(
                           const ArrivalCancelRequested(),
                         ),
-                  child: Text(context.l10n.arrivalCancelArrive),
-                ),
-              ] else
-                FilledButton(
-                  // 常可点：不满足围栏条件时点击弹出具体原因，
-                  // 禁用按钮零反馈会让用户误以为页面卡死。
-                  onPressed: arrival is ArrivalSubmitting
-                      ? null
-                      : () => canConfirm
-                            ? _confirmArrival(context, located)
-                            : _showBlockReason(context, geo),
-                  child: arrival is ArrivalSubmitting
+                  child: busy
                       ? const SizedBox(
                           width: 18,
                           height: 18,
@@ -151,7 +164,31 @@ class _FencePanel extends StatelessWidget {
                             strokeWidth: 2,
                           ),
                         )
-                      : Text(context.l10n.arrivalConfirm),
+                      : Text(context.l10n.arrivalImHere),
+                ),
+                const SizedBox(height: Insets.sm),
+                OutlinedButton(
+                  onPressed: () =>
+                      context.push('/job/${job.jobId}/shop', extra: job),
+                  child: Text(context.l10n.arrivalEnterShop),
+                ),
+              ] else
+                // PRD 3.4：100 米范围外按钮为灰色停用状态，
+                // 原因由上方 _StatusLine 展示。
+                FilledButton(
+                  onPressed:
+                      busy || !canConfirm
+                          ? null
+                          : () => _confirmArrival(context, located),
+                  child: busy
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator.adaptive(
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : Text(context.l10n.arrivalImHere),
                 ),
               if (kDebugMode && !arrived) ...[
                 const SizedBox(height: Insets.sm),
@@ -177,7 +214,7 @@ class _FencePanel extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(dialogContext.l10n.arrivalConfirm),
+        title: Text(dialogContext.l10n.arrivalTitle),
         content: Text(
           dialogContext.l10n.arrivalDialogMessage(
             located?.distanceM.round() ?? 0,
@@ -199,20 +236,6 @@ class _FencePanel extends StatelessWidget {
           );
       bloc.add(ArrivalConfirmRequested(position));
     }
-  }
-
-  /// 不满足确认条件时的原因提示（与 _StatusLine 同口径）。
-  void _showBlockReason(BuildContext context, GeofenceState geo) {
-    final l10n = context.l10n;
-    final reason = switch (geo) {
-      GeofenceLocating() => l10n.arrivalLocating,
-      GeofenceUnavailable() => l10n.arrivalGpsDenied,
-      GeofenceLocated(:final lowAccuracy) when lowAccuracy =>
-        l10n.arrivalLowAccuracy,
-      GeofenceLocated(:final distanceM) =>
-        '${l10n.arrivalDistance(distanceM.round())}，${l10n.arrivalOutOfFence}',
-    };
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(reason)));
   }
 }
 

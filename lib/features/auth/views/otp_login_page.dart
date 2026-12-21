@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/l10n/failure_l10n.dart';
+import '../../../shared/l10n/language_file_codec.dart';
 import '../../../shared/l10n/l10n_x.dart';
 import '../../../shared/logging/app_logger.dart';
 import '../../../shared/widgets/confirm_dialog_actions.dart';
@@ -60,7 +61,14 @@ class _OtpLoginPageState extends State<OtpLoginPage> {
         builder: (context, state) => OtpLoginView(
           state: state,
           errorText: _errorText,
-          onSendOtp: (email) => context.read<OtpLoginCubit>().sendOtp(email),
+          // language = App 当前生效语言（Localizations 已含跟随系统回退），
+          // 服务端据此选验证码邮件文案
+          onSendOtp: (staffCode) => context.read<OtpLoginCubit>().sendOtp(
+            staffCode,
+            language: LanguageFileCodec.apiValueForLocale(
+              Localizations.localeOf(context),
+            ),
+          ),
           onVerify: (code) => context.read<OtpLoginCubit>().verify(code),
           onResend: () => context.read<OtpLoginCubit>().resend(),
           onEditStaffCode: () =>

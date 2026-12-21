@@ -116,8 +116,8 @@ SnackBar 错误统一 `context.messageForFailure(failure)`（含未识别信封�
 
 - 下一页需要整个对象（Job/record）→ `context.push('/path', extra: obj)`；
   页面自身需要重建时用 pathParameters 传 id、页面内再按 id 拉详情。
-- 列表 ← 详情的状态回流**不靠返回值**：仓库持有数据源（fake=内存+broadcast，未来=drift watch），
-  详情写动作改库 → 列表订阅流自动刷新（已在 fake_jobs_repository 落地）。
+- 列表 ← 详情的状态回流**不靠返回值**：仓库持有数据源（`ApiJobsRepository` 内存 `_cache` + broadcast `_changes`），
+  详情写动作 PATCH 后乐观更新 + 防抖重拉 → 列表订阅流自动刷新。
 - 全局状态（会话、工单列表、PushSource、PositionSource）在 `di.dart` `MultiRepositoryProvider/MultiBlocProvider` 装配；
   页面级 Bloc 在各自 `*_page.dart` 的 `BlocProvider(create:)`。
 
@@ -145,13 +145,10 @@ SnackBar 错误统一 `context.messageForFailure(failure)`（含未识别信封�
 - **電郵 OTP（默认方式）**：`/login/otp`→`OtpLoginPage` 页面级 `OtpLoginCubit`，表单主体为
   共享 `OtpLoginForm`（`otp_login_form.dart`）：
   1. 输入 `mn_staff.code`（`char(7)`，repo 内 `trim().padLeft(7,'0')` 归一化，输入侧 `digitsOnly`+maxLength 7）；
-  2. `repo.sendOtp(code)` 按 code 查 mn_staff 行、向其 `email` 发码，返回 `OtpChallenge{staffCode,email,ttlSec,resendAfterSec,devCode}`；
+  2. `repo.sendOtp(staffId, language)` 按工号查 mn_staff 行、向其 `email` 发码，返回 `OtpChallenge{staffCode,emailMasked,expiresAt,resendAfterSec}`；
   3. 输 6 位码 → `repo.verifyOtp(code)` → `Session` → `AuthBloc.AuthSessionEstablished(session)` → router redirect。
-- **Entra ID（备用分段）**：`AuthBloc.AuthLoginSubmitted`→`repo.signInWithMicrosoft()`。
-  - `devCode` 仅 MOCK/联调返回（fake 固定 `246810`，界面黄字显示），真后端为 null。
-  - mock 员工表：`0000001`→陳大文、`0000002`→李志明（`fake_auth_repository.dart::_staffByCode`，
-    `Staff` 字段与 mn_staff 对齐：`code`/`name1`/`name2`/`dept`/`post`/`email`）。
-  - 冷却 `resendAfterSec=60`、有效期 `ttlSec=300` 由 challenge 下发；view 1s 定时器刷新倒计时。
+- **Entra ID（备用分段）**：`AuthBloc.AuthLoginSubmitted`→`repo.signInWithMicrosoft()`（后端未实现，入口不可用）。
+  - `resendAfterSec` 由服务端 `cooldownEndsAt` 派生（缺省回退 60s），`expiresAt` 服务端下发；view 1s 定时器刷新倒计时。
 - 两条路径共用 `AuthBloc`；redirect 守卫按 `loc.startsWith('/login')` 判定 auth 页族。
 
 ## 8. 平台配置备忘（改代码易漏）

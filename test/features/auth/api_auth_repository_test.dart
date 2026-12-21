@@ -49,6 +49,20 @@ void main() {
       expect(api.lastBody, {'staffId': '0001234'});
     });
 
+    test('language 透传进请求体；缺省不带该字段（服务端回退 zh-TW）', () async {
+      final api = _FakeApi();
+      final repo = ApiAuthRepository(api, _MemorySessionStore());
+
+      await repo.sendOtp('1000001', language: 'zh-CN');
+      expect(
+        api.lastBody,
+        {'staffId': '1000001', 'language': 'zh-CN'},
+      );
+
+      await repo.sendOtp('1000001');
+      expect(api.lastBody, {'staffId': '1000001'});
+    });
+
     test('应解析 emailMasked 与 expiresAt', () async {
       final api = _FakeApi(
         onPost: (_, _) async => {
@@ -67,7 +81,29 @@ void main() {
         DateTime.parse('2026-12-17T10:00:00.000Z').toLocal(),
       );
       expect(challenge.resendAfterSec, greaterThan(0));
-      expect(challenge.devCode, isNull);
+    });
+
+    test('cooldownEndsAt 派生 resendAfterSec；缺省回退 60s', () async {
+      final api = _FakeApi(
+        onPost: (_, _) async => {
+          'emailMasked': 'm***@seitopos.com',
+          'expiresAt': '2026-12-17T10:00:00.000Z',
+          'cooldownEndsAt': DateTime.now()
+              .add(const Duration(seconds: 45))
+              .toUtc()
+              .toIso8601String(),
+        },
+      );
+      final repo = ApiAuthRepository(api, _MemorySessionStore());
+
+      final challenge = await repo.sendOtp('1000001');
+      expect(challenge.resendAfterSec, inInclusiveRange(40, 45));
+
+      final fallback = await ApiAuthRepository(
+        _FakeApi(),
+        _MemorySessionStore(),
+      ).sendOtp('1000001');
+      expect(fallback.resendAfterSec, 60);
     });
   });
 

@@ -1,17 +1,27 @@
+import '../../../../shared/error/failure.dart';
 import '../../../../shared/network/api_client.dart';
+import '../../../../shared/network/api_exception.dart';
 import '../../domain/entities/hardware.dart';
 import '../../domain/entities/part.dart';
 import '../../domain/entities/repair_record.dart';
 import '../../domain/repositories/completed_records_store.dart';
 import '../../domain/repositories/shop_repository.dart';
 
-/// 店舖域真实实现：硬件清单与零件搜索走服务端（app-api-guide §6-7）；
-/// 维修记录端点服务端尚未实现，读 [CompletedRecordsStore] 本地提交缓存。
+/// 店舖域真实实现：硬件清单 / SN 查询 / 零件搜索走服务端（app-api-guide §6-7）；
+/// 店铺级维修记录端点服务端尚未实现，P09 详情与本地提交记录读
+/// [CompletedRecordsStore] 及 [_recordCache]。
 class ApiShopRepository implements ShopRepository {
   ApiShopRepository(this._api, this._records);
 
   final ApiClient _api;
   final CompletedRecordsStore _records;
+
+  /// by-sn 响应的记录缓存：P08 → P09 详情复用同一份数据，不再请求
+  ///（guide §6：点进详情直接用同一份数据）。
+  /// 上限 [_recordCacheCap] 条，超出按插入序逐出（LinkedHashMap FIFO），
+  /// 防无界增长；每 SN ≤5 条，100 约覆盖最近 20 次查询。
+  static const _recordCacheCap = 100;
+  final _recordCache = <String, RepairRecord>{};
 
   @override
   Future<List<ShopHardware>> fetchShopHardware(String shopCode) async {
@@ -53,19 +63,69 @@ class ApiShopRepository implements ShopRepository {
     );
   }
 
-  // TODO(records): GET /shops/{shopCode}/records、/hardware/by-sn/{sn} 的
-  // 维修记录部分服务端尚未实现；先用本地提交缓存，端点上线后改远端+本地合并。
+  /// P08：GET /hardware/by-sn/{sn} 一次返回设备 + 最近 5 条维修记录。
+  /// 404101（SN 不存在）/响应畸形按契约归一为本地记录；本地已提交
+  ///（服务端 records 写端点未落地）的记录排在远端之前。
+  ///
+  /// TODO(records): 写端点上线后必须去重——本地占位单的 recordNo 是
+  /// `SR-{jobNo}`（submit_bloc 生成），与远端真 SR 号（SR300005）不一致，
+  /// 现在 [...local, ...remote] 简单拼接会让同一张单显示两行。
+  /// 去重键不能用 recordNo，需契约约定映射字段：远端记录回带 jobId，
+  /// 或以 sn+jobId 推导；命中后丢弃本地占位，以远端为准。
   @override
-  Future<List<RepairRecord>> fetchRecordsBySn(String sn) =>
-      Future.value(_records.forSn(sn));
+  Future<List<RepairRecord>> fetchRecordsBySn(String sn) async {
+    final local = _records.forSn(sn);
+    final Map<String, dynamic> data;
+    try {
+      final raw = await _api.get('/hardware/by-sn/$sn');
+      data = raw is Map<String, dynamic> ? raw : const {};
+    } on ApiException catch (e) {
+      if (e.failure.code == FailureCode.notFound) return local;
+      rethrow;
+    }
 
+    final raw = data['records'];
+    if (raw is! List) return local;
+    final remote = raw
+        .whereType<Map<String, dynamic>>()
+        .map(_parseRecord)
+        .toList(growable: false);
+    _recordCache.addAll({for (final r in remote) r.recordId: r});
+    while (_recordCache.length > _recordCacheCap) {
+      _recordCache.remove(_recordCache.keys.first);
+    }
+    return [...local, ...remote];
+  }
+
+  RepairRecord _parseRecord(Map<String, dynamic> json) {
+    final srNo = json['srNo'] as String? ?? '';
+    final problem = json['problem'] as String?;
+    return RepairRecord(
+      recordId: srNo,
+      recordNo: srNo,
+      repairAt:
+          DateTime.tryParse(json['repairedAt'] as String? ?? '')?.toLocal() ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+      summary: problem ?? json['solution'] as String? ?? '',
+      sn: json['sn'] as String?,
+      problem: problem,
+      problemSet: json['problemSet'] as String?,
+      problemCause: json['problemCause'] as String?,
+      solution: json['solution'] as String?,
+      remark: json['remark'] as String?,
+    );
+  }
+
+  // TODO(records): GET /shops/{shopCode}/records 服务端尚未实现；
+  // 先用本地提交缓存，端点上线后改远端+本地合并。
+  // 合并去重约束同 fetchRecordsBySn：远端回带 jobId，命中即弃本地占位。
   @override
   Future<List<RepairRecord>> fetchShopRecords(String shopCode) =>
       Future.value(_records.forShop(shopCode));
 
   @override
   Future<RepairRecord?> fetchRecordDetail(String recordId) =>
-      Future.value(_records.byId(recordId));
+      Future.value(_recordCache[recordId] ?? _records.byId(recordId));
 
   @override
   Future<List<Part>> searchParts(String query) async {

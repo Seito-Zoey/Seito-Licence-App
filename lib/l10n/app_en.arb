@@ -187,12 +187,16 @@
   "detailGoNow": "I'm heading there now",
   "detailGoConfirmTitle": "Confirm departure",
   "detailGoConfirmMessage": "Head to this job now?",
-  "detailGoConfirm": "Confirm departure",
+  "detailGoConfirm": "Confirm & Go",
   "detailCancelDepart": "Cancel departure",
   "detailConflictTitle": "Upcoming booking",
   "detailConflictMessage": "You have a booking within 1 hour. Still head to this job first?",
+  "activeJobTitle": "Job in progress",
+  "activeJobMessage": "You have a job in progress — finish or cancel it before starting this one.",
+  "activeJobGoTo": "Open that job",
   "arrivalTitle": "Arrival check-in",
   "arrivalConfirm": "Confirm arrival",
+  "arrivalImHere": "I'm Here",
   "arrivalCancelArrive": "Cancel arrival",
   "arrivalOutOfFence": "Currently outside the 100m range",
   "arrivalDistance": "Currently {m}m from the shop",
@@ -203,7 +207,7 @@
       }
     }
   },
-  "arrivalDialogMessage": "You are {m}m from the shop. Confirm arrival?",
+  "arrivalDialogMessage": "You are {m} m from the shop",
   "@arrivalDialogMessage": {
     "placeholders": {
       "m": {
@@ -240,8 +244,8 @@
   "shopRecordFieldRemark": "Remark",
   "shopRecordViewRecords": "View repair records",
   "shopRecordsTitle": "Repair records",
-  "shopRecordsTabRepair": "Repair",
-  "shopRecordsTabInstall": "Install",
+  "shopRecordsTabField": "On-site",
+  "shopRecordsTabRemote": "Remote",
   "shopRecordsEmpty": "No records",
   "shopPartsTitle": "Parts search",
   "shopPartsHint": "Search by Chinese / English name or part no.",
@@ -416,7 +420,6 @@
   "otpConflictTitle": "Already signed in on another device",
   "otpConflictBody": "Staff ID {staffId} is currently signed in on another device. Signing in here will sign that device out. Continue?",
   "otpForceLogin": "Sign in anyway",
-  "otpDevHint": "Dev code: {code}",
   "otpSend": "Send OTP",
   "otpStaffCodeInvalid": "Enter a 1–7 digit staff code", 
   "otpStaffCodeHint": "Enter staff code",

@@ -36,6 +36,9 @@ class ApiException implements Exception {
     413100 => FailureCode.fileTooLarge,
     415100 => FailureCode.unsupportedMediaType,
     429100 => FailureCode.rateLimited,
+    // OTP 重发冷却（60s 窗口内再请求）：已发的码仍有效，
+    // error data 带 retryAfterSec/cooldownEndsAt 供 UI 倒数
+    429200 => FailureCode.rateLimited,
     _ when code >= 400000 && code < 500000 => FailureCode.unknown,
     _ when code >= 500000 => FailureCode.server,
     _ => FailureCode.unknown,

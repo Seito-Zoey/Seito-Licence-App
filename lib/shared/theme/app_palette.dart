@@ -37,6 +37,8 @@ abstract final class AppPalette {
   static const gray200 = Color(0xFFE4E7ED);
   static const gray300 = Color(0xFFC0C4CC);
   static const gray500 = Color(0xFF909399);
+  // dark 发丝线专用档（M3 outlineVariant 等价物）：分割线在深底上可见但低调
+  static const gray600 = Color(0xFF484B53);
   static const gray700 = Color(0xFF606266);
   static const gray900 = Color(0xFF303133);
 

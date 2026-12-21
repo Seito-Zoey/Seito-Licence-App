@@ -596,7 +596,7 @@ abstract class AppLocalizations {
   /// No description provided for @detailGoConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Confirm departure'**
+  /// **'Confirm & Go'**
   String get detailGoConfirm;
 
   /// No description provided for @detailCancelDepart.
@@ -617,6 +617,24 @@ abstract class AppLocalizations {
   /// **'You have a booking within 1 hour. Still head to this job first?'**
   String get detailConflictMessage;
 
+  /// No description provided for @activeJobTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Job in progress'**
+  String get activeJobTitle;
+
+  /// No description provided for @activeJobMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You have a job in progress — finish or cancel it before starting this one.'**
+  String get activeJobMessage;
+
+  /// No description provided for @activeJobGoTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Open that job'**
+  String get activeJobGoTo;
+
   /// No description provided for @arrivalTitle.
   ///
   /// In en, this message translates to:
@@ -628,6 +646,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm arrival'**
   String get arrivalConfirm;
+
+  /// No description provided for @arrivalImHere.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m Here'**
+  String get arrivalImHere;
 
   /// No description provided for @arrivalCancelArrive.
   ///
@@ -650,7 +674,7 @@ abstract class AppLocalizations {
   /// No description provided for @arrivalDialogMessage.
   ///
   /// In en, this message translates to:
-  /// **'You are {m}m from the shop. Confirm arrival?'**
+  /// **'You are {m} m from the shop'**
   String arrivalDialogMessage(int m);
 
   /// No description provided for @arrivalLocating.
@@ -827,17 +851,17 @@ abstract class AppLocalizations {
   /// **'Repair records'**
   String get shopRecordsTitle;
 
-  /// No description provided for @shopRecordsTabRepair.
+  /// No description provided for @shopRecordsTabField.
   ///
   /// In en, this message translates to:
-  /// **'Repair'**
-  String get shopRecordsTabRepair;
+  /// **'On-site'**
+  String get shopRecordsTabField;
 
-  /// No description provided for @shopRecordsTabInstall.
+  /// No description provided for @shopRecordsTabRemote.
   ///
   /// In en, this message translates to:
-  /// **'Install'**
-  String get shopRecordsTabInstall;
+  /// **'Remote'**
+  String get shopRecordsTabRemote;
 
   /// No description provided for @shopRecordsEmpty.
   ///
@@ -1606,12 +1630,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in anyway'**
   String get otpForceLogin;
-
-  /// No description provided for @otpDevHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Dev code: {code}'**
-  String otpDevHint(Object code);
 
   /// No description provided for @otpSend.
   ///

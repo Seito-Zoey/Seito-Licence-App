@@ -24,6 +24,7 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
     required this.textSecondary,
     required this.textPlaceholder,
     required this.textInverse,
+    required this.onPrimary,
     required this.background,
     required this.surface,
     required this.surfaceMuted,
@@ -51,7 +52,13 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
   final Color textRegular;
   final Color textSecondary;
   final Color textPlaceholder;
+
+  /// navy 顶栏/品牌深色面上的文字（恒白）。
   final Color textInverse;
+
+  /// primary 按钮面上的文字（M3 onPrimary）：light 白（on blue600），
+  /// dark 深 navy（on 浅蓝 blue300——深色 primary 提亮后白字不达 AA）。
+  final Color onPrimary;
   final Color background;
   final Color surface;
   final Color surfaceMuted;
@@ -80,6 +87,7 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
     textSecondary: AppPalette.gray500,
     textPlaceholder: AppPalette.gray300,
     textInverse: AppPalette.white,
+    onPrimary: AppPalette.white,
     background: AppPalette.gray50,
     surface: AppPalette.white,
     surfaceMuted: AppPalette.gray100,
@@ -106,14 +114,17 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
     infoSurface: AppPalette.blue900,
     textPrimary: AppPalette.gray50,
     textRegular: AppPalette.gray200,
-    textSecondary: AppPalette.gray500,
-    textPlaceholder: AppPalette.gray700,
+    // M3 角色对齐：secondary=onSurfaceVariant 档、placeholder 保证 ≥4.5:1
+    textSecondary: AppPalette.gray300,
+    textPlaceholder: AppPalette.gray500,
     textInverse: AppPalette.white,
+    onPrimary: AppPalette.navy800,
     background: AppPalette.gray950,
     surface: AppPalette.gray850,
     surfaceMuted: AppPalette.gray800,
-    border: AppPalette.gray700,
-    divider: AppPalette.gray800,
+    // border=交互描边（M3 outline，≥3:1）；divider=装饰发丝线（outlineVariant，低调）
+    border: AppPalette.gray500,
+    divider: AppPalette.gray600,
     disabledBackground: AppPalette.gray800,
     disabledText: AppPalette.gray500,
     overlay: AppPalette.overlayLight,
@@ -139,6 +150,7 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
     Color? textSecondary,
     Color? textPlaceholder,
     Color? textInverse,
+    Color? onPrimary,
     Color? background,
     Color? surface,
     Color? surfaceMuted,
@@ -167,6 +179,7 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
       textSecondary: textSecondary ?? this.textSecondary,
       textPlaceholder: textPlaceholder ?? this.textPlaceholder,
       textInverse: textInverse ?? this.textInverse,
+      onPrimary: onPrimary ?? this.onPrimary,
       background: background ?? this.background,
       surface: surface ?? this.surface,
       surfaceMuted: surfaceMuted ?? this.surfaceMuted,
@@ -204,6 +217,7 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
       textPlaceholder: Color.lerp(textPlaceholder, other.textPlaceholder, t)!,
       textInverse: Color.lerp(textInverse, other.textInverse, t)!,
+      onPrimary: Color.lerp(onPrimary, other.onPrimary, t)!,
       background: Color.lerp(background, other.background, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
       surfaceMuted: Color.lerp(surfaceMuted, other.surfaceMuted, t)!,

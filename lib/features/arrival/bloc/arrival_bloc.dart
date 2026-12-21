@@ -7,9 +7,11 @@ import '../../../shared/network/api_exception.dart';
 import '../../../shared/geo/geo_utils.dart';
 import '../../../shared/logging/app_logger.dart';
 import '../../today_jobs/domain/entities/job.dart';
+import '../../today_jobs/domain/entities/job_status.dart';
 import '../../today_jobs/domain/repositories/jobs_repository.dart';
 import '../../today_jobs/domain/state_machine/job_action.dart';
 import '../../today_jobs/domain/state_machine/job_state_machine.dart';
+import '../../today_jobs/domain/usecases/active_jobs.dart';
 import 'arrival_event.dart';
 import 'arrival_state.dart';
 
@@ -26,6 +28,7 @@ class ArrivalBloc extends Bloc<ArrivalEvent, ArrivalState> {
        super(ArrivalReady(job)) {
     on<ArrivalConfirmRequested>(_onConfirm, transformer: droppable());
     on<ArrivalCancelRequested>(_onCancel, transformer: droppable());
+    on<ArrivalBlockedDismissed>(_onBlockedDismissed);
   }
 
   static const fenceRadiusM = 100.0;
@@ -63,8 +66,34 @@ class ArrivalBloc extends Bloc<ArrivalEvent, ArrivalState> {
         'distanceM': distance.round(),
       });
     }
-    emit(ArrivalSubmitting(_job));
+    // 「一人一单」预检独立成 Checking 态（对齐 JobDetailBloc）：
+    // 预检耗时不再计入 Submitting，UI 可区分「校验中」与「提交中」。
+    emit(ArrivalChecking(_job));
     try {
+      // 到场这一刻拉最新列表，他单在途即硬拦
+      // （服务端暂无此约束，这里是防呆第一道）
+      final active = findActiveJobs(
+        await _repo.fetchTodayJobs(),
+        excludingJobId: _job.jobId,
+      );
+      if (active.isNotEmpty) {
+        _logger.warn('arrival.blocked_active_job', {
+          'jobId': _job.jobId,
+          'active': active.map((j) => j.jobId).toList(),
+        });
+        emit(ArrivalBlocked(_job, active));
+        return;
+      }
+      emit(ArrivalSubmitting(_job));
+      // 「我現在過去」非強制（PRD 3.3）：pending 直达到场时客户端
+      // 组合两步——服务端契约无 PENDING→ON_SITE 边，先补 depart
+      // （departedAt≈arrivedAt）；depart 成功而 arrive 失败则落 enRoute，可重试
+      if (_job.myStatus == JobStatus.pending) {
+        await _repo.depart(_job.jobId);
+        _job = _job.copyWith(
+          myStatus: JobStateMachine.next(_job.myStatus, JobAction.depart),
+        );
+      }
       await _repo.arrive(
         _job.jobId,
         lat: event.position.lat,
@@ -98,6 +127,13 @@ class ArrivalBloc extends Bloc<ArrivalEvent, ArrivalState> {
       _logger.error('arrival.cancel_failed', {'jobId': _job.jobId}, e, st);
       emit(ArrivalFailure(_job, _failureOf(e)));
     }
+  }
+
+  void _onBlockedDismissed(
+    ArrivalBlockedDismissed event,
+    Emitter<ArrivalState> emit,
+  ) {
+    if (state is ArrivalBlocked) emit(ArrivalReady(_job));
   }
 
   Failure _failureOf(Object error) =>

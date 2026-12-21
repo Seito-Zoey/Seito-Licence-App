@@ -41,7 +41,7 @@
 | 409xxx | 冲突 | `409000` 通用冲突（唯一约束/外键）、`409100` 幂等冲突（同 opId 不同 payload）、`409101` 零件编号已存在 |
 | 413xxx | 上传体积 | `413100` 文件超过限制（5MB） |
 | 415xxx | 上传类型 | `415100` 不支持的文件类型（仅 png/jpeg/webp/gif） |
-| 429xxx | 频率限制 | `429100` 请求过于频繁 |
+| 429xxx | 频率限制 | `429100` 请求过于频繁、`429200` OTP 重发冷却（60s 窗口，已发的码仍有效；`data` 带 `retryAfterSec`/`cooldownEndsAt` 供前端倒数） |
 | 500xxx | 服务端 | `500100` 通用 |
 
 > `code` 是唯一判断依据，客户端按 `code` 映射本地化文案；`message` 仅供开发排查，不要直接展示给用户。
@@ -74,15 +74,24 @@ Entra `idToken` 换 App session。**幂等**：同 device 重复登录返回当�
 電郵 OTP 备用登录（`AuthRepository.sendOtp/verifyOtp`）：
 
 ```jsonc
-// send req：mn_staff.code char(7)，服务端 padLeft(7,'0') 归一化后查行，向该行 email 发码
-{ "staffCode": "1" }
-// send res.data：devCode 仅联调环境返回，prod 为 null
-{ "staffCode": "0000001", "email": "f***@seito.com.hk", "ttlSec": 300, "resendAfterSec": 60, "devCode": null }
-// verify req/res：码对即按 /auth/login 同型返回 session（同互踢语义）
-{ "staffCode": "0000001", "code": "246810", "deviceId": "uuid" }
+// send req：staffId char(7)，服务端 padLeft(7,'0') 归一化后查行，向该行 email 发码；
+// language 可选（zh-CN/zh-TW/en），决定邮件文案，缺省/无法识别回退 zh-TW
+{ "staffId": "0001234", "language": "zh-TW" }
+// send res.data
+{ "emailMasked": "m***@seitopos.com",
+  "expiresAt": "2026-12-18T03:00:00.000Z",
+  "cooldownEndsAt": "2026-12-18T02:50:00.000Z" }
+// send 冷却内再请求 → 429 + 429200，已发出的码仍然有效、不会被顶掉；
+// retryAfterSec = 剩余秒数，前端对它倒数即可
+// 429 res.data: { "retryAfterSec": 37, "cooldownEndsAt": "2026-12-18T02:50:00.000Z" }
+// verify req/res：码对即按 /auth/login 同型返回 session（同互踢语义）；
+// force=true 为 409200 确认后的强制登录重试
+{ "staffId": "0001234", "code": "246810", "force": true }
+// verify res.data: { "token", "expiresAt",
+//   "staff": { "staffId", "name", "nameEn", "position", "initials" } }
 ```
 
-错误：员工不存在 → `404100`；码错/过期 → `401100`；发码超频 → `429xxx`（待契约补码段）。
+错误：工号不存在 → `404104`；未绑定邮箱 → `400102`；码错 → `401103`、码过期/未申请 → `401104`、错误次数超限 → `401105`；已有活跃会话 → `409200`（确认后 `force:true` 重试）；重发冷却 → `429200`。
 
 ### POST /auth/logout　/　POST /auth/refresh
 refresh 入参 `{refreshToken, deviceId}`，返回新 `accessToken+expiresAt`；refresh 不重置 02:00 边界。

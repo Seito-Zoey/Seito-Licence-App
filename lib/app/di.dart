@@ -7,7 +7,6 @@ import '../features/arrival/domain/repositories/position_source.dart';
 import '../features/auth/bloc/auth_bloc.dart';
 import '../features/auth/bloc/auth_event.dart';
 import '../features/auth/data/repositories/api_auth_repository.dart';
-import '../features/auth/data/repositories/fake_auth_repository.dart';
 import '../features/auth/data/stores/secure_session_store.dart';
 import '../features/auth/domain/entities/session.dart';
 import '../features/auth/domain/repositories/auth_repository.dart';
@@ -31,7 +30,6 @@ import '../features/sync/domain/repositories/outbox_store.dart';
 import '../features/today_jobs/bloc/today_jobs_bloc.dart';
 import '../features/today_jobs/bloc/today_jobs_event.dart';
 import '../features/today_jobs/data/repositories/api_jobs_repository.dart';
-import '../features/today_jobs/data/repositories/fake_jobs_repository.dart';
 import '../features/today_jobs/domain/repositories/jobs_repository.dart';
 import '../shared/logging/app_logger.dart';
 import '../shared/network/api_client.dart';
@@ -69,25 +67,20 @@ class AppDependencies extends StatelessWidget {
           dispose: (gateway) => gateway.dispose(),
         ),
         RepositoryProvider<AuthRepository>(
-          // 默认真实后端（OTP）；--dart-define=MOCK_AUTH=true 回退假实现
-          create: (context) => const bool.fromEnvironment('MOCK_AUTH')
-              // ignore: deprecated_member_use
-              ? FakeAuthRepository()
-              : ApiAuthRepository(
-                  context.read<ApiClient>(),
-                  context.read<SessionStore>(),
-                  logger: logger,
-                ),
+          // 真实后端（OTP）；假实现已随真实接口落地移除
+          create: (context) => ApiAuthRepository(
+            context.read<ApiClient>(),
+            context.read<SessionStore>(),
+            logger: logger,
+          ),
         ),
-        // 默认真实后端；--dart-define=MOCK_JOBS=true 回退假数据。
+        // 真实后端（REST + WS 事件联动）；假实现已随真实接口落地移除。
         RepositoryProvider<JobsRepository>(
-          create: (context) => const bool.fromEnvironment('MOCK_JOBS')
-              ? FakeJobsRepository()
-              : ApiJobsRepository(
-                  context.read<ApiClient>(),
-                  eventSource: context.read<JobEventSource>(),
-                  logger: logger,
-                ),
+          create: (context) => ApiJobsRepository(
+            context.read<ApiClient>(),
+            eventSource: context.read<JobEventSource>(),
+            logger: logger,
+          ),
         ),
         RepositoryProvider<PositionSource>(
           // 开发调试：--dart-define=DEV_LAT=22.2988 --dart-define=DEV_LNG=114.1722

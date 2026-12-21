@@ -52,6 +52,12 @@ class OtpLoginView extends StatelessWidget {
                       constraints: const BoxConstraints(maxWidth: 420),
                       child: Card(
                         margin: const EdgeInsets.all(Insets.xl),
+                        // 登录卡是页面主角，边框用交互描边档——深色下
+                        // 发丝线（divider）对比度低会显得"飘"
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(Radii.md),
+                          side: BorderSide(color: colors.border),
+                        ),
                         child: Padding(
                           padding: const EdgeInsets.all(Insets.xl),
                           child: Column(

@@ -18,7 +18,6 @@ class ShopMapView extends StatelessWidget {
     required this.shopLng,
     this.userLat,
     this.userLng,
-    this.fenceRadiusM = 100,
   });
 
   final ShopRegion? region;
@@ -26,7 +25,6 @@ class ShopMapView extends StatelessWidget {
   final double shopLng;
   final double? userLat;
   final double? userLng;
-  final double fenceRadiusM;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +39,6 @@ class ShopMapView extends StatelessWidget {
         shopLng: sLng,
         userLat: user?.$1,
         userLng: user?.$2,
-        fenceRadiusM: fenceRadiusM,
       );
     }
     return GoogleShopMap(
@@ -49,7 +46,6 @@ class ShopMapView extends StatelessWidget {
       shopLng: shopLng,
       userLat: userLat,
       userLng: userLng,
-      fenceRadiusM: fenceRadiusM,
     );
   }
 }
@@ -62,14 +58,12 @@ class _AmapShopMap extends StatelessWidget {
     required this.shopLng,
     this.userLat,
     this.userLng,
-    required this.fenceRadiusM,
   });
 
   final double shopLat;
   final double shopLng;
   final double? userLat;
   final double? userLng;
-  final double fenceRadiusM;
 
   @override
   Widget build(BuildContext context) {

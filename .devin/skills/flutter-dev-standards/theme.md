@@ -59,6 +59,13 @@ context.appColors   ← 组件：只用语义 token，不碰色值
 - 分割线 → `divider`；控件描边 → `border`。
 - 品牌色上的文字 → `textInverse`。
 
+**深色角色口径（M3 对齐，`test/theme/dark_contrast_test.dart` 有护栏）：**
+
+- `border` = **交互描边**（M3 `outline`）：输入框/下划线/签署板/可点容器，dark ≥3:1。
+- `divider` = **装饰发丝线**（M3 `outlineVariant`）：卡片边、分隔线、顶部分割线，dark 可见但低调（~2:1）。
+- 文字保证 ≥4:5:1：`textSecondary`=onSurfaceVariant 档、`textPlaceholder` 也是可读文字不是装饰。
+- 深色小字光晕补偿：dark `TextTheme` ≤titleMedium 字重 w400→w500（`app_theme.dart _darkTextTheme`），大标题不动。
+
 ## 4.17 主题构建
 
 - `AppThemeColors` 是 `ThemeExtension<AppThemeColors>`，支持亮暗切换与 `lerp` 过渡。

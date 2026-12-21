@@ -10,10 +10,10 @@
 
 | 当前状态 | 动作 Action | 下一状态 | Guard / 说明 |
 |---|---|---|---|
-| pending | depart（我現在過去） | enRoute | 软 Guard：名下有 ≤60min 内开始的预订工单且本单非该单 → 先弹警告，确认后继续；冲突信息由 Bloc 计算 |
+| pending | depart（我現在過去） | enRoute | **硬 Guard：名下已有在途工单 → 阻断**（`JobDetailBlocked`）；软 Guard：名下有 ≤60min 内开始的预订工单且本单非该单 → 先弹警告，确认后继续；均由 Bloc 计算 |
 | enRoute | cancelDepart（再点一次取消前往） | pending | — |
-| pending / enRoute | arrive（我已到場） | onSite | **硬 Guard：GPS ≤100m**（客户端实时算 + 服务端复核）；离线可执行，入 outbox |
-| onSite | cancelArrive（再點擊取消到達） | enRoute | PRD P06「再次點擊取消回到原狀態」 |
+| pending / enRoute | arrive（我已到場） | onSite | **硬 Guard：GPS ≤100m**（客户端实时算 + 服务端复核）+ **名下已有在途工单 → 阻断**（`ArrivalBlocked`）；离线可执行，入 outbox。pending 入场由客户端组合 `depart`+`arrive` 两个 PATCH（服务端无 `PENDING→ON_SITE` 边） |
+| onSite | cancelArrive（再點擊取消到達） | enRoute | PRD P06「再次點擊取消回到原狀態」；入口在 P06 到场页与 P05 详情页（onSite 底栏次按钮） |
 | onSite | startRepair | repairing | — |
 | repairing | sign（前往签署页） | awaitingSign | Guard：存在 ≥1 件硬件且其必需相片（機器/維修後）齐备 |
 | awaitingSign | submit（確認提交） | completed | **硬 Guard：GPS ≤100m** + 签名非空 + 负责人姓名/岗位非空；提交生成 outbox op |
@@ -22,7 +22,7 @@
 | completed | —（终态） | — | 卡片转绿，进入「工單」tab |
 | removedByServer | —（终态） | — | — |
 
-**非线性说明**：`depart` 非必经（PRD：非强制性），pending 可直接 arrive。`enRoute` 同时间建议只允许一张工单（业务规则，在 Bloc 层提示，不进迁移表）。
+**非线性说明**：`depart` 非必经（PRD：非强制性），pending 可直接 arrive——P05 详情页 pending 底栏提供「到場確認」入口进 P06；确认到场时 `ArrivalBloc` 对 pending 单先调 `depart` 再调 `arrive`（组合两个合法边，`departedAt≈arrivedAt`）。**一人一单**：同一员工名下同时只允许一张「进行中」工单（enRoute/onSite/repairing/awaitingSign）——`JobDetailBloc`（depart）与 `ArrivalBloc`（arrive）提交前用 `findActiveJobs(fetchTodayJobs(), excludingJobId:)` 实时预检，命中即阻断弹窗（`JobDetailBlocked` / `ArrivalBlocked`，可跳转在途单详情），不进迁移表；服务端暂无此约束（`staffStatusPatch` 只校验单工单迁移），双设备同时操作 / 后台改派可绕过，二期应在服务端兜底，届时前端把对应 4xx 映射到同一句「已有進行中的工單」收尾。
 
 ## 2. 硬件维修状态机 `HardwareRepairStatus`（features/repair）
 
@@ -81,6 +81,7 @@ UI 映射：queued/uploading=黄点「待上传」，synced=绿点，failed=红�
 | geofence100m | 客户端(实时)+服务端(复核) | arrive / submit 两处；服务端不过 → sync reject |
 | requiredPhotos | 客户端 Bloc | 機器+維修後 各 ≥1，否则 markReady / sign 不可达 |
 | bookingConflict60min | 客户端 Bloc（数据来自快照） | 仅警告，不阻断 |
+| oneActiveJob | 客户端 Bloc（depart/arrive 前实时 `fetchTodayJobs`） | 阻断型；先于预订冲突检查。服务端无约束，双设备/后台改派可绕过，二期 `staffStatusPatch` 兜底 |
 | signatureComplete | 客户端 Bloc | 姓名+岗位+签名轨迹非空 |
 | jobStillMine | 服务端 | 提交时校验工单仍指派该员工，否则 reject + 推送移除 |
 

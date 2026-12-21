@@ -24,13 +24,27 @@ final class JobDetailChecking extends JobDetailState {
 }
 
 /// 待用户确认弹窗；`conflicts` 为空 = 无冲突的普通确认框。
+/// `forArrival=true`：确认的是「到場確認」入口（pending 直达場），
+/// 确认后导航 P06 而非发 depart。
 final class JobDetailConfirming extends JobDetailState {
-  const JobDetailConfirming(super.job, this.conflicts);
+  const JobDetailConfirming(super.job, this.conflicts, {this.forArrival = false});
 
   final List<Job> conflicts;
+  final bool forArrival;
 
   @override
-  List<Object?> get props => [job, conflicts];
+  List<Object?> get props => [job, conflicts, forArrival];
+}
+
+/// 名下已有在途工單：阻断型弹窗（「一人一单」客户端预检），
+/// 关闭后回 Ready；`activeJobs` 为占用中的工單列表。
+final class JobDetailBlocked extends JobDetailState {
+  const JobDetailBlocked(super.job, this.activeJobs);
+
+  final List<Job> activeJobs;
+
+  @override
+  List<Object?> get props => [job, activeJobs];
 }
 
 /// depart / cancelDepart 调用中。

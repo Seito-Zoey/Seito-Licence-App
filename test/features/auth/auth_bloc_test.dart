@@ -31,7 +31,8 @@ class _FakeAuthRepository implements AuthRepository {
   Future<Session> signInWithMicrosoft() async => session = liveSession();
 
   @override
-  Future<OtpChallenge> sendOtp(String staffCode) => throw UnimplementedError();
+  Future<OtpChallenge> sendOtp(String staffCode, {String? language}) =>
+      throw UnimplementedError();
 
   @override
   Future<Session> verifyOtp(

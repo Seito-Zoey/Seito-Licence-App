@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../shared/l10n/l10n_x.dart';
-import '../theme/app_palette.dart';
 import '../theme/app_theme_colors.dart';
 
 /// 通过 `--dart-define=GOOGLE_MAPS_API_KEY=...` 注入；未配置时不初始化 SDK。
@@ -16,7 +15,7 @@ bool get _mapsEnabled =>
     _mapsApiKey.isNotEmpty;
 
 /// Google Maps 通道（港澳，WGS-84 直接使用）。
-/// 店舖 Pin + 藍色围栏圈 + 用户当前位置点。
+/// 店舖 Pin + 用户当前位置点（PRD 3.4：不画围栏范围圆圈）。
 class GoogleShopMap extends StatelessWidget {
   const GoogleShopMap({
     super.key,
@@ -24,14 +23,12 @@ class GoogleShopMap extends StatelessWidget {
     required this.shopLng,
     this.userLat,
     this.userLng,
-    this.fenceRadiusM = 100,
   });
 
   final double shopLat;
   final double shopLng;
   final double? userLat;
   final double? userLng;
-  final double fenceRadiusM;
 
   @override
   Widget build(BuildContext context) {
@@ -56,16 +53,6 @@ class GoogleShopMap extends StatelessWidget {
             ),
           ),
       },
-      circles: {
-        Circle(
-          circleId: const CircleId('fence'),
-          center: shop,
-          radius: fenceRadiusM,
-          strokeWidth: 2,
-          strokeColor: AppPalette.blue600,
-          fillColor: AppPalette.blue600.withValues(alpha: 0.2),
-        ),
-      },
     );
   }
 }
@@ -82,7 +69,7 @@ class _MapUnavailable extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.border),
+        border: Border.all(color: colors.divider),
       ),
       child: Center(
         child: Column(

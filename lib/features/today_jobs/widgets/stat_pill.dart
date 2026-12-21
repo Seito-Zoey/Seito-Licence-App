@@ -39,7 +39,7 @@ class StatPill extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? colors.textInverse : color,
+            color: selected ? colors.onPrimary : color,
             fontSize: 13,
             fontWeight: FontWeight.w600,
           ),

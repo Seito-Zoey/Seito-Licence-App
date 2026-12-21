@@ -85,16 +85,13 @@ class _SeitoLicenceAppState extends State<SeitoLicenceApp> {
               theme: AppTheme.light(),
               darkTheme: AppTheme.dark(),
               themeMode: themeMode,
-              locale: locale,
+              // 未手动选过时预设繁中（不跟随系统语言，与服务端
+              // otp/send 缺省回退 zh-TW 对齐）；切换器只有 繁/简/EN 三项。
+              // TODO(api): 预留——待服务端下发账号/系统语言（当前接口没有）
+              // 后以服务端值为准初始化；在此前端先自行预设 zh-TW。
+              locale: locale ?? LanguageFileCodec.supportedLocales.first,
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: LanguageFileCodec.supportedLocales,
-              localeResolutionCallback: (device, supported) {
-                if (device == null) return supported.first;
-                // zh_HK/zh_MO → 繁体；其余 zh_* → 简体兜底按 codec 规则
-                final fileValue = LanguageFileCodec.fileValueForLocale(device);
-                return LanguageFileCodec.localeForFileValue(fileValue) ??
-                    supported.first;
-              },
               debugShowCheckedModeBanner: false,
             ),
           ),

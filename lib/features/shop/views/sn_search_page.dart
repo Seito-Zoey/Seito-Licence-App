@@ -86,7 +86,12 @@ class _SnSearchViewState extends State<_SnSearchView> {
                     final code = capture.barcodes.firstOrNull?.rawValue;
                     if (code == null || code.isEmpty) return;
                     _scanned = true;
-                    setState(() => _controller.text = code);
+                    // 相机回调会落在布局阶段：同步 setState 触发
+                    // !_debugDoingThisLayout → 整帧布局中断 → 返回键命中失效，
+                    // 回填推迟到帧末；防抖标志是普通字段，可同步置位
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (mounted) setState(() => _controller.text = code);
+                    });
                     Future.delayed(const Duration(seconds: 2), () {
                       if (mounted) setState(() => _scanned = false);
                     });

@@ -187,12 +187,16 @@
   "detailGoNow": "我現在過去",
   "detailGoConfirmTitle": "確認前往",
   "detailGoConfirmMessage": "確認現在前往此工單？",
-  "detailGoConfirm": "確認前往",
+  "detailGoConfirm": "確定前往",
   "detailCancelDepart": "取消前往",
   "detailConflictTitle": "預訂時間提醒",
   "detailConflictMessage": "您於 1 小時內有預訂工單，確定仍要先前往此工單？",
+  "activeJobTitle": "已有進行中的工單",
+  "activeJobMessage": "您有一張正在進行的工單，完成或取消後才能開始本單。",
+  "activeJobGoTo": "前往該單",
   "arrivalTitle": "到場確認",
   "arrivalConfirm": "確認到達",
+  "arrivalImHere": "我已到場",
   "arrivalCancelArrive": "取消到達",
   "arrivalOutOfFence": "目前位於100米範圍外",
   "arrivalDistance": "目前距離店舖 {m} 米",
@@ -203,7 +207,7 @@
       }
     }
   },
-  "arrivalDialogMessage": "目前距離店舖 {m} 米，確認到達？",
+  "arrivalDialogMessage": "目前距離店舖 {m} 米",
   "@arrivalDialogMessage": {
     "placeholders": {
       "m": {
@@ -240,8 +244,8 @@
   "shopRecordFieldRemark": "備註",
   "shopRecordViewRecords": "查看維修記錄",
   "shopRecordsTitle": "維修記錄",
-  "shopRecordsTabRepair": "維修",
-  "shopRecordsTabInstall": "裝機",
+  "shopRecordsTabField": "現場",
+  "shopRecordsTabRemote": "遙控",
   "shopRecordsEmpty": "暫無記錄",
   "shopPartsTitle": "零件搜索",
   "shopPartsHint": "輸入中/英文零件名稱或零件號",
@@ -416,7 +420,6 @@
   "otpConflictTitle": "此工號已在其他裝置登入",
   "otpConflictBody": "工號 {staffId} 目前已在其他裝置登入。繼續登入將使原裝置登出，是否繼續？",
   "otpForceLogin": "強制登入",
-  "otpDevHint": "开发验证码：{code}",
   "otpSend": "发送验证码",
   "otpStaffCodeInvalid": "请输入 1–7 位员工编号", 
   "otpStaffCodeHint": "请输入员工编号",

@@ -15,7 +15,9 @@ abstract interface class AuthRepository {
   /// 服务端向员工绑定邮箱发码（POST /auth/otp/send → emailMasked + expiresAt）。
   /// 工号不存在 → AppException(FailureCode.staffNotFound)；
   /// 员工未绑定邮箱 → AppException(FailureCode.noEmailBound)。
-  Future<OtpChallenge> sendOtp(String staffCode);
+  /// [language] 决定验证码邮件语言：`zh-CN` / `zh-TW` / `en`；
+  /// 缺省/无法识别时服务端回退 zh-TW。
+  Future<OtpChallenge> sendOtp(String staffCode, {String? language});
 
   /// OTP 第二步：验码 → app session（POST /auth/otp/verify → token + expiresAt + staff）。
   /// 码错/过期/次数超限 → AppException(FailureCode.otpInvalid / otpExpired / otpAttemptsExceeded)。

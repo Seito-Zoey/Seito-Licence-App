@@ -22,7 +22,18 @@ final class JobDetailDepartDismissed extends JobDetailEvent {
   const JobDetailDepartDismissed();
 }
 
+/// pending 下点「到場確認」（PRD「非強制」直达場入口）：
+/// 与 depart 同套预检（在途单阻断 + 1h 预订警告），确认后导航 P06。
+final class JobDetailGoArrivalRequested extends JobDetailEvent {
+  const JobDetailGoArrivalRequested();
+}
+
 /// enRoute 状态下点「取消前往」。
 final class JobDetailDepartCancelRequested extends JobDetailEvent {
   const JobDetailDepartCancelRequested();
+}
+
+/// onSite 状态下点「取消到場」（回退 enRoute，释放「一人一单」占用）。
+final class JobDetailArriveCancelRequested extends JobDetailEvent {
+  const JobDetailArriveCancelRequested();
 }

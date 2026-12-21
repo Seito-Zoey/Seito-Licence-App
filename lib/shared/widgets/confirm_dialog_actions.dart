@@ -33,7 +33,7 @@ class ConfirmDialogActions extends StatelessWidget {
       child: Container(
         height: ControlSize.button,
         decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: colors.border, width: 0.6)),
+          border: Border(top: BorderSide(color: colors.divider, width: 0.6)),
         ),
         child: Row(
           children: [
@@ -49,7 +49,7 @@ class ConfirmDialogActions extends StatelessWidget {
                 ),
               ),
             ),
-            Container(width: 0.6, color: colors.border),
+            Container(width: 0.6, color: colors.divider),
             Expanded(
               child: Material(
                 color: colors.primary,
@@ -59,7 +59,7 @@ class ConfirmDialogActions extends StatelessWidget {
                     child: Text(
                       confirmLabel ?? l10n.btnConfirm,
                       style: TextStyle(
-                        color: colors.textInverse,
+                        color: colors.onPrimary,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),

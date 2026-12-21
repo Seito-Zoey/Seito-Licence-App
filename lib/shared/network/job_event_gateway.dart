@@ -72,9 +72,15 @@ abstract interface class JobEventSource {
 /// TODO(push): 服务端目前不按 assigneeId 过滤，任何人都会收到全部工单事件；
 /// 接入登录后应改为按 staffId 分房间投递。
 class JobEventGateway implements JobEventSource {
-  JobEventGateway({String? url, Future<String?> Function()? tokenProvider})
-    : _url = url ?? ApiConfig.wsUrl,
-      _tokenProvider = tokenProvider;
+  JobEventGateway({
+    String? url,
+    Future<String?> Function()? tokenProvider,
+    // 测试注入点：替换 socket 构造以离线验证连接/断开/重连语义
+    io.Socket Function(String url, Map<String, dynamic> options)?
+        socketFactory,
+  }) : _url = url ?? ApiConfig.wsUrl,
+       _tokenProvider = tokenProvider,
+       _socketFactory = socketFactory ?? io.io;
 
   static const _types = [
     'job.created',
@@ -89,6 +95,8 @@ class JobEventGateway implements JobEventSource {
 
   final String _url;
   final Future<String?> Function()? _tokenProvider;
+  final io.Socket Function(String url, Map<String, dynamic> options)
+      _socketFactory;
   final _events = StreamController<JobEvent>.broadcast();
   final _connection = StreamController<bool>.broadcast();
   final _sessionRevoked = StreamController<SessionRevokedEvent>.broadcast();
@@ -126,7 +134,7 @@ class JobEventGateway implements JobEventSource {
     // token 拉取期间若被 disconnect()，不再建立连接
     if (!_wantConnect || _socket != null) return;
 
-    final socket = io.io(
+    final socket = _socketFactory(
       _url,
       io.OptionBuilder()
           .setTransports(['websocket'])

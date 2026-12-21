@@ -92,7 +92,7 @@ class HardwareCard extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        border: Border.all(color: colors.border),
+                        border: Border.all(color: colors.divider),
                         borderRadius: BorderRadius.circular(Radii.sm),
                       ),
                       child: Text(

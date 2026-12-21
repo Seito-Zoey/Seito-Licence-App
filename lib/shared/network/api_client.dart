@@ -116,10 +116,16 @@ class ApiClient {
       Failure(
         ApiException.failureCodeFrom(envelope.code),
         rawCode: envelope.code,
+        retryAfterSec: _retryAfterSec(envelope.data),
       ),
       traceId: envelope.traceId,
     );
   }
+
+  /// 错误 data 里的重试提示（429200: `{retryAfterSec, cooldownEndsAt}`）。
+  static int? _retryAfterSec(Object? data) => data is Map<String, dynamic>
+      ? (data['retryAfterSec'] as num?)?.toInt()
+      : null;
 
   /// 仅「真掉线」码（401100-401102）触发；OTP 的 401103-105 是表单错误不触发。
   void _notifyUnauthorized(int envelopeCode) {
@@ -143,6 +149,7 @@ class ApiClient {
         Failure(
           ApiException.failureCodeFrom(envelope.code),
           rawCode: envelope.code,
+          retryAfterSec: _retryAfterSec(envelope.data),
         ),
         traceId: envelope.traceId,
       );

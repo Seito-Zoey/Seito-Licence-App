@@ -304,7 +304,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailGoConfirmMessage => 'Head to this job now?';
 
   @override
-  String get detailGoConfirm => 'Confirm departure';
+  String get detailGoConfirm => 'Confirm & Go';
 
   @override
   String get detailCancelDepart => 'Cancel departure';
@@ -317,10 +317,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'You have a booking within 1 hour. Still head to this job first?';
 
   @override
+  String get activeJobTitle => 'Job in progress';
+
+  @override
+  String get activeJobMessage =>
+      'You have a job in progress — finish or cancel it before starting this one.';
+
+  @override
+  String get activeJobGoTo => 'Open that job';
+
+  @override
   String get arrivalTitle => 'Arrival check-in';
 
   @override
   String get arrivalConfirm => 'Confirm arrival';
+
+  @override
+  String get arrivalImHere => 'I\'m Here';
 
   @override
   String get arrivalCancelArrive => 'Cancel arrival';
@@ -335,7 +348,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String arrivalDialogMessage(int m) {
-    return 'You are ${m}m from the shop. Confirm arrival?';
+    return 'You are $m m from the shop';
   }
 
   @override
@@ -429,10 +442,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shopRecordsTitle => 'Repair records';
 
   @override
-  String get shopRecordsTabRepair => 'Repair';
+  String get shopRecordsTabField => 'On-site';
 
   @override
-  String get shopRecordsTabInstall => 'Install';
+  String get shopRecordsTabRemote => 'Remote';
 
   @override
   String get shopRecordsEmpty => 'No records';
@@ -840,11 +853,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get otpForceLogin => 'Sign in anyway';
-
-  @override
-  String otpDevHint(Object code) {
-    return 'Dev code: $code';
-  }
 
   @override
   String get otpSend => 'Send OTP';

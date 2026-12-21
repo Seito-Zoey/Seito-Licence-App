@@ -9,7 +9,6 @@ import '../../../shared/l10n/l10n_x.dart';
 import '../../../shared/logging/app_logger.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
-import '../../../shared/widgets/account_actions.dart';
 import '../../../shared/widgets/confirm_dialog_actions.dart';
 import '../../arrival/domain/entities/device_position.dart';
 import '../../arrival/domain/repositories/position_source.dart';
@@ -119,18 +118,8 @@ class _TodayJobsViewState extends State<TodayJobsView> {
       localeName,
     ).format(DateTime.now());
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(context.l10n.appName),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: Insets.sm),
-            child: AccountActions(),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: Column(
+    // Scaffold/AppBar 由页面层提供：加载失败/加载中态也要保住头部栏
+    return Column(
         children: [
           if (widget.pendingUploads > 0)
             Container(
@@ -266,8 +255,6 @@ class _TodayJobsViewState extends State<TodayJobsView> {
             ),
           ),
         ],
-      ),
-      ),
     );
   }
 

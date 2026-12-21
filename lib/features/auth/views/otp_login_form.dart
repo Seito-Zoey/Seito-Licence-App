@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../shared/error/failure.dart';
 import '../../../shared/l10n/l10n_x.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../bloc/otp_login_state.dart';
+import '../domain/entities/otp_challenge.dart';
 
 /// OTP 登录表单（工号 + 验证码单屏布局），不含 Scaffold/卡片框架。
 /// 工号发出验证码后锁定，点「修改工號」回到可编辑态；验证码为拆分数位下划线样式。
@@ -45,6 +47,10 @@ class _OtpLoginFormState extends State<OtpLoginForm> {
 
   /// 表单内校验提示（工号非法等），展示在登录按钮下方而非屏幕底部 SnackBar
   String? _errorText;
+
+  /// 上一个生效的 challenge：同一对象重发（验码失败回等待态）不重置倒计时，
+  /// 只有换新码（resend/重发）才重新起 60s。
+  OtpChallenge? _lastChallenge;
 
   @override
   void initState() {
@@ -94,15 +100,35 @@ class _OtpLoginFormState extends State<OtpLoginForm> {
         // 回到改工号态时清掉旧码，防止拿新工号配旧验证码提交
         _codeCtrl.clear();
         _resendAt = null;
+        _lastChallenge = null;
       case OtpAwaitingCode(:final challenge):
         // 工号回显以规范化值为准（服务端/repo 已补零至 7 位）
         if (_staffCodeCtrl.text != challenge.staffCode) {
           _staffCodeCtrl.text = challenge.staffCode;
         }
-        _resendAt = DateTime.now().add(
-          Duration(seconds: challenge.resendAfterSec),
-        );
-        _ensureTick();
+        if (!identical(challenge, _lastChallenge)) {
+          _lastChallenge = challenge;
+          _resendAt = DateTime.now().add(
+            Duration(seconds: challenge.resendAfterSec),
+          );
+          _ensureTick();
+        }
+      // 验码类失败：清掉错码让用户重输，并解锁重发按钮（可立即取新码）；
+      // 409200 走 OtpSessionConflict 不经此分支，force 重试的码不受影响
+      case OtpLoginFailed(:final failure):
+        if (failure.code == FailureCode.otpInvalid ||
+            failure.code == FailureCode.otpExpired ||
+            failure.code == FailureCode.otpAttemptsExceeded) {
+          _codeCtrl.clear();
+          _resendAt = null;
+        }
+        // 429200 服务端重发冷却：已发的码仍有效，按 retryAfterSec 倒数
+        // （恢复回 OtpAwaitingCode 时同 challenge 不会重置 _resendAt）
+        final retry = failure.retryAfterSec;
+        if (retry != null && retry > 0) {
+          _resendAt = DateTime.now().add(Duration(seconds: retry));
+          _ensureTick();
+        }
       case _:
         break;
     }
@@ -171,7 +197,7 @@ class _OtpLoginFormState extends State<OtpLoginForm> {
                       // 聚焦输入时下划线高亮主题色
                       color: _staffCodeFocus.hasFocus
                           ? colors.primary
-                          : colors.divider,
+                          : colors.border,
                     ),
                   ),
                 ),
@@ -233,7 +259,7 @@ class _OtpLoginFormState extends State<OtpLoginForm> {
                             child: CircularProgressIndicator.adaptive(
                               strokeWidth: 2,
                               valueColor: AlwaysStoppedAnimation(
-                                colors.textInverse,
+                                colors.onPrimary,
                               ),
                             ),
                           )
@@ -277,15 +303,6 @@ class _OtpLoginFormState extends State<OtpLoginForm> {
             ],
           ),
           _PinCodeField(controller: _codeCtrl, enabled: !busy),
-          if (challenge.devCode != null)
-            Padding(
-              padding: const EdgeInsets.only(top: Insets.sm),
-              child: Text(
-                l10n.otpDevHint(challenge.devCode!),
-                textAlign: TextAlign.center,
-                style: TextStyle(color: colors.warning, fontSize: 12),
-              ),
-            ),
         ],
         const SizedBox(height: Insets.lg),
         FilledButton.icon(
@@ -296,14 +313,14 @@ class _OtpLoginFormState extends State<OtpLoginForm> {
                   height: 18,
                   child: CircularProgressIndicator.adaptive(
                     strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation(colors.textInverse),
+                    valueColor: AlwaysStoppedAnimation(colors.onPrimary),
                   ),
                 )
-              : Icon(Icons.login, color: canLogin ? colors.textInverse : null),
+              : Icon(Icons.login, color: canLogin ? colors.onPrimary : null),
           label: Text(
             l10n.otpVerify,
             style: TextStyle(
-              color: canLogin ? colors.textInverse : null,
+              color: canLogin ? colors.onPrimary : null,
               fontSize: 16,
             ),
           ),
@@ -416,7 +433,7 @@ class _PinCodeFieldState extends State<_PinCodeField> {
         border: Border(
           bottom: BorderSide(
             width: active ? 2 : 1.5,
-            color: filled || active ? colors.primary : colors.divider,
+            color: filled || active ? colors.primary : colors.border,
           ),
         ),
       ),

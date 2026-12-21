@@ -287,7 +287,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get detailGoConfirmMessage => '確認現在前往此工單？';
 
   @override
-  String get detailGoConfirm => '確認前往';
+  String get detailGoConfirm => '確定前往';
 
   @override
   String get detailCancelDepart => '取消前往';
@@ -299,10 +299,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get detailConflictMessage => '您於 1 小時內有預訂工單，確定仍要先前往此工單？';
 
   @override
+  String get activeJobTitle => '已有進行中的工單';
+
+  @override
+  String get activeJobMessage => '您有一張正在進行的工單，完成或取消後才能開始本單。';
+
+  @override
+  String get activeJobGoTo => '前往該單';
+
+  @override
   String get arrivalTitle => '到場確認';
 
   @override
   String get arrivalConfirm => '確認到達';
+
+  @override
+  String get arrivalImHere => '我已到場';
 
   @override
   String get arrivalCancelArrive => '取消到達';
@@ -317,7 +329,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String arrivalDialogMessage(int m) {
-    return '目前距離店舖 $m 米，確認到達？';
+    return '目前距離店舖 $m 米';
   }
 
   @override
@@ -408,10 +420,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shopRecordsTitle => '維修記錄';
 
   @override
-  String get shopRecordsTabRepair => '維修';
+  String get shopRecordsTabField => '現場';
 
   @override
-  String get shopRecordsTabInstall => '裝機';
+  String get shopRecordsTabRemote => '遙控';
 
   @override
   String get shopRecordsEmpty => '暫無記錄';
@@ -816,11 +828,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get otpForceLogin => '強制登入';
 
   @override
-  String otpDevHint(Object code) {
-    return '开发验证码：$code';
-  }
-
-  @override
   String get otpSend => '发送验证码';
 
   @override
@@ -1120,7 +1127,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get detailGoConfirmMessage => '确认现在前往此工单？';
 
   @override
-  String get detailGoConfirm => '确认前往';
+  String get detailGoConfirm => '确定前往';
 
   @override
   String get detailCancelDepart => '取消前往';
@@ -1132,10 +1139,22 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get detailConflictMessage => '您于 1 小时内有预订工单，确定仍要先前往此工单？';
 
   @override
+  String get activeJobTitle => '已有进行中的工单';
+
+  @override
+  String get activeJobMessage => '您有一张正在进行的工单，完成或取消后才能开始本单。';
+
+  @override
+  String get activeJobGoTo => '前往该单';
+
+  @override
   String get arrivalTitle => '到场确认';
 
   @override
   String get arrivalConfirm => '确认到达';
+
+  @override
+  String get arrivalImHere => '我已到场';
 
   @override
   String get arrivalCancelArrive => '取消到达';
@@ -1150,7 +1169,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String arrivalDialogMessage(int m) {
-    return '目前距离店铺 $m 米，确认到达？';
+    return '目前距离店铺 $m 米';
   }
 
   @override
@@ -1241,10 +1260,10 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get shopRecordsTitle => '维修记录';
 
   @override
-  String get shopRecordsTabRepair => '维修';
+  String get shopRecordsTabField => '现场';
 
   @override
-  String get shopRecordsTabInstall => '装机';
+  String get shopRecordsTabRemote => '遥控';
 
   @override
   String get shopRecordsEmpty => '暂无记录';
@@ -1649,11 +1668,6 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get otpForceLogin => '强制登录';
 
   @override
-  String otpDevHint(Object code) {
-    return '开发验证码：$code';
-  }
-
-  @override
   String get otpSend => '发送验证码';
 
   @override
@@ -1953,7 +1967,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get detailGoConfirmMessage => '確認現在前往此工單？';
 
   @override
-  String get detailGoConfirm => '確認前往';
+  String get detailGoConfirm => '確定前往';
 
   @override
   String get detailCancelDepart => '取消前往';
@@ -1965,10 +1979,22 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get detailConflictMessage => '您於 1 小時內有預訂工單，確定仍要先前往此工單？';
 
   @override
+  String get activeJobTitle => '已有進行中的工單';
+
+  @override
+  String get activeJobMessage => '您有一張正在進行的工單，完成或取消後才能開始本單。';
+
+  @override
+  String get activeJobGoTo => '前往該單';
+
+  @override
   String get arrivalTitle => '到場確認';
 
   @override
   String get arrivalConfirm => '確認到達';
+
+  @override
+  String get arrivalImHere => '我已到場';
 
   @override
   String get arrivalCancelArrive => '取消到達';
@@ -1983,7 +2009,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String arrivalDialogMessage(int m) {
-    return '目前距離店舖 $m 米，確認到達？';
+    return '目前距離店舖 $m 米';
   }
 
   @override
@@ -2074,10 +2100,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get shopRecordsTitle => '維修記錄';
 
   @override
-  String get shopRecordsTabRepair => '維修';
+  String get shopRecordsTabField => '現場';
 
   @override
-  String get shopRecordsTabInstall => '裝機';
+  String get shopRecordsTabRemote => '遙控';
 
   @override
   String get shopRecordsEmpty => '暫無記錄';
@@ -2480,11 +2506,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get otpForceLogin => '強制登入';
-
-  @override
-  String otpDevHint(Object code) {
-    return '開發驗證碼：$code';
-  }
 
   @override
   String get otpSend => '發送驗證碼';

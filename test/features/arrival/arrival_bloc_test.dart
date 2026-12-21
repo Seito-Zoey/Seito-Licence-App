@@ -46,12 +46,14 @@ void main() {
   blocTest<ArrivalBloc, ArrivalState>(
     'confirm within fence transitions to onSite and calls repo with GPS',
     build: () {
+      when(repo.fetchTodayJobs).thenAnswer((_) async => <Job>[]);
       when(() => repo.arrive('J1', lat: _near.lat, lng: _near.lng))
           .thenAnswer((_) async {});
       return build(_job('J1'));
     },
     act: (bloc) => bloc.add(const ArrivalConfirmRequested(_near)),
     expect: () => [
+      isA<ArrivalChecking>(),
       isA<ArrivalSubmitting>(),
       isA<ArrivalConfirmed>()
           .having((s) => s.job.myStatus, 'status', JobStatus.onSite),
@@ -66,6 +68,7 @@ void main() {
     // release 行为应恢复为「拒绝且不调 repo」，届时把本用例改回 verifyNever + 空状态。
     'confirm beyond 100m：debug 模式放行并调用 repo',
     build: () {
+      when(repo.fetchTodayJobs).thenAnswer((_) async => <Job>[]);
       when(
         () => repo.arrive(
           any(),
@@ -76,10 +79,54 @@ void main() {
       return build(_job('J1'));
     },
     act: (bloc) => bloc.add(const ArrivalConfirmRequested(_far)),
-    expect: () => [isA<ArrivalSubmitting>(), isA<ArrivalConfirmed>()],
+    expect: () => [
+      isA<ArrivalChecking>(),
+      isA<ArrivalSubmitting>(),
+      isA<ArrivalConfirmed>(),
+    ],
     verify: (_) => verify(
       () => repo.arrive(any(), lat: any(named: 'lat'), lng: any(named: 'lng')),
     ).called(1),
+  );
+
+  blocTest<ArrivalBloc, ArrivalState>(
+    'confirm blocked when another job is in progress',
+    build: () {
+      when(repo.fetchTodayJobs).thenAnswer(
+        (_) async => [_job('J2', status: JobStatus.onSite)],
+      );
+      return build(_job('J1'));
+    },
+    act: (bloc) => bloc.add(const ArrivalConfirmRequested(_near)),
+    expect: () => [
+      isA<ArrivalChecking>(),
+      isA<ArrivalBlocked>()
+          .having((s) => s.activeJobs.single.jobId, 'active', 'J2'),
+    ],
+    verify: (_) => verifyNever(
+      () => repo.arrive(any(), lat: any(named: 'lat'), lng: any(named: 'lng')),
+    ),
+  );
+
+  blocTest<ArrivalBloc, ArrivalState>(
+    'blocked dialog dismissed restores ready',
+    build: () {
+      when(repo.fetchTodayJobs).thenAnswer(
+        (_) async => [_job('J2', status: JobStatus.enRoute)],
+      );
+      return build(_job('J1'));
+    },
+    act: (bloc) async {
+      bloc.add(const ArrivalConfirmRequested(_near));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const ArrivalBlockedDismissed());
+    },
+    expect: () => [
+      isA<ArrivalChecking>(),
+      isA<ArrivalBlocked>(),
+      isA<ArrivalReady>()
+          .having((s) => s.job.myStatus, 'status', JobStatus.enRoute),
+    ],
   );
 
   blocTest<ArrivalBloc, ArrivalState>(
@@ -95,6 +142,54 @@ void main() {
           .having((s) => s.job.myStatus, 'status', JobStatus.enRoute),
     ],
     verify: (_) => verify(() => repo.cancelArrive('J1')).called(1),
+  );
+
+  blocTest<ArrivalBloc, ArrivalState>(
+    'pending job confirm composes depart then arrive (non-mandatory depart)',
+    build: () {
+      when(repo.fetchTodayJobs).thenAnswer((_) async => <Job>[]);
+      when(() => repo.depart('J1')).thenAnswer((_) async {});
+      when(() => repo.arrive('J1', lat: _near.lat, lng: _near.lng))
+          .thenAnswer((_) async {});
+      return build(_job('J1', status: JobStatus.pending));
+    },
+    act: (bloc) => bloc.add(const ArrivalConfirmRequested(_near)),
+    expect: () => [
+      isA<ArrivalChecking>(),
+      isA<ArrivalSubmitting>(),
+      isA<ArrivalConfirmed>()
+          .having((s) => s.job.myStatus, 'status', JobStatus.onSite),
+    ],
+    verify: (_) {
+      // 服务端无 PENDING→ON_SITE 边：必须先 depart 再 arrive
+      verifyInOrder([
+        () => repo.depart('J1'),
+        () => repo.arrive('J1', lat: _near.lat, lng: _near.lng),
+      ]);
+    },
+  );
+
+  blocTest<ArrivalBloc, ArrivalState>(
+    'pending job: depart ok but arrive fails lands job on enRoute',
+    build: () {
+      when(repo.fetchTodayJobs).thenAnswer((_) async => <Job>[]);
+      when(() => repo.depart('J1')).thenAnswer((_) async {});
+      when(
+        () => repo.arrive(
+          'J1',
+          lat: any(named: 'lat'),
+          lng: any(named: 'lng'),
+        ),
+      ).thenThrow(Exception('server'));
+      return build(_job('J1', status: JobStatus.pending));
+    },
+    act: (bloc) => bloc.add(const ArrivalConfirmRequested(_near)),
+    expect: () => [
+      isA<ArrivalChecking>(),
+      isA<ArrivalSubmitting>(),
+      isA<ArrivalFailure>()
+          .having((s) => s.job.myStatus, 'status', JobStatus.enRoute),
+    ],
   );
 
   blocTest<ArrivalBloc, ArrivalState>(

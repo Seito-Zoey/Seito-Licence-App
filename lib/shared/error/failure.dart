@@ -47,7 +47,7 @@ enum FailureCode {
 }
 
 class Failure extends Equatable {
-  const Failure(this.code, {this.cause, this.rawCode});
+  const Failure(this.code, {this.cause, this.rawCode, this.retryAfterSec});
 
   final FailureCode code;
   final Object? cause;
@@ -55,8 +55,12 @@ class Failure extends Equatable {
   /// 原始信封错误码（如 403199），未识别码兜底时随文案展示便于报障。
   final int? rawCode;
 
+  /// 服务端建议的重试等待秒数（429200 重发冷却等 error data 透传）；
+  /// UI 用它起倒数，而不是盲等固定时长。
+  final int? retryAfterSec;
+
   @override
-  List<Object?> get props => [code, cause, rawCode];
+  List<Object?> get props => [code, cause, rawCode, retryAfterSec];
 }
 
 class AppException implements Exception {

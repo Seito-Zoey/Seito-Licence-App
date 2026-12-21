@@ -3,12 +3,17 @@ import 'package:seito_licence_app/features/shop/data/repositories/api_shop_repos
 import 'package:seito_licence_app/features/shop/data/stores/in_memory_completed_records_store.dart';
 import 'package:seito_licence_app/features/shop/domain/entities/hardware.dart';
 import 'package:seito_licence_app/features/shop/domain/entities/repair_record.dart';
+import 'package:seito_licence_app/shared/error/failure.dart';
 import 'package:seito_licence_app/shared/network/api_client.dart';
+import 'package:seito_licence_app/shared/network/api_exception.dart';
 
 class _FakeApi extends ApiClient {
-  _FakeApi({this.hardwarePayload}) : super(tokenProvider: () async => null);
+  _FakeApi({this.hardwarePayload, this.snPayload, this.snError})
+    : super(tokenProvider: () async => null);
 
   final Map<String, dynamic>? hardwarePayload;
+  Map<String, dynamic>? snPayload;
+  final ApiException? snError;
 
   Map<String, dynamic>? lastQuery;
   String? lastPath;
@@ -17,6 +22,10 @@ class _FakeApi extends ApiClient {
   Future<Object?> get(String path, {Map<String, dynamic>? query}) async {
     lastPath = path;
     lastQuery = query;
+    if (path.startsWith('/hardware/by-sn/')) {
+      if (snError != null) throw snError!;
+      return snPayload ?? {'records': []};
+    }
     if (path.startsWith('/shops/')) {
       return hardwarePayload ?? {'hardware': []};
     }
@@ -92,7 +101,7 @@ void main() {
     expect(hw.warrantyScope, WarrantyScope.labourOnly);
   });
 
-  test('records 读本地提交缓存（服务端端点未实现）', () async {
+  test('店铺级记录仍读本地提交缓存（服务端端点未实现）', () async {
     final store = InMemoryCompletedRecordsStore();
     store.addAll('SH001', [
       RepairRecord(
@@ -106,8 +115,98 @@ void main() {
     final repo = ApiShopRepository(_FakeApi(), store);
 
     expect((await repo.fetchShopRecords('SH001')).single.recordId, 'r1');
-    expect((await repo.fetchRecordsBySn('SN1')).single.recordId, 'r1');
     expect((await repo.fetchShopRecords('OTHER')), isEmpty);
     expect(await repo.fetchRecordDetail('r1'), isNotNull);
+  });
+
+  test('fetchRecordsBySn 调 /hardware/by-sn/{sn} 并映射记录字段', () async {
+    final api = _FakeApi(
+      snPayload: {
+        'id': 'DEV-01',
+        'sn': 'SN1',
+        'records': [
+          {
+            'srNo': 'SR300001',
+            'sn': 'SN1',
+            'type': 'SR',
+            'repairedAt': '2026-12-10T03:20:00.000Z',
+            'jobId': 'J2026-90001',
+            'jobNo': '2612-90001',
+            'staffId': '1000001',
+            'problem': '收銀機無法開機',
+            'problemSet': '電源模組',
+            'problemCause': '電源板老化',
+            'solution': '更換電源板並測試',
+            'remark': '已恢復正常',
+          },
+        ],
+      },
+    );
+    final repo = ApiShopRepository(api, InMemoryCompletedRecordsStore());
+
+    final records = await repo.fetchRecordsBySn('SN1');
+
+    expect(api.lastPath, '/hardware/by-sn/SN1');
+    final r = records.single;
+    expect(r.recordId, 'SR300001');
+    expect(r.recordNo, 'SR300001');
+    expect(r.summary, '收銀機無法開機');
+    expect(r.sn, 'SN1');
+    // P09 五个唯读栏位来自同一份响应
+    expect(r.problemSet, '電源模組');
+    expect(r.problemCause, '電源板老化');
+    expect(r.solution, '更換電源板並測試');
+    expect(r.remark, '已恢復正常');
+  });
+
+  test('by-sn 结果缓存供 fetchRecordDetail 复用，不再请求', () async {
+    final api = _FakeApi(
+      snPayload: {
+        'records': [
+          {'srNo': 'SR300001', 'sn': 'SN1', 'repairedAt': '2026-12-10T03:20:00.000Z', 'problem': 'p'},
+        ],
+      },
+    );
+    final repo = ApiShopRepository(api, InMemoryCompletedRecordsStore());
+    await repo.fetchRecordsBySn('SN1');
+    api.snPayload = null;
+
+    expect((await repo.fetchRecordDetail('SR300001'))?.recordNo, 'SR300001');
+  });
+
+  test('404101（SN 不存在）归一为空列表', () async {
+    final repo = ApiShopRepository(
+      _FakeApi(snError: const ApiException(Failure(FailureCode.notFound))),
+      InMemoryCompletedRecordsStore(),
+    );
+
+    expect(await repo.fetchRecordsBySn('NOPE'), isEmpty);
+  });
+
+  test('本地已提交记录排在远端记录之前', () async {
+    final store = InMemoryCompletedRecordsStore();
+    store.addAll('SH001', [
+      RepairRecord(
+        recordId: 'local-1',
+        recordNo: 'SR-2612-01006',
+        repairAt: DateTime(2026, 12, 17),
+        summary: 's',
+        sn: 'SN1',
+      ),
+    ]);
+    final repo = ApiShopRepository(
+      _FakeApi(
+        snPayload: {
+          'records': [
+            {'srNo': 'SR300001', 'sn': 'SN1', 'repairedAt': '2026-12-10T03:20:00.000Z'},
+          ],
+        },
+      ),
+      store,
+    );
+
+    final records = await repo.fetchRecordsBySn('SN1');
+
+    expect(records.map((r) => r.recordId), ['local-1', 'SR300001']);
   });
 }

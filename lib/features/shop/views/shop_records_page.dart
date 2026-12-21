@@ -13,7 +13,7 @@ import '../widgets/record_tile.dart';
 import '../../../shared/widgets/settings_menu_button.dart';
 import '../../../shared/widgets/app_back_button.dart';
 
-/// P11：店舖最近 10 条记录，顶部「維修(SR)/裝機(RM)」tab。
+/// P11：店舖最近 10 条记录，顶部「現場(SR)/遙控(RM)」tab。
 class ShopRecordsPage extends StatelessWidget {
   const ShopRecordsPage({
     super.key,
@@ -69,12 +69,12 @@ class _ShopRecordsView extends StatelessWidget {
                   child: SegmentedButton<RecordType>(
                     segments: [
                       ButtonSegment(
-                        value: RecordType.repair,
-                        label: Text(context.l10n.shopRecordsTabRepair),
+                        value: RecordType.field,
+                        label: Text(context.l10n.shopRecordsTabField),
                       ),
                       ButtonSegment(
-                        value: RecordType.install,
-                        label: Text(context.l10n.shopRecordsTabInstall),
+                        value: RecordType.remote,
+                        label: Text(context.l10n.shopRecordsTabRemote),
                       ),
                     ],
                     selected: {activeTab},
