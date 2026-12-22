@@ -87,12 +87,13 @@ class _Body extends StatelessWidget {
                   onTap: () =>
                       context.push('/job/${job.jobId}/repair/hw/${hw.localId}'),
                 ),
+              const SizedBox(height: Insets.xs),
               _AddHardwareTile(job: job),
               const SizedBox(height: Insets.lg),
               _SectionTitle(context.l10n.repairFees),
               if (draft.fees.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: Insets.sm),
+                  padding: const EdgeInsets.symmetric(vertical: Insets.xs),
                   child: Text(
                     '—',
                     style: TextStyle(color: colors.textSecondary, fontSize: 13),
@@ -100,12 +101,16 @@ class _Body extends StatelessWidget {
                 )
               else
                 Wrap(
-                  spacing: Insets.sm,
+                  spacing: Insets.xs,
                   runSpacing: Insets.xs,
                   children: [for (final f in draft.fees) _FeeChip(fee: f)],
                 ),
-              const SizedBox(height: Insets.sm),
               TextButton.icon(
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(0, ControlSize.buttonMd),
+                  padding: const EdgeInsets.symmetric(horizontal: Insets.xs),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
                 onPressed: () => _showFeeDialog(context),
                 icon: const Icon(Icons.add, size: 18),
                 label: Text(context.l10n.repairAddFee),
@@ -198,7 +203,7 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: Insets.sm),
+      padding: const EdgeInsets.only(bottom: Insets.xs),
       child: Text(
         text,
         style: TextStyle(
@@ -222,8 +227,7 @@ class _AddHardwareTile extends StatelessWidget {
     final colors = context.appColors;
     return DashedBorderCard(
       borderColor: colors.danger,
-      onTap: () =>
-          context.push('/job/${job.jobId}/repair/add', extra: job),
+      onTap: () => context.push('/job/${job.jobId}/repair/add', extra: job),
       child: Text(
         context.l10n.repairAddHardware,
         style: TextStyle(color: colors.danger, fontSize: 14),
@@ -242,6 +246,10 @@ class _FeeChip extends StatelessWidget {
     final colors = context.appColors;
     final amount = NumberFormat('#,##0').format(fee.amount);
     return InputChip(
+      // shrinkWrap+compact：去掉 M3 默认触控垫高，否则行距被芯片盒撑开
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      visualDensity: VisualDensity.compact,
+      labelPadding: const EdgeInsets.symmetric(horizontal: Insets.xs),
       label: Text(
         '${feeCategoryLabel(context, fee.category)} \$$amount',
         style: TextStyle(color: colors.textRegular, fontSize: 13),

@@ -24,6 +24,7 @@ import '../features/repair/views/hardware_work_page.dart';
 import '../features/repair/views/repair_page.dart';
 import '../features/signature/views/preview_page.dart';
 import '../features/signature/views/signature_page.dart';
+import '../features/shop/domain/entities/hardware.dart';
 import '../features/shop/views/parts_search_page.dart';
 import '../features/shop/views/repair_record_page.dart';
 import '../features/shop/views/shop_page.dart';
@@ -156,14 +157,17 @@ GoRouter createRouter(AuthBloc authBloc) {
             routes: [
               GoRoute(
                 path: 'sn',
+                // extra 可带 ShopHardware → 硬件记录页（P07 硬件卡进入）
                 builder: (_, state) => SnSearchPage(
                   jobId: state.pathParameters['id'],
-                  initialSn: state.extra as String?,
+                  hardware: state.extra as ShopHardware?,
                 ),
               ),
               GoRoute(
                 path: 'parts',
-                builder: (_, _) => const PartsSearchPage(),
+                // extra 可带 ShopHardware → 该型号合用零件（P07 硬件卡进入）
+                builder: (_, state) =>
+                    PartsSearchPage(hardware: state.extra as ShopHardware?),
               ),
               GoRoute(
                 path: 'records',

@@ -198,6 +198,7 @@
   "arrivalConfirm": "确认到达",
   "arrivalImHere": "我已到场",
   "arrivalCancelArrive": "取消到达",
+  "arrivalCancelArriveMessage": "确定取消到场？将退回前往中状态。",
   "arrivalOutOfFence": "目前位于100米范围外",
   "arrivalDistance": "目前距离店铺 {m} 米",
   "@arrivalDistance": {
@@ -230,8 +231,15 @@
   "shopWarrantyLabourOnly": "只包人工",
   "shopHardwareEmpty": "此门店暂无登记设备",
   "shopSnTitle": "扫描 SN",
-  "shopSnHint": "扫描 Barcode / QR Code，或手动输入 SN",
+  "shopSnHint": "扫描 Barcode / QR Code，或拍照识别、手动输入 SN",
+  "shopSnCameraUnavailable": "相机不可用，请改用下方手动输入 SN",
   "shopSnInputHint": "输入 SN，例如 XD7R005035",
+  "shopSnRescan": "重扫",
+  "shopSnScanBarcode": "扫描条码",
+  "shopSnTapToScan": "点「扫描条码」对准标签",
+  "shopSnPhotoScan": "拍照识别",
+  "shopSnPhotoRecognizing": "识别中…",
+  "shopSnPhotoNotDetected": "未能识别条码，请凑近后再试或手动输入",
   "shopSnResults": "最近维修记录",
   "shopSnNotFound": "找不到此 SN 的维修记录",
   "shopRecordTitle": "维修单详情",
@@ -267,6 +275,15 @@
     }
   },
   "shopPartsEmpty": "没有符合的零件",
+  "shopPartsCompatible": "合用零件",
+  "shopPartsModelFilter": "适用型号：{model}",
+  "@shopPartsModelFilter": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
   "shopStartRepair": "开始维修",
   "repairTitle": "维修",
   "repairHardwareList": "已维修硬件清单",
@@ -295,8 +312,9 @@
   "repairPhotoRequired": "*必需输入",
   "repairPhotoAddTitle": "新增照片",
   "repairPhotoOnlyHint": "仅支持照片",
-  "repairPhotoCamera": "开相机拍摄",
-  "repairPhotoGallery": "从相册选择",
+  "repairPhotoCamera": "相机拍照",
+  "repairPhotoGallery": "从相册读取",
+  "repairPhotoCloseHint": "请凑近条码，让条码占满取景框",
   "repairPhotoDeleteTitle": "确定删除此照片？",
   "repairPhotoDeleteMessage": "删除后照片将从此项目移除",
   "repairPhotoDeleteConfirm": "确定删除",
@@ -331,6 +349,9 @@
   "repairAddHwHint": "拍摄或从相簿选取 Barcode 照片，系统自动识别 SN",
   "repairAddHwSnDetected": "识别到 SN",
   "repairAddHwNotDetected": "未能识别条码，请手动输入",
+  "repairAddHwRecognizing": "识别中…",
+  "repairAddHwSnRequired": "请输入 SN",
+  "repairAddHwDuplicate": "此 SN 已在硬件清单中",
   "repairAddHwModelNo": "设备型号",
   "repairAddHwName": "设备名称",
   "repairAddHwSn": "SN",

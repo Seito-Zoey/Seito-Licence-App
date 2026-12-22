@@ -102,7 +102,8 @@ void main() {
   blocTest<PartsSearchBloc, PartsSearchState>(
     'query returns parts sorted by minStock asc',
     build: () {
-      when(() => repo.searchParts('head')).thenAnswer((_) async => [
+      when(() => repo.searchParts('head', modelCode: any(named: 'modelCode')))
+          .thenAnswer((_) async => [
             const Part(
                 partNo: 'P2',
                 nameZh: 'x',
@@ -130,26 +131,45 @@ void main() {
   blocTest<PartsSearchBloc, PartsSearchState>(
     'Started 立即加载全部（不走 debounce）',
     build: () {
-      when(() => repo.searchParts(any()))
+      when(() => repo.searchParts(any(), modelCode: any(named: 'modelCode')))
           .thenAnswer((_) async => const <Part>[]);
       return PartsSearchBloc(shopRepository: repo);
     },
     act: (bloc) => bloc.add(const PartsSearchStarted()),
     wait: const Duration(milliseconds: 50),
     expect: () => [isA<PartsSearchInProgress>(), isA<PartsSearchSuccess>()],
-    verify: (_) => verify(() => repo.searchParts('')).called(1),
+    verify: (_) => verify(
+      () => repo.searchParts('', modelCode: any(named: 'modelCode')),
+    ).called(1),
   );
 
   blocTest<PartsSearchBloc, PartsSearchState>(
     'empty query loads all parts instead of going idle',
     build: () {
-      when(() => repo.searchParts(any()))
+      when(() => repo.searchParts(any(), modelCode: any(named: 'modelCode')))
           .thenAnswer((_) async => const <Part>[]);
       return PartsSearchBloc(shopRepository: repo);
     },
     act: (bloc) => bloc.add(const PartsQueryChanged('   ')),
     wait: const Duration(milliseconds: 500),
     expect: () => [isA<PartsSearchInProgress>(), isA<PartsSearchSuccess>()],
-    verify: (_) => verify(() => repo.searchParts(any())).called(1),
+    verify: (_) => verify(
+      () => repo.searchParts(any(), modelCode: any(named: 'modelCode')),
+    ).called(1),
+  );
+
+  blocTest<PartsSearchBloc, PartsSearchState>(
+    'modelCode 限定 → 仓库收到同一型号过滤参数',
+    build: () {
+      when(() => repo.searchParts(any(), modelCode: 'PP-9755W'))
+          .thenAnswer((_) async => const <Part>[]);
+      return PartsSearchBloc(shopRepository: repo, modelCode: 'PP-9755W');
+    },
+    act: (bloc) => bloc.add(const PartsQueryChanged('head')),
+    wait: const Duration(milliseconds: 500),
+    expect: () => [isA<PartsSearchInProgress>(), isA<PartsSearchSuccess>()],
+    verify: (_) => verify(
+      () => repo.searchParts('head', modelCode: 'PP-9755W'),
+    ).called(1),
   );
 }

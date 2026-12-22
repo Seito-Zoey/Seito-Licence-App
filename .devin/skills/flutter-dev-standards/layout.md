@@ -173,6 +173,28 @@ Row(
 )
 ```
 
+### 典型：图标 + 输入框（垂直居中）
+
+输入框与图标/按钮同排时**一律 `CrossAxisAlignment.center`**（全局约定，
+不要用 `.end` 底边对齐——图标 `ControlSize.icon` 比文字行高高，
+底边对齐视觉上图标偏浮）：
+
+```dart
+Row(
+  crossAxisAlignment: CrossAxisAlignment.center, // 显式写，不靠默认值
+  children: [
+    const Icon(Icons.search, size: ControlSize.icon),
+    const SizedBox(width: Insets.sm),
+    Expanded(child: TextField(...)),   // 或 UnderlineTextField（内部已居中）
+    const SizedBox(width: Insets.sm),
+    FilledButton(style: ..., child: ...), // 行内按钮见 §4.11 的 minimumSize 坑
+  ],
+)
+```
+
+字段高度会随 label/错误态变化：兄弟控件对齐的是字段**整体中线**，
+不要手写 `padding` 偏移去凑输入盒的视觉中线。
+
 ### 典型：大屏限宽
 
 ```dart
@@ -241,6 +263,11 @@ LayoutBuilder(
 - ❌ 锁死竖屏
 - ❌ 用 `FittedBox` 缩正文
 - ❌ 在组件里写 `height: 56` 这类字面量（走 token）
+- ❌ `FilledButton` 裸放 `Row` 等非约束宽容器——主题 `minimumSize` 是
+  `Size.fromHeight`（宽=∞，用于撑满全宽），无界宽下布局崩溃
+  （`w=Infinity` 断言）。行内按钮须覆盖有限 `minimumSize`
+  （例：`Size(0, ControlSize.buttonMd)` + `tapTargetSize: shrinkWrap`，
+  见 `otp_login_form.dart`）或包 `Expanded`
 
 ## 4.12 布局测试
 

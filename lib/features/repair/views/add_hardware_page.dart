@@ -1,10 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../../../shared/barcode/barcode_photo_analyzer.dart';
 import '../../../shared/l10n/l10n_x.dart';
+import '../../../shared/logging/app_logger.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../../shop/domain/entities/hardware.dart';
@@ -12,6 +15,7 @@ import '../../shop/domain/repositories/shop_repository.dart';
 import '../../today_jobs/domain/entities/job.dart';
 import '../bloc/repair_draft_bloc.dart';
 import '../bloc/repair_draft_event.dart';
+import '../bloc/repair_draft_state.dart';
 import '../../../shared/widgets/settings_menu_button.dart';
 import '../../../shared/widgets/confirm_dialog_actions.dart';
 import '../../../shared/widgets/app_back_button.dart';
@@ -32,8 +36,11 @@ class _AddHardwarePageState extends State<AddHardwarePage> {
   final _snCtrl = TextEditingController();
   final _modelCtrl = TextEditingController();
   final _nameCtrl = TextEditingController();
+  static const _log = DevAppLogger();
+
   HardwareOwnership _ownership = HardwareOwnership.customer;
   String? _hint; // 識別成功 / 未識別提示
+  bool _recognizing = false; // Barcode 识别中（照片切块重试可能耗时数秒）
 
   @override
   void dispose() {
@@ -44,27 +51,52 @@ class _AddHardwarePageState extends State<AddHardwarePage> {
   }
 
   Future<void> _pickAndScan(ImageSource source) async {
+    // 拍照前先出「凑近条码」动画提示——条码太小是识别失败主因
+    if (source == ImageSource.camera) {
+      final go = await showDialog<bool>(
+        context: context,
+        builder: (_) => const _BarcodeCloseHint(),
+      );
+      if (go != true || !mounted) return;
+    }
     final file = await ImagePicker().pickImage(source: source);
     if (file == null || !mounted) return;
-    final result = await MobileScannerController().analyzeImage(file.path);
-    final sn = result?.barcodes.firstOrNull?.rawValue;
-    if (sn == null || sn.isEmpty) {
-      setState(() => _hint = context.l10n.repairAddHwNotDetected);
-      return;
+    setState(() {
+      _recognizing = true;
+      _hint = null;
+    });
+    String? sn;
+    try {
+      sn = await BarcodePhotoAnalyzer.analyze(file.path);
+      if (!mounted) return;
+      _log.info('repair.sn_scan_result', {'sn': sn ?? 'null'});
+      if (sn != null && sn.isNotEmpty) {
+        _snCtrl.text = sn;
+        // 反查失败不阻塞录入：SN 已填，只落日志
+        await _lookup(sn);
+      }
+    } finally {
+      // 任何路径都必须复位——否则两个扫描按钮永久置灰
+      if (mounted) setState(() => _recognizing = false);
     }
-    _snCtrl.text = sn;
-    await _lookup(sn);
-    if (mounted) {
-      setState(() => _hint = context.l10n.repairAddHwSnDetected);
-    }
+    setState(
+      () => _hint = sn == null || sn.isEmpty
+          ? context.l10n.repairAddHwNotDetected
+          : context.l10n.repairAddHwSnDetected,
+    );
   }
 
-  /// 用 SN 反查店舖登记硬件，带出型号/名称/归属。
+  /// 用 SN 反查店舖登记硬件，带出型号/名称/归属。失败静默（不阻塞录入）。
   Future<void> _lookup(String sn) async {
-    final repo = context.read<ShopRepository>();
-    final list = await repo.fetchShopHardware(
-      widget.job.shopCode ?? widget.job.jobId,
-    );
+    final List<ShopHardware> list;
+    try {
+      list = await context.read<ShopRepository>().fetchShopHardware(
+        widget.job.shopCode ?? widget.job.jobId,
+      );
+    } catch (e) {
+      _log.warn('repair.sn_lookup_error', {'err': '$e'});
+      return;
+    }
     if (!mounted) return;
     final hw = list.where((h) => h.sn == sn).firstOrNull;
     if (hw != null) {
@@ -76,7 +108,21 @@ class _AddHardwarePageState extends State<AddHardwarePage> {
 
   void _record() {
     final sn = _snCtrl.text.trim();
-    if (sn.isEmpty) return;
+    if (sn.isEmpty) {
+      setState(() => _hint = context.l10n.repairAddHwSnRequired);
+      return;
+    }
+    // 边界：同一 SN 只允许进清单一次（大小写不敏感）
+    final state = context.read<RepairDraftBloc>().state;
+    final duplicated =
+        state is RepairDraftReady &&
+        state.draft.hardwares.any(
+          (h) => h.sn.toLowerCase() == sn.toLowerCase(),
+        );
+    if (duplicated) {
+      setState(() => _hint = context.l10n.repairAddHwDuplicate);
+      return;
+    }
     if (_ownership == HardwareOwnership.seito) {
       _showSeitoDialog();
       return;
@@ -142,22 +188,47 @@ class _AddHardwarePageState extends State<AddHardwarePage> {
               children: [
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: () => _pickAndScan(ImageSource.camera),
-                    icon: const Icon(Icons.photo_camera_outlined, size: 18),
-                    label: Text(context.l10n.repairPhotoCamera),
-                  ),
-                ),
-                const SizedBox(width: Insets.sm),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => _pickAndScan(ImageSource.gallery),
+                    onPressed: _recognizing
+                        ? null
+                        : () => _pickAndScan(ImageSource.gallery),
                     icon: const Icon(Icons.photo_library_outlined, size: 18),
                     label: Text(context.l10n.repairPhotoGallery),
                   ),
                 ),
+                const SizedBox(width: Insets.xs),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _recognizing
+                        ? null
+                        : () => _pickAndScan(ImageSource.camera),
+                    icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                    label: Text(context.l10n.repairPhotoCamera),
+                  ),
+                ),
               ],
             ),
-            if (_hint != null)
+            if (_recognizing)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: Insets.sm),
+                child: Row(
+                  children: [
+                    const SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                    const SizedBox(width: Insets.xs),
+                    Text(
+                      context.l10n.repairAddHwRecognizing,
+                      style: TextStyle(
+                        color: colors.textSecondary,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else if (_hint != null)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: Insets.sm),
                 child: Text(
@@ -170,7 +241,7 @@ class _AddHardwarePageState extends State<AddHardwarePage> {
                   ),
                 ),
               ),
-            const SizedBox(height: Insets.md),
+            const SizedBox(height: Insets.xs),
             TextField(
               controller: _snCtrl,
               decoration: InputDecoration(
@@ -220,6 +291,75 @@ class _AddHardwarePageState extends State<AddHardwarePage> {
               child: Text(context.l10n.repairAddHwRecord),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 拍照前的动画提示：条码图标从小到大放大（模拟凑近），
+/// 1.4s 后自动放行进入相机；点击可跳过。
+class _BarcodeCloseHint extends StatefulWidget {
+  const _BarcodeCloseHint();
+
+  @override
+  State<_BarcodeCloseHint> createState() => _BarcodeCloseHintState();
+}
+
+class _BarcodeCloseHintState extends State<_BarcodeCloseHint>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _anim = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(
+      _anim.forward().then((_) {
+        if (mounted) Navigator.of(context).pop(true);
+      }),
+    );
+  }
+
+  @override
+  void dispose() {
+    _anim.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return GestureDetector(
+      onTap: () => Navigator.of(context).pop(true),
+      child: Dialog(
+        backgroundColor: colors.surface,
+        child: Padding(
+          padding: const EdgeInsets.all(Insets.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ScaleTransition(
+                scale: CurvedAnimation(
+                  parent: _anim,
+                  curve: Curves.easeInOut,
+                ).drive(Tween(begin: 0.4, end: 1.0)),
+                child: Icon(
+                  Icons.document_scanner_outlined,
+                  size: 72,
+                  color: colors.primary,
+                ),
+              ),
+              const SizedBox(height: Insets.md),
+              Text(
+                context.l10n.repairPhotoCloseHint,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: colors.textPrimary, fontSize: 14),
+              ),
+            ],
+          ),
         ),
       ),
     );

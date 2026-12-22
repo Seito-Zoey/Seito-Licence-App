@@ -122,7 +122,6 @@ class _FencePanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (job.shopLat == null) return const SizedBox.shrink();
-    final colors = context.appColors;
 
     return BlocBuilder<GeofenceCubit, GeofenceState>(
       builder: (context, geo) {
@@ -145,17 +144,16 @@ class _FencePanel extends StatelessWidget {
               _StatusLine(geo: geo, arrived: arrived),
               const SizedBox(height: Insets.md),
               if (arrived) ...[
-                // PRD 3.4：确认后「我已到場」按钮变灰，再次點擊可取消到場狀態
+                // 到场后主操作是进店铺；取消到場为弱化次操作，
+                // 弹确认窗防误触（已到场状态由 _StatusLine 展示）
                 FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: colors.surfaceMuted,
-                    foregroundColor: colors.textSecondary,
-                  ),
-                  onPressed: busy
-                      ? null
-                      : () => context.read<ArrivalBloc>().add(
-                          const ArrivalCancelRequested(),
-                        ),
+                  onPressed: () =>
+                      context.push('/job/${job.jobId}/shop', extra: job),
+                  child: Text(context.l10n.arrivalEnterShop),
+                ),
+                const SizedBox(height: Insets.sm),
+                OutlinedButton(
+                  onPressed: busy ? null : () => _cancelArrival(context),
                   child: busy
                       ? const SizedBox(
                           width: 18,
@@ -164,13 +162,7 @@ class _FencePanel extends StatelessWidget {
                             strokeWidth: 2,
                           ),
                         )
-                      : Text(context.l10n.arrivalImHere),
-                ),
-                const SizedBox(height: Insets.sm),
-                OutlinedButton(
-                  onPressed: () =>
-                      context.push('/job/${job.jobId}/shop', extra: job),
-                  child: Text(context.l10n.arrivalEnterShop),
+                      : Text(context.l10n.arrivalCancelArrive),
                 ),
               ] else
                 // PRD 3.4：100 米范围外按钮为灰色停用状态，
@@ -235,6 +227,27 @@ class _FencePanel extends StatelessWidget {
             accuracyM: 0,
           );
       bloc.add(ArrivalConfirmRequested(position));
+    }
+  }
+
+  /// 「取消到場」确认弹窗：取消是低频破坏性操作，二次确认防误触。
+  Future<void> _cancelArrival(BuildContext context) async {
+    final bloc = context.read<ArrivalBloc>();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(dialogContext.l10n.arrivalCancelArrive),
+        content: Text(dialogContext.l10n.arrivalCancelArriveMessage),
+        actionsPadding: EdgeInsets.zero,
+        actions: [
+          ConfirmDialogActions(
+            confirmLabel: dialogContext.l10n.arrivalCancelArrive,
+          ),
+        ],
+      ),
+    );
+    if (confirmed ?? false) {
+      bloc.add(const ArrivalCancelRequested());
     }
   }
 }

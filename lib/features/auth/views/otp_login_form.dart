@@ -7,6 +7,7 @@ import '../../../shared/error/failure.dart';
 import '../../../shared/l10n/l10n_x.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
+import '../../../shared/widgets/underline_text_field.dart';
 import '../bloc/otp_login_state.dart';
 import '../domain/entities/otp_challenge.dart';
 
@@ -41,7 +42,6 @@ class _OtpLoginFormState extends State<OtpLoginForm> {
 
   final _codeCtrl = TextEditingController();
   final _staffCodeCtrl = TextEditingController();
-  final _staffCodeFocus = FocusNode();
   Timer? _tick;
   DateTime? _resendAt;
 
@@ -56,8 +56,6 @@ class _OtpLoginFormState extends State<OtpLoginForm> {
   void initState() {
     super.initState();
     _codeCtrl.addListener(_onCodeChanged);
-    // 聚焦时下划线变 primary
-    _staffCodeFocus.addListener(() => setState(() {}));
     _staffCodeCtrl.addListener(() {
       if (_errorText != null) setState(() => _errorText = null);
     });
@@ -137,7 +135,6 @@ class _OtpLoginFormState extends State<OtpLoginForm> {
   @override
   void dispose() {
     _tick?.cancel();
-    _staffCodeFocus.dispose();
     _staffCodeCtrl.dispose();
     _codeCtrl.dispose();
     super.dispose();
@@ -187,55 +184,21 @@ class _OtpLoginFormState extends State<OtpLoginForm> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Expanded(
-              // 自绘下划线 + Row 底边对齐：图标与文字底边由布局保证对齐，
-              // 不用 InputDecorator 的 prefixIcon（它按「文字+padding」区域
-              // 居中，padding 一变图标文字就错位）
-              child: Container(
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(
-                      // 聚焦输入时下划线高亮主题色
-                      color: _staffCodeFocus.hasFocus
-                          ? colors.primary
-                          : colors.border,
-                    ),
-                  ),
-                ),
-                padding: const EdgeInsets.only(bottom: Insets.md),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Icon(
-                      Icons.badge_outlined,
-                      size: ControlSize.icon,
-                      color: colors.textSecondary,
-                    ),
-                    const SizedBox(width: Insets.sm),
-                    Expanded(
-                      child: TextField(
-                        controller: _staffCodeCtrl,
-                        focusNode: _staffCodeFocus,
-                        // 码已发出后工号锁定，「修改工號」解锁；
-                        // 防止工号与验证码错配
-                        enabled: challenge == null && !sending,
-                        keyboardType: TextInputType.number,
-                        maxLength: 7,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        decoration: InputDecoration(
-                          isCollapsed: true,
-                          border: InputBorder.none,
-                          counterText: '',
-                          hintText: l10n.otpStaffCodeHint,
-                        ),
-                        onSubmitted: challenge != null || sending
-                            ? null
-                            : (_) => send(),
-                      ),
-                    ),
-                  ],
-                ),
+              child: UnderlineTextField(
+                icon: Icons.badge_outlined,
+                controller: _staffCodeCtrl,
+                // 码已发出后工号锁定，「修改工號」解锁；
+                // 防止工号与验证码错配
+                enabled: challenge == null && !sending,
+                keyboardType: TextInputType.number,
+                maxLength: 7,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                ],
+                hintText: l10n.otpStaffCodeHint,
+                onSubmitted: challenge != null || sending
+                    ? null
+                    : (_) => send(),
               ),
             ),
             const SizedBox(width: Insets.xs),

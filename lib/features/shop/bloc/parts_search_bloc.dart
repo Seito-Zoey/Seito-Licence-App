@@ -70,10 +70,13 @@ EventTransformer<E> _debounceRestartable<E>() {
 // ── Bloc ────────────────────────────────────────────────
 /// P10：防抖 + restartable 搜索；结果按最少存量升序（仓库保证）。
 class PartsSearchBloc extends Bloc<PartsSearchEvent, PartsSearchState> {
-  PartsSearchBloc({required ShopRepository shopRepository, AppLogger? logger})
-    : _repo = shopRepository,
-      _logger = logger ?? const DevAppLogger(),
-      super(const PartsSearchIdle()) {
+  PartsSearchBloc({
+    required ShopRepository shopRepository,
+    this.modelCode,
+    AppLogger? logger,
+  }) : _repo = shopRepository,
+       _logger = logger ?? const DevAppLogger(),
+       super(const PartsSearchIdle()) {
     on<PartsSearchStarted>(_onStarted);
     on<PartsQueryChanged>(_onQuery, transformer: _debounceRestartable());
   }
@@ -81,13 +84,16 @@ class PartsSearchBloc extends Bloc<PartsSearchEvent, PartsSearchState> {
   final ShopRepository _repo;
   final AppLogger _logger;
 
+  /// 非空 → 限定某型号合用零件（P07 硬件卡「合用零件」入口）
+  final String? modelCode;
+
   Future<void> _onStarted(
     PartsSearchStarted event,
     Emitter<PartsSearchState> emit,
   ) async {
     emit(const PartsSearchInProgress());
     try {
-      final parts = await _repo.searchParts('');
+      final parts = await _repo.searchParts('', modelCode: modelCode);
       emit(PartsSearchSuccess(parts));
     } catch (e, st) {
       _logger.error('shop.parts_search_failed', {}, e, st);
@@ -102,7 +108,10 @@ class PartsSearchBloc extends Bloc<PartsSearchEvent, PartsSearchState> {
     // 空查询表示「显示全部」，仓库会带 sort 请求全部零件
     emit(const PartsSearchInProgress());
     try {
-      final parts = await _repo.searchParts(event.query);
+      final parts = await _repo.searchParts(
+        event.query,
+        modelCode: modelCode,
+      );
       emit(PartsSearchSuccess(parts));
     } catch (e, st) {
       _logger.error('shop.parts_search_failed', {}, e, st);

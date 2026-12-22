@@ -659,6 +659,12 @@ abstract class AppLocalizations {
   /// **'Cancel arrival'**
   String get arrivalCancelArrive;
 
+  /// No description provided for @arrivalCancelArriveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel your on-site check-in and return to en-route?'**
+  String get arrivalCancelArriveMessage;
+
   /// No description provided for @arrivalOutOfFence.
   ///
   /// In en, this message translates to:
@@ -770,14 +776,56 @@ abstract class AppLocalizations {
   /// No description provided for @shopSnHint.
   ///
   /// In en, this message translates to:
-  /// **'Scan a Barcode / QR Code, or enter the SN manually'**
+  /// **'Scan a Barcode / QR Code, photo-scan or enter the SN manually'**
   String get shopSnHint;
+
+  /// No description provided for @shopSnCameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera unavailable — enter the SN manually below'**
+  String get shopSnCameraUnavailable;
 
   /// No description provided for @shopSnInputHint.
   ///
   /// In en, this message translates to:
   /// **'Enter SN, e.g. XD7R005035'**
   String get shopSnInputHint;
+
+  /// No description provided for @shopSnRescan.
+  ///
+  /// In en, this message translates to:
+  /// **'Rescan'**
+  String get shopSnRescan;
+
+  /// No description provided for @shopSnScanBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan barcode'**
+  String get shopSnScanBarcode;
+
+  /// No description provided for @shopSnTapToScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap \"Scan barcode\" and aim at the label'**
+  String get shopSnTapToScan;
+
+  /// No description provided for @shopSnPhotoScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo scan'**
+  String get shopSnPhotoScan;
+
+  /// No description provided for @shopSnPhotoRecognizing.
+  ///
+  /// In en, this message translates to:
+  /// **'Recognizing…'**
+  String get shopSnPhotoRecognizing;
+
+  /// No description provided for @shopSnPhotoNotDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode not detected — move closer or enter the SN manually'**
+  String get shopSnPhotoNotDetected;
 
   /// No description provided for @shopSnResults.
   ///
@@ -904,6 +952,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No matching parts'**
   String get shopPartsEmpty;
+
+  /// No description provided for @shopPartsCompatible.
+  ///
+  /// In en, this message translates to:
+  /// **'Compatible parts'**
+  String get shopPartsCompatible;
+
+  /// No description provided for @shopPartsModelFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'For model: {model}'**
+  String shopPartsModelFilter(String model);
 
   /// No description provided for @shopStartRepair.
   ///
@@ -1085,6 +1145,12 @@ abstract class AppLocalizations {
   /// **'Pick from gallery'**
   String get repairPhotoGallery;
 
+  /// No description provided for @repairPhotoCloseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Move closer — fill the viewfinder with the barcode'**
+  String get repairPhotoCloseHint;
+
   /// No description provided for @repairPhotoDeleteTitle.
   ///
   /// In en, this message translates to:
@@ -1244,8 +1310,26 @@ abstract class AppLocalizations {
   /// No description provided for @repairAddHwNotDetected.
   ///
   /// In en, this message translates to:
-  /// **'Barcode not detected — enter manually'**
+  /// **'Barcode not detected — enter the SN manually'**
   String get repairAddHwNotDetected;
+
+  /// No description provided for @repairAddHwRecognizing.
+  ///
+  /// In en, this message translates to:
+  /// **'Recognizing…'**
+  String get repairAddHwRecognizing;
+
+  /// No description provided for @repairAddHwSnRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the SN'**
+  String get repairAddHwSnRequired;
+
+  /// No description provided for @repairAddHwDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This SN is already in the hardware list'**
+  String get repairAddHwDuplicate;
 
   /// No description provided for @repairAddHwModelNo.
   ///

@@ -19,5 +19,6 @@ abstract interface class ShopRepository {
   Future<RepairRecord?> fetchRecordDetail(String recordId);
 
   /// P10：零件搜索（中英文名称模糊匹配），结果按最少存量升序。
-  Future<List<Part>> searchParts(String query);
+  /// `modelCode` 非空 → 只回该型号合用零件（契约 /models/{modelCode}/parts）。
+  Future<List<Part>> searchParts(String query, {String? modelCode});
 }

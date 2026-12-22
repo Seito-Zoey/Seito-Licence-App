@@ -87,6 +87,13 @@ class RepairDraftBloc extends Bloc<RepairDraftEvent, RepairDraftState> {
 
   // ── handlers ─────────────────────────────────────────
   RepairDraft _addHardware(RepairHardwareAdded e) {
+    // 边界：SN 已在清单中（大小写不敏感）→ 不重复入列；
+    // UI 层另有重复提示，这里兜底保证清单不变量
+    if (_draft.hardwares.any(
+      (h) => h.sn.toLowerCase() == e.sn.toLowerCase(),
+    )) {
+      return _draft;
+    }
     final now = DateTime.now();
     return _draft.copyWith(
       hardwares: [

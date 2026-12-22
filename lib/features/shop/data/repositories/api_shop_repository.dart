@@ -64,6 +64,9 @@ class ApiShopRepository implements ShopRepository {
   }
 
   /// P08：GET /hardware/by-sn/{sn} 一次返回设备 + 最近 5 条维修记录。
+  /// 条数由服务端 payload 决定（客户端不截断）——
+  /// TODO(records-limit): 端点支持 limit/分页参数后，P07 硬件记录
+  /// 页透传 limit 显示更多历史；签名预留 fetchRecordsBySn(sn, {int? limit})
   /// 404101（SN 不存在）/响应畸形按契约归一为本地记录；本地已提交
   ///（服务端 records 写端点未落地）的记录排在远端之前。
   ///
@@ -128,9 +131,10 @@ class ApiShopRepository implements ShopRepository {
       Future.value(_recordCache[recordId] ?? _records.byId(recordId));
 
   @override
-  Future<List<Part>> searchParts(String query) async {
+  Future<List<Part>> searchParts(String query, {String? modelCode}) async {
     final data = await _api.get(
-      '/parts',
+      // 型号限定 → 合用零件端点（li_part_model 关联表）；否则全局零件库
+      modelCode == null ? '/parts' : '/models/$modelCode/parts',
       query: {
         if (query.trim().isNotEmpty) 'kw': query.trim(),
         'sort': 'min_stock_desc',

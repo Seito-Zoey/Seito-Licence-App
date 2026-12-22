@@ -60,5 +60,5 @@
 ## 6. 边界与待办
 
 - 草稿为**进程内**（InMemoryDraftStore）——杀进程丢草稿；持久化/断点续传待做
-- 条码识别：`mobile_scanner` + `image_picker`；相册条码 OCR 依赖平台识别能力
+- 条码识别：`flutter_zxing`（zxing-cpp）+ `image_picker`；相册图走 `barcode_photo_analyzer`（整图 → OCR 读 SN 明文 → 内存切块 → 放大切块），白条码黑底铭牌靠 `tryInvert`
 - 收回借机生成的归还记录为本地占位——正式记录需服务端 records 端点（见 shop.md）

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../shared/l10n/failure_l10n.dart';
 import '../../../shared/l10n/l10n_x.dart';
@@ -9,7 +8,7 @@ import '../../../shared/theme/app_tokens.dart';
 import '../bloc/shop_records_bloc.dart';
 import '../domain/entities/repair_record.dart';
 import '../domain/repositories/shop_repository.dart';
-import '../widgets/record_tile.dart';
+import '../widgets/repair_record_list.dart';
 import '../../../shared/widgets/settings_menu_button.dart';
 import '../../../shared/widgets/app_back_button.dart';
 
@@ -84,28 +83,11 @@ class _ShopRecordsView extends StatelessWidget {
                   ),
                 ),
                 Expanded(
-                  child: records.isEmpty
-                      ? Center(
-                          child: Text(
-                            context.l10n.shopRecordsEmpty,
-                            style: TextStyle(
-                              color: colors.textSecondary,
-                              fontSize: 14,
-                            ),
-                          ),
-                        )
-                      : ListView.builder(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: Insets.lg,
-                          ),
-                          itemCount: records.length,
-                          itemBuilder: (context, i) => RecordTile(
-                            record: records[i],
-                            onTap: () => context.push(
-                              '/job/$jobId/shop/record/${records[i].recordId}',
-                            ),
-                          ),
-                        ),
+                  child: RepairRecordList(
+                    records: records,
+                    jobId: jobId,
+                    emptyText: context.l10n.shopRecordsEmpty,
+                  ),
                 ),
               ],
             ),

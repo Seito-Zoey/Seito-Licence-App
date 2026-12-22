@@ -17,6 +17,7 @@
          明文 HTTP 已按域名白名单收窄（res/xml/network_security_config.xml，
          仅开发服务器/模拟器回环），其余域名一律强制 TLS -->
     <application
+        android:enableOnBackInvokedCallback="true"
         android:networkSecurityConfig="@xml/network_security_config"
         android:label="Seito Licence"
         android:name="${applicationName}"

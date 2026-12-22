@@ -198,6 +198,7 @@
   "arrivalConfirm": "Confirm arrival",
   "arrivalImHere": "I'm Here",
   "arrivalCancelArrive": "Cancel arrival",
+  "arrivalCancelArriveMessage": "Cancel your on-site check-in and return to en-route?",
   "arrivalOutOfFence": "Currently outside the 100m range",
   "arrivalDistance": "Currently {m}m from the shop",
   "@arrivalDistance": {
@@ -230,8 +231,15 @@
   "shopWarrantyLabourOnly": "Labour only",
   "shopHardwareEmpty": "No registered devices at this shop",
   "shopSnTitle": "Scan SN",
-  "shopSnHint": "Scan a Barcode / QR Code, or enter the SN manually",
+  "shopSnHint": "Scan a Barcode / QR Code, photo-scan or enter the SN manually",
+  "shopSnCameraUnavailable": "Camera unavailable — enter the SN manually below",
   "shopSnInputHint": "Enter SN, e.g. XD7R005035",
+  "shopSnRescan": "Rescan",
+  "shopSnScanBarcode": "Scan barcode",
+  "shopSnTapToScan": "Tap \"Scan barcode\" and aim at the label",
+  "shopSnPhotoScan": "Photo scan",
+  "shopSnPhotoRecognizing": "Recognizing…",
+  "shopSnPhotoNotDetected": "Barcode not detected — move closer or enter the SN manually",
   "shopSnResults": "Recent repair records",
   "shopSnNotFound": "No repair records found for this SN",
   "shopRecordTitle": "Repair record",
@@ -267,6 +275,15 @@
     }
   },
   "shopPartsEmpty": "No matching parts",
+  "shopPartsCompatible": "Compatible parts",
+  "shopPartsModelFilter": "For model: {model}",
+  "@shopPartsModelFilter": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
   "shopStartRepair": "Start repair",
   "repairTitle": "Repair",
   "repairHardwareList": "Hardware under repair",
@@ -297,6 +314,7 @@
   "repairPhotoOnlyHint": "Photos only",
   "repairPhotoCamera": "Take photo",
   "repairPhotoGallery": "Pick from gallery",
+  "repairPhotoCloseHint": "Move closer — fill the viewfinder with the barcode",
   "repairPhotoDeleteTitle": "Delete this photo?",
   "repairPhotoDeleteMessage": "The photo will be removed from this item.",
   "repairPhotoDeleteConfirm": "Delete",
@@ -330,7 +348,10 @@
   "repairAddHwTitle": "Add hardware",
   "repairAddHwHint": "Take or pick a Barcode photo — SN is detected automatically",
   "repairAddHwSnDetected": "SN detected",
-  "repairAddHwNotDetected": "Barcode not detected — enter manually",
+  "repairAddHwNotDetected": "Barcode not detected — enter the SN manually",
+  "repairAddHwRecognizing": "Recognizing…",
+  "repairAddHwSnRequired": "Enter the SN",
+  "repairAddHwDuplicate": "This SN is already in the hardware list",
   "repairAddHwModelNo": "Model no.",
   "repairAddHwName": "Device name",
   "repairAddHwSn": "SN",

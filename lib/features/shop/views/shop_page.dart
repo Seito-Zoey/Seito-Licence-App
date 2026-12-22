@@ -8,6 +8,7 @@ import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../../today_jobs/domain/entities/job.dart';
 import '../bloc/shop_hardware_bloc.dart';
+import '../domain/entities/hardware.dart';
 import '../domain/repositories/shop_repository.dart';
 import '../widgets/hardware_card.dart';
 import '../../../shared/widgets/settings_menu_button.dart';
@@ -109,10 +110,9 @@ class _ShopView extends StatelessWidget {
                             itemCount: hardware.length,
                             itemBuilder: (context, i) => HardwareCard(
                               hardware: hardware[i],
-                              onTap: () => context.push(
-                                '/job/${job.jobId}/shop/sn',
-                                extra: hardware[i].sn,
-                              ),
+                              // PRD §4.1：点硬件可查看维修记录或合用零件
+                              onTap: () =>
+                                  _showHardwareActions(context, hardware[i]),
                             ),
                           ),
                 },
@@ -128,6 +128,55 @@ class _ShopView extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  /// PRD §4.1：点硬件卡片 → 底部面板二选一——維修記錄（P08 按 SN）
+  /// 或合用零件（P10 按型号，GET /models/{modelCode}/parts）。
+  void _showHardwareActions(BuildContext context, ShopHardware hw) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetCtx) {
+        final colors = sheetCtx.appColors;
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                hw.name,
+                style: TextStyle(
+                  color: colors.textPrimary,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                hw.modelNo,
+                style: TextStyle(color: colors.textSecondary, fontSize: 12),
+              ),
+              const SizedBox(height: Insets.sm),
+              ListTile(
+                leading: const Icon(Icons.history),
+                title: Text(sheetCtx.l10n.shopRecordViewRecords),
+                onTap: () {
+                  Navigator.of(sheetCtx).pop();
+                  context.push('/job/${job.jobId}/shop/sn', extra: hw);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.build_circle_outlined),
+                title: Text(sheetCtx.l10n.shopPartsCompatible),
+                onTap: () {
+                  Navigator.of(sheetCtx).pop();
+                  context.push('/job/${job.jobId}/shop/parts', extra: hw);
+                },
+              ),
+              const SizedBox(height: Insets.sm),
+            ],
+          ),
+        );
+      },
     );
   }
 }

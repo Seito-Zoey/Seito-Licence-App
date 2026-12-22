@@ -339,6 +339,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get arrivalCancelArrive => 'Cancel arrival';
 
   @override
+  String get arrivalCancelArriveMessage =>
+      'Cancel your on-site check-in and return to en-route?';
+
+  @override
   String get arrivalOutOfFence => 'Currently outside the 100m range';
 
   @override
@@ -400,10 +404,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shopSnTitle => 'Scan SN';
 
   @override
-  String get shopSnHint => 'Scan a Barcode / QR Code, or enter the SN manually';
+  String get shopSnHint =>
+      'Scan a Barcode / QR Code, photo-scan or enter the SN manually';
+
+  @override
+  String get shopSnCameraUnavailable =>
+      'Camera unavailable — enter the SN manually below';
 
   @override
   String get shopSnInputHint => 'Enter SN, e.g. XD7R005035';
+
+  @override
+  String get shopSnRescan => 'Rescan';
+
+  @override
+  String get shopSnScanBarcode => 'Scan barcode';
+
+  @override
+  String get shopSnTapToScan => 'Tap \"Scan barcode\" and aim at the label';
+
+  @override
+  String get shopSnPhotoScan => 'Photo scan';
+
+  @override
+  String get shopSnPhotoRecognizing => 'Recognizing…';
+
+  @override
+  String get shopSnPhotoNotDetected =>
+      'Barcode not detected — move closer or enter the SN manually';
 
   @override
   String get shopSnResults => 'Recent repair records';
@@ -471,6 +499,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shopPartsEmpty => 'No matching parts';
+
+  @override
+  String get shopPartsCompatible => 'Compatible parts';
+
+  @override
+  String shopPartsModelFilter(String model) {
+    return 'For model: $model';
+  }
 
   @override
   String get shopStartRepair => 'Start repair';
@@ -563,6 +599,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repairPhotoGallery => 'Pick from gallery';
 
   @override
+  String get repairPhotoCloseHint =>
+      'Move closer — fill the viewfinder with the barcode';
+
+  @override
   String get repairPhotoDeleteTitle => 'Delete this photo?';
 
   @override
@@ -646,7 +686,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repairAddHwSnDetected => 'SN detected';
 
   @override
-  String get repairAddHwNotDetected => 'Barcode not detected — enter manually';
+  String get repairAddHwNotDetected =>
+      'Barcode not detected — enter the SN manually';
+
+  @override
+  String get repairAddHwRecognizing => 'Recognizing…';
+
+  @override
+  String get repairAddHwSnRequired => 'Enter the SN';
+
+  @override
+  String get repairAddHwDuplicate => 'This SN is already in the hardware list';
 
   @override
   String get repairAddHwModelNo => 'Model no.';

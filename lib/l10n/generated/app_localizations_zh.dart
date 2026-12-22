@@ -320,6 +320,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get arrivalCancelArrive => '取消到達';
 
   @override
+  String get arrivalCancelArriveMessage => '確定取消到場？將退回前往中狀態。';
+
+  @override
   String get arrivalOutOfFence => '目前位於100米範圍外';
 
   @override
@@ -378,10 +381,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shopSnTitle => '掃描 SN';
 
   @override
-  String get shopSnHint => '掃描 Barcode / QR Code，或手動輸入 SN';
+  String get shopSnHint => '掃描 Barcode / QR Code，或拍照識別、手動輸入 SN';
+
+  @override
+  String get shopSnCameraUnavailable => '相機不可用，請改用下方手動輸入 SN';
 
   @override
   String get shopSnInputHint => '輸入 SN，例如 XD7R005035';
+
+  @override
+  String get shopSnRescan => '重掃';
+
+  @override
+  String get shopSnScanBarcode => '掃描條碼';
+
+  @override
+  String get shopSnTapToScan => '點「掃描條碼」對準標籤';
+
+  @override
+  String get shopSnPhotoScan => '拍照識別';
+
+  @override
+  String get shopSnPhotoRecognizing => '識別中…';
+
+  @override
+  String get shopSnPhotoNotDetected => '未能識別條碼，請湊近後再試或手動輸入';
 
   @override
   String get shopSnResults => '最近維修記錄';
@@ -449,6 +473,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shopPartsEmpty => '沒有符合的零件';
+
+  @override
+  String get shopPartsCompatible => '合用零件';
+
+  @override
+  String shopPartsModelFilter(String model) {
+    return '適用型號：$model';
+  }
 
   @override
   String get shopStartRepair => '開始維修';
@@ -535,10 +567,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get repairPhotoOnlyHint => '只支援相片';
 
   @override
-  String get repairPhotoCamera => '開相機拍攝';
+  String get repairPhotoCamera => '相機拍照';
 
   @override
-  String get repairPhotoGallery => '從相簿選擇';
+  String get repairPhotoGallery => '從相簿讀取';
+
+  @override
+  String get repairPhotoCloseHint => '請湊近條碼，讓條碼佔滿取景框';
 
   @override
   String get repairPhotoDeleteTitle => '確定刪除此相片？';
@@ -622,6 +657,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get repairAddHwNotDetected => '未能識別條碼，請手動輸入';
+
+  @override
+  String get repairAddHwRecognizing => '識別中…';
+
+  @override
+  String get repairAddHwSnRequired => '請輸入 SN';
+
+  @override
+  String get repairAddHwDuplicate => '此 SN 已在硬件清單中';
 
   @override
   String get repairAddHwModelNo => '設備型號';
@@ -1160,6 +1204,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get arrivalCancelArrive => '取消到达';
 
   @override
+  String get arrivalCancelArriveMessage => '确定取消到场？将退回前往中状态。';
+
+  @override
   String get arrivalOutOfFence => '目前位于100米范围外';
 
   @override
@@ -1218,10 +1265,31 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get shopSnTitle => '扫描 SN';
 
   @override
-  String get shopSnHint => '扫描 Barcode / QR Code，或手动输入 SN';
+  String get shopSnHint => '扫描 Barcode / QR Code，或拍照识别、手动输入 SN';
+
+  @override
+  String get shopSnCameraUnavailable => '相机不可用，请改用下方手动输入 SN';
 
   @override
   String get shopSnInputHint => '输入 SN，例如 XD7R005035';
+
+  @override
+  String get shopSnRescan => '重扫';
+
+  @override
+  String get shopSnScanBarcode => '扫描条码';
+
+  @override
+  String get shopSnTapToScan => '点「扫描条码」对准标签';
+
+  @override
+  String get shopSnPhotoScan => '拍照识别';
+
+  @override
+  String get shopSnPhotoRecognizing => '识别中…';
+
+  @override
+  String get shopSnPhotoNotDetected => '未能识别条码，请凑近后再试或手动输入';
 
   @override
   String get shopSnResults => '最近维修记录';
@@ -1289,6 +1357,14 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get shopPartsEmpty => '没有符合的零件';
+
+  @override
+  String get shopPartsCompatible => '合用零件';
+
+  @override
+  String shopPartsModelFilter(String model) {
+    return '适用型号：$model';
+  }
 
   @override
   String get shopStartRepair => '开始维修';
@@ -1375,10 +1451,13 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get repairPhotoOnlyHint => '仅支持照片';
 
   @override
-  String get repairPhotoCamera => '开相机拍摄';
+  String get repairPhotoCamera => '相机拍照';
 
   @override
-  String get repairPhotoGallery => '从相册选择';
+  String get repairPhotoGallery => '从相册读取';
+
+  @override
+  String get repairPhotoCloseHint => '请凑近条码，让条码占满取景框';
 
   @override
   String get repairPhotoDeleteTitle => '确定删除此照片？';
@@ -1462,6 +1541,15 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get repairAddHwNotDetected => '未能识别条码，请手动输入';
+
+  @override
+  String get repairAddHwRecognizing => '识别中…';
+
+  @override
+  String get repairAddHwSnRequired => '请输入 SN';
+
+  @override
+  String get repairAddHwDuplicate => '此 SN 已在硬件清单中';
 
   @override
   String get repairAddHwModelNo => '设备型号';
@@ -2000,6 +2088,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get arrivalCancelArrive => '取消到達';
 
   @override
+  String get arrivalCancelArriveMessage => '確定取消到場？將退回前往中狀態。';
+
+  @override
   String get arrivalOutOfFence => '目前位於100米範圍外';
 
   @override
@@ -2058,10 +2149,31 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get shopSnTitle => '掃描 SN';
 
   @override
-  String get shopSnHint => '掃描 Barcode / QR Code，或手動輸入 SN';
+  String get shopSnHint => '掃描 Barcode / QR Code，或拍照識別、手動輸入 SN';
+
+  @override
+  String get shopSnCameraUnavailable => '相機不可用，請改用下方手動輸入 SN';
 
   @override
   String get shopSnInputHint => '輸入 SN，例如 XD7R005035';
+
+  @override
+  String get shopSnRescan => '重掃';
+
+  @override
+  String get shopSnScanBarcode => '掃描條碼';
+
+  @override
+  String get shopSnTapToScan => '點「掃描條碼」對準標籤';
+
+  @override
+  String get shopSnPhotoScan => '拍照識別';
+
+  @override
+  String get shopSnPhotoRecognizing => '識別中…';
+
+  @override
+  String get shopSnPhotoNotDetected => '未能識別條碼，請湊近後再試或手動輸入';
 
   @override
   String get shopSnResults => '最近維修記錄';
@@ -2129,6 +2241,14 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get shopPartsEmpty => '沒有符合的零件';
+
+  @override
+  String get shopPartsCompatible => '合用零件';
+
+  @override
+  String shopPartsModelFilter(String model) {
+    return '適用型號：$model';
+  }
 
   @override
   String get shopStartRepair => '開始維修';
@@ -2215,10 +2335,13 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get repairPhotoOnlyHint => '只支援相片';
 
   @override
-  String get repairPhotoCamera => '開相機拍攝';
+  String get repairPhotoCamera => '相機拍照';
 
   @override
-  String get repairPhotoGallery => '從相簿選擇';
+  String get repairPhotoGallery => '從相簿讀取';
+
+  @override
+  String get repairPhotoCloseHint => '請湊近條碼，讓條碼佔滿取景框';
 
   @override
   String get repairPhotoDeleteTitle => '確定刪除此相片？';
@@ -2302,6 +2425,15 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get repairAddHwNotDetected => '未能識別條碼，請手動輸入';
+
+  @override
+  String get repairAddHwRecognizing => '識別中…';
+
+  @override
+  String get repairAddHwSnRequired => '請輸入 SN';
+
+  @override
+  String get repairAddHwDuplicate => '此 SN 已在硬件清單中';
 
   @override
   String get repairAddHwModelNo => '設備型號';

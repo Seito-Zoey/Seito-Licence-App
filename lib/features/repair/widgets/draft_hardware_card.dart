@@ -20,7 +20,7 @@ class DraftHardwareCard extends StatelessWidget {
     final colors = context.appColors;
     final thumb = hardware.photos[PhotoCategory.machine]?.firstOrNull;
     return Card(
-      margin: const EdgeInsets.symmetric(vertical: Insets.xs),
+      margin: const EdgeInsets.only(bottom: Insets.xs),
       child: InkWell(
         borderRadius: BorderRadius.circular(Radii.md),
         onTap: onTap,

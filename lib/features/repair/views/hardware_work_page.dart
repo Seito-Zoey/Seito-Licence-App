@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../shared/widgets/failure_snack_bar.dart';
 import '../../../shared/l10n/l10n_x.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../../shop/domain/entities/hardware.dart';
@@ -154,9 +155,9 @@ class _WorkBody extends StatelessWidget {
     final bloc = context.read<RepairDraftBloc>();
     bloc.add(RepairHardwareFinishRequested(hardware.localId));
     // 等该事件处理产出的首个 Ready：finished=true → 返回清单
-    final next = await bloc.stream.firstWhere(
-      (s) => s is RepairDraftReady,
-    ).timeout(const Duration(seconds: 5), onTimeout: () => bloc.state);
+    final next = await bloc.stream
+        .firstWhere((s) => s is RepairDraftReady)
+        .timeout(const Duration(seconds: 5), onTimeout: () => bloc.state);
     if (!context.mounted || next is! RepairDraftReady) return;
     final finished = next.draft.hardwares.any(
       (h) => h.localId == hardware.localId && h.finished,
@@ -251,7 +252,7 @@ class _PhotoCard extends StatelessWidget {
                       child: _PhotoThumb(
                         photo: photos[i],
                         index: i + 1,
-                        onLongPress: () => _confirmDelete(context, photos[i]),
+                        onDelete: () => _confirmDelete(context, photos[i]),
                       ),
                     ),
                   _AddPhotoTile(onTap: () => _pickPhoto(context, category)),
@@ -275,8 +276,15 @@ class _PhotoCard extends StatelessWidget {
         title: Text(dialogContext.l10n.repairPhotoAddTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(dialogContext.l10n.repairPhotoOnlyHint),
+            Text(
+              dialogContext.l10n.repairPhotoOnlyHint,
+              style: TextStyle(
+                color: dialogContext.appColors.textSecondary,
+                fontSize: 12,
+              ),
+            ),
             const SizedBox(height: Insets.md),
             SizedBox(
               width: double.infinity,
@@ -410,34 +418,65 @@ class _NoteEditorState extends State<_NoteEditor> {
   }
 }
 
-/// PRD P15-16：缩图带编号 1,2...；长按弹删除确认。
+/// PRD P15-16：缩图带编号 1,2...；长按弹删除确认（PRD），
+/// 右上角 × 徽标直达同一确认窗——长按不可发现。
 class _PhotoThumb extends StatelessWidget {
   const _PhotoThumb({
     required this.photo,
     required this.index,
-    required this.onLongPress,
+    required this.onDelete,
   });
 
   final DraftPhoto photo;
   final int index;
-  final VoidCallback onLongPress;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return GestureDetector(
-      onLongPress: onLongPress,
+      onLongPress: onDelete,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(Radii.sm),
-            child: Image.file(
-              File(photo.localPath),
-              width: 72,
-              height: 72,
-              fit: BoxFit.cover,
-            ),
+          Stack(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(Radii.sm),
+                child: Image.file(
+                  File(photo.localPath),
+                  width: 72,
+                  height: 72,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              Positioned(
+                top: 2,
+                right: 2,
+                // 徽标视觉 18px，Padding 扩触控区到 32（<44dp 指引的下限妥协，
+                // 再大就遮到缩图主体）；opaque 让空白区也可点
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onDelete,
+                  child: Padding(
+                    padding: const EdgeInsets.all(7),
+                    child: Container(
+                      width: 18,
+                      height: 18,
+                      decoration: BoxDecoration(
+                        color: colors.danger,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.close,
+                        size: 12,
+                        color: AppPalette.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 2),
           Text(
@@ -605,7 +644,7 @@ class _LendsTab extends StatelessWidget {
         else
           for (final l in hardware.lends)
             Card(
-              margin: const EdgeInsets.symmetric(vertical: Insets.xs),
+              margin: const EdgeInsets.only(bottom: Insets.xs),
               child: ListTile(
                 title: Text(
                   '${context.l10n.repairLendLentAt}: '
@@ -641,7 +680,7 @@ class _LendsTab extends StatelessWidget {
         const SizedBox(height: Insets.sm),
         for (final p in hardware.parts)
           Card(
-            margin: const EdgeInsets.symmetric(vertical: Insets.xs),
+            margin: const EdgeInsets.only(bottom: Insets.xs),
             child: ListTile(
               dense: true,
               title: Text(

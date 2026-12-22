@@ -28,7 +28,7 @@
 | 地图 | google_maps_flutter + amap_flutter_map | 双通道，见 §6 |
 | 定位 | geolocator | 位置流 + 精度，支撑 100m 围栏 |
 | 推送 | firebase_messaging + 厂商通道（预留） | 见 §7 |
-| 相机/扫码 | image_picker + mobile_scanner + flutter_image_compress | 拍照四类、扫 SN/Barcode、上传前压缩 |
+| 相机/扫码 | image_picker + flutter_zxing(zxing-cpp) + google_mlkit_text_recognition + flutter_image_compress | 拍照四类、扫 SN/Barcode（含反相铭牌）、SN 明文 OCR、上传前压缩 |
 | 签名/QR/分享 | signature + qr_flutter + share_plus + url_launcher | P21/P23 |
 | 后端 | **NestJS + TypeScript**（Node 22 LTS，新建独立服务） | 与 Tomcat 并存，直连 PG；契约先行可换语言 |
 | 测试 | bloc_test + mocktail + bloc_lint + fake_async | TDD，迁移表穷举 |

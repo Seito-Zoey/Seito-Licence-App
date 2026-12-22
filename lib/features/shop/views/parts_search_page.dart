@@ -9,27 +9,37 @@ import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../../../shared/widgets/settings_menu_button.dart';
 import '../../../shared/widgets/app_back_button.dart';
+import '../../../shared/widgets/underline_text_field.dart';
 import '../bloc/parts_search_bloc.dart';
+import '../domain/entities/hardware.dart';
 import '../domain/entities/part.dart';
 import '../domain/repositories/shop_repository.dart';
+import '../widgets/hardware_context_line.dart';
 
 /// P10：零件搜索——中英文名模糊匹配，结果按最少存量升序。
+/// `hardware` 非空 → 该型号合用零件（P07 硬件卡「合用零件」入口）：
+/// 变列表页形态（无搜索栏，页首展示名称+型号+SN）。
 class PartsSearchPage extends StatelessWidget {
-  const PartsSearchPage({super.key});
+  const PartsSearchPage({super.key, this.hardware});
+
+  final ShopHardware? hardware;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) =>
-          PartsSearchBloc(shopRepository: context.read<ShopRepository>())
-            ..add(const PartsSearchStarted()),
-      child: const _PartsSearchView(),
+      create: (context) => PartsSearchBloc(
+        shopRepository: context.read<ShopRepository>(),
+        modelCode: hardware?.modelNo,
+      )..add(const PartsSearchStarted()),
+      child: _PartsSearchView(hardware: hardware),
     );
   }
 }
 
 class _PartsSearchView extends StatefulWidget {
-  const _PartsSearchView();
+  const _PartsSearchView({this.hardware});
+
+  final ShopHardware? hardware;
 
   @override
   State<_PartsSearchView> createState() => _PartsSearchViewState();
@@ -49,24 +59,34 @@ class _PartsSearchViewState extends State<_PartsSearchView> {
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(),
-        title: Text(context.l10n.shopPartsTitle),
+        // 硬件卡「合用零件」进入 = 列表语义；零件入口进入 = 搜索语义
+        title: Text(
+          widget.hardware == null
+              ? context.l10n.shopPartsTitle
+              : context.l10n.shopPartsCompatible,
+        ),
         actions: const [SettingsMenuButton()],
       ),
       body: SafeArea(
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.all(Insets.md),
-              child: TextField(
-                autofocus: true,
-                decoration: InputDecoration(
-                  hintText: context.l10n.shopPartsHint,
-                  prefixIcon: const Icon(Icons.search),
-                  isDense: true,
-                ),
-                onChanged: (q) =>
-                    context.read<PartsSearchBloc>().add(PartsQueryChanged(q)),
+              padding: const EdgeInsets.symmetric(
+                horizontal: Insets.lg,
+                vertical: Insets.md,
               ),
+              // 硬件卡进入：硬件是上下文不是搜索条件——只读展示，
+              // 隐藏搜索栏（同 P08 记录模式的处理）
+              child: widget.hardware == null
+                  ? UnderlineTextField(
+                      icon: Icons.search,
+                      autofocus: true,
+                      hintText: context.l10n.shopPartsHint,
+                      onChanged: (q) => context.read<PartsSearchBloc>().add(
+                        PartsQueryChanged(q),
+                      ),
+                    )
+                  : HardwareContextLine(hardware: widget.hardware!),
             ),
             Expanded(
               // 新一批搜索结果（parts 实例变了）→ 重置分页

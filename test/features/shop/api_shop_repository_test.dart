@@ -69,6 +69,18 @@ void main() {
     expect(api.lastQuery, {'sort': 'min_stock_desc'});
   });
 
+  test('modelCode 限定 → 走 /models/{code}/parts 合用零件端点', () async {
+    final api = _FakeApi();
+    final parts = await ApiShopRepository(
+      api,
+      InMemoryCompletedRecordsStore(),
+    ).searchParts('head', modelCode: 'PP-9755W');
+
+    expect(api.lastPath, '/models/PP-9755W/parts');
+    expect(api.lastQuery, {'kw': 'head', 'sort': 'min_stock_desc'});
+    expect(parts.single.partNo, 'PART-001');
+  });
+
   test('fetchShopHardware 调 /shops/{code}/hardware 并映射 rich payload', () async {
     final api = _FakeApi(
       hardwarePayload: {
