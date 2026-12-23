@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -105,6 +104,8 @@ class _MapArea extends StatelessWidget {
           region: job.region,
           shopLat: job.shopLat!,
           shopLng: job.shopLng!,
+          shopName: job.shopName,
+          shopAddress: job.shopAddress,
           userLat: located?.position.lat,
           userLng: located?.position.lng,
         );
@@ -121,7 +122,7 @@ class _FencePanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 门店坐标服务端暂不维护（固定 null）：降级为免距离校验模式——
+    // 门店无坐标（门店无地址/geocode 失败）：降级为免距离校验模式——
     // 不挂 GeofenceCubit，「我已到場」常驻可用，确认时现取定位
     if (job.shopLat == null || job.shopLng == null) {
       return _buildNoFence(context);
@@ -134,12 +135,12 @@ class _FencePanel extends StatelessWidget {
         // Checking（一人一单预检）与 Submitting 都算 busy：禁用 + spinner
         final busy =
             arrival is ArrivalChecking || arrival is ArrivalSubmitting;
-        // TODO(location): debug 包跳过围栏限制，便于模拟器联调；release 保持原逻辑
         // ArrivalFailure 也可重试（失败 SnackBar 后按钮不能变死）
         final canConfirm =
             !arrived &&
             (arrival is ArrivalReady || arrival is ArrivalFailure) &&
-            (kDebugMode || (located != null && located.withinFence));
+            located != null &&
+            located.withinFence;
 
         return Padding(
           padding: const EdgeInsets.all(Insets.lg),
@@ -152,8 +153,13 @@ class _FencePanel extends StatelessWidget {
                 // 到场后主操作是进店铺；取消到場为弱化次操作，
                 // 弹确认窗防误触（已到场状态由 _StatusLine 展示）
                 FilledButton(
-                  onPressed: () =>
-                      context.push('/job/${job.jobId}/shop', extra: job),
+                  // pushReplacement：到店页使命已完成，整页销毁——
+                  // 地图 platform view / GeofenceCubit 定位轮询一并停掉，
+                  // 进店后不再空耗渲染与定位；要回到场页从工单详情重进
+                  onPressed: () => context.pushReplacement(
+                    '/job/${job.jobId}/shop',
+                    extra: job,
+                  ),
                   child: Text(context.l10n.arrivalEnterShop),
                 ),
                 const SizedBox(height: Insets.sm),
@@ -187,15 +193,6 @@ class _FencePanel extends StatelessWidget {
                         )
                       : Text(context.l10n.arrivalImHere),
                 ),
-              if (kDebugMode && !arrived) ...[
-                const SizedBox(height: Insets.sm),
-                TextButton.icon(
-                  onPressed: () =>
-                      context.read<GeofenceCubit>().debugSimulate(),
-                  icon: const Icon(Icons.my_location, size: 16),
-                  label: const Text('模擬到店 (debug)'),
-                ),
-              ],
             ],
           ),
         );
@@ -215,8 +212,10 @@ class _FencePanel extends StatelessWidget {
         children: [
           if (arrived) ...[
             FilledButton(
-              onPressed: () =>
-                  context.push('/job/${job.jobId}/shop', extra: job),
+              onPressed: () => context.pushReplacement(
+                '/job/${job.jobId}/shop',
+                extra: job,
+              ),
               child: Text(context.l10n.arrivalEnterShop),
             ),
             const SizedBox(height: Insets.sm),

@@ -23,7 +23,7 @@ class _FakePositionSource implements PositionSource {
   _FakePositionSource(this.stream);
   final Stream<DevicePosition> stream;
   @override
-  Stream<DevicePosition> watch() => stream;
+  Stream<DevicePosition> watch({bool coarse = false}) => stream;
 }
 
 const _shopLat = 22.2988;

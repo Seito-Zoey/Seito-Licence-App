@@ -155,6 +155,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorNotImplemented => '此功能暫未開放。';
 
   @override
+  String get amapPrivacyTitle => '位置資訊授權';
+
+  @override
+  String get amapPrivacyBody =>
+      '為提供工單距離計算與到店圍欄校驗，本應用會使用高德定位 SDK 獲取您的裝置位置資訊。\n\n點擊「確定」即表示您已閱讀並同意高德《隱私權政策》，授權收集位置資訊；點擊「取消」則本次僅使用系統定位。';
+
+  @override
   String get errorNoEmailBound => '此員工未綁定電郵，請聯絡管理員。';
 
   @override
@@ -354,6 +361,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mapUnavailable => '地圖暫不可用';
+
+  @override
+  String get mapMarkerShop => '店舖';
+
+  @override
+  String get mapMarkerMe => '我的位置';
 
   @override
   String get arrivalOpenSettings => '去設定';
@@ -1050,6 +1063,13 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get errorNotImplemented => '此功能暂未开放。';
 
   @override
+  String get amapPrivacyTitle => '位置信息授权';
+
+  @override
+  String get amapPrivacyBody =>
+      '为提供工单距离计算与到店围栏校验，本应用会使用高德定位 SDK 获取您的设备位置信息。\n\n点击「确定」即表示您已阅读并同意高德《隐私权政策》，授权收集位置信息；点击「取消」则本次仅使用系统定位。';
+
+  @override
   String get errorNoEmailBound => '此员工未绑定邮箱，请联系管理员。';
 
   @override
@@ -1249,6 +1269,12 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get mapUnavailable => '地图暂不可用';
+
+  @override
+  String get mapMarkerShop => '店铺';
+
+  @override
+  String get mapMarkerMe => '我的位置';
 
   @override
   String get arrivalOpenSettings => '去设置';
@@ -1945,6 +1971,13 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get errorNotImplemented => '此功能暫未開放。';
 
   @override
+  String get amapPrivacyTitle => '位置資訊授權';
+
+  @override
+  String get amapPrivacyBody =>
+      '為提供工單距離計算與到店圍欄校驗，本應用會使用高德定位 SDK 獲取您的裝置位置資訊。\n\n點擊「確定」即表示您已閱讀並同意高德《隱私權政策》，授權收集位置資訊；點擊「取消」則本次僅使用系統定位。';
+
+  @override
   String get errorNoEmailBound => '此員工未綁定電郵，請聯絡管理員。';
 
   @override
@@ -2144,6 +2177,12 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get mapUnavailable => '地圖暫不可用';
+
+  @override
+  String get mapMarkerShop => '店舖';
+
+  @override
+  String get mapMarkerMe => '我的位置';
 
   @override
   String get arrivalOpenSettings => '去設定';

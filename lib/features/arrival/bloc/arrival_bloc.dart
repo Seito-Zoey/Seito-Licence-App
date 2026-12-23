@@ -54,7 +54,7 @@ class ArrivalBloc extends Bloc<ArrivalEvent, ArrivalState> {
     emit(ArrivalChecking(_job));
     try {
       final position = event.position ?? await _tryPosition();
-      // 门店坐标服务端暂不维护（guide §7.2 lat/lng 固定 null）：
+      // 门店坐标由页面进入时经 /shops/{code}/location 补齐（§7.2.1）；
       // 无坐标可校验时跳过围栏判定，仅记录到场位置（服务端同样只记录不校验）
       final hasShopCoords = _job.shopLat != null && _job.shopLng != null;
       if (!hasShopCoords) {

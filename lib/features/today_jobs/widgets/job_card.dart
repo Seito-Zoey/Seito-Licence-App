@@ -106,16 +106,6 @@ class JobCard extends StatelessWidget {
                             fontSize: 13,
                           ),
                         ),
-                        const SizedBox(height: Insets.xs),
-                        Text(
-                          context.l10n.jobCreatedAt(
-                            DateFormat('HH:mm').format(job.createdAt),
-                          ),
-                          style: TextStyle(
-                            color: colors.textSecondary,
-                            fontSize: 12,
-                          ),
-                        ),
                       ],
                     ),
                   ),
@@ -140,14 +130,18 @@ class JobCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: Insets.sm),
+              const SizedBox(height: Insets.xs),
               Row(
                 children: [
                   Expanded(
                     child: Text(
-                      '${context.l10n.jobExpectedArrive} $expectedText'
-                          .trimRight(),
-                      style: TextStyle(color: colors.textRegular, fontSize: 13),
+                      context.l10n.jobCreatedAt(
+                        DateFormat('HH:mm').format(job.createdAt),
+                      ),
+                      style: TextStyle(
+                        color: colors.textSecondary,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                   if (job.myStatus == JobStatus.enRoute)
@@ -162,14 +156,27 @@ class JobCard extends StatelessWidget {
                       color: colors.success,
                       icon: Icons.check_circle,
                     ),
-                  Text(
-                    _distance(context),
-                    style: TextStyle(
-                      color: colors.textRegular,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
+                ],
+              ),
+              const SizedBox(height: Insets.sm),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${context.l10n.jobExpectedArrive} $expectedText'
+                          .trimRight(),
+                      style: TextStyle(color: colors.textRegular, fontSize: 13),
                     ),
                   ),
+                  if (_distance(context).isNotEmpty)
+                    Text(
+                      _distance(context),
+                      style: TextStyle(
+                        color: colors.textRegular,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                 ],
               ),
             ],
@@ -222,23 +229,20 @@ class _StatusTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: Insets.sm),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: color),
-          const SizedBox(width: Insets.xs),
-          Text(
-            label,
-            style: TextStyle(
-              color: color,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: color),
+        const SizedBox(width: Insets.xs),
+        Text(
+          label,
+          style: TextStyle(
+            color: color,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

@@ -60,6 +60,14 @@ dependencies:
   socket_io_client: ^3.1.6
   google_mlkit_text_recognition: ^0.16.0
   flutter_zxing: 4.1.0
+  amap_flutter_location: ^3.0.0
+  # vendored：官方 3.0.0 用 v1 embedding 旧 API（FlutterMain/PluginRegistry），
+  # third_party 里已打补丁适配 v2
+  amap_flutter_map:
+    path: third_party/amap_flutter_map
+  # 同上：官方版用已移除的 dart:ui hashValues，vendor 后改为 Object.hash
+  amap_flutter_base:
+    path: third_party/amap_flutter_base
 
 dev_dependencies:
   flutter_test:

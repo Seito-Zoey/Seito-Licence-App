@@ -4,16 +4,24 @@ import 'package:seito_licence_app/features/shop/data/stores/in_memory_completed_
 import 'package:seito_licence_app/features/shop/domain/entities/hardware.dart';
 import 'package:seito_licence_app/features/shop/domain/entities/repair_record.dart';
 import 'package:seito_licence_app/shared/error/failure.dart';
+import 'package:seito_licence_app/shared/geo/geo_utils.dart';
 import 'package:seito_licence_app/shared/network/api_client.dart';
 import 'package:seito_licence_app/shared/network/api_exception.dart';
 
 class _FakeApi extends ApiClient {
-  _FakeApi({this.hardwarePayload, this.snPayload, this.snError})
-    : super(tokenProvider: () async => null);
+  _FakeApi({
+    this.hardwarePayload,
+    this.snPayload,
+    this.snError,
+    this.locationPayload,
+    this.locationError,
+  }) : super(tokenProvider: () async => null);
 
   final Map<String, dynamic>? hardwarePayload;
   Map<String, dynamic>? snPayload;
   final ApiException? snError;
+  final Map<String, dynamic>? locationPayload;
+  final ApiException? locationError;
 
   Map<String, dynamic>? lastQuery;
   String? lastPath;
@@ -22,6 +30,10 @@ class _FakeApi extends ApiClient {
   Future<Object?> get(String path, {Map<String, dynamic>? query}) async {
     lastPath = path;
     lastQuery = query;
+    if (path.endsWith('/location')) {
+      if (locationError != null) throw locationError!;
+      return locationPayload ?? {'lat': null, 'lng': null};
+    }
     if (path.startsWith('/hardware/')) {
       if (snError != null) throw snError!;
       return snPayload ?? {'records': []};
@@ -73,21 +85,24 @@ void main() {
     expect(api.lastQuery, {'sort': 'min_stock_desc'});
   });
 
-  test('modelCode 限定 → /parts 带 modelCode 参数（/models/{code}/parts 已删）', () async {
-    final api = _FakeApi();
-    final parts = await ApiShopRepository(
-      api,
-      InMemoryCompletedRecordsStore(),
-    ).searchParts('head', modelCode: 'PP-9755W');
+  test(
+    'modelCode 限定 → /parts 带 modelCode 参数（/models/{code}/parts 已删）',
+    () async {
+      final api = _FakeApi();
+      final parts = await ApiShopRepository(
+        api,
+        InMemoryCompletedRecordsStore(),
+      ).searchParts('head', modelCode: 'PP-9755W');
 
-    expect(api.lastPath, '/parts');
-    expect(api.lastQuery, {
-      'kw': 'head',
-      'modelCode': 'PP-9755W',
-      'sort': 'min_stock_desc',
-    });
-    expect(parts.single.partNo, 'PART-001');
-  });
+      expect(api.lastPath, '/parts');
+      expect(api.lastQuery, {
+        'kw': 'head',
+        'modelCode': 'PP-9755W',
+        'sort': 'min_stock_desc',
+      });
+      expect(parts.single.partNo, 'PART-001');
+    },
+  );
 
   test('fetchShopHardware 调 /shops/{code}/hardware 并映射 rich payload', () async {
     final api = _FakeApi(
@@ -201,7 +216,12 @@ void main() {
     final api = _FakeApi(
       snPayload: {
         'records': [
-          {'srNo': 'SR300001', 'sn': 'SN1', 'repairedAt': '2026-12-10T03:20:00.000Z', 'problem': 'p'},
+          {
+            'srNo': 'SR300001',
+            'sn': 'SN1',
+            'repairedAt': '2026-12-10T03:20:00.000Z',
+            'problem': 'p',
+          },
         ],
       },
     );
@@ -221,6 +241,65 @@ void main() {
     expect(await repo.fetchRecordsBySn('NOPE'), isEmpty);
   });
 
+  test('fetchShopLocation 调 /shops/{code}/location，GCJ-02 转回 WGS-84', () async {
+    // GCJ-02 坐标回转 WGS-84：与真值的差应在几米内（围栏 100m 场景可忽略）
+    const wLat = 23.121108, wLng = 113.405504;
+    final g = GeoUtils.wgs84ToGcj02(wLat, wLng);
+    final api = _FakeApi(
+      locationPayload: {
+        'shopCode': 'S93001',
+        'lat': g.$1,
+        'lng': g.$2,
+        'coordSystem': 'GCJ02',
+        'accuracy': '兴趣点',
+      },
+    );
+    final repo = ApiShopRepository(api, InMemoryCompletedRecordsStore());
+
+    final loc = await repo.fetchShopLocation('S93001');
+
+    expect(api.lastPath, '/shops/S93001/location');
+    expect(loc!.hasCoords, isTrue);
+    expect(
+      GeoUtils.haversineMeters(wLat, wLng, loc.lat!, loc.lng!),
+      lessThan(10),
+    );
+    expect(loc.accuracy, '兴趣点');
+  });
+
+  test('fetchShopLocation：WGS84 坐标原样返回，geocode 失败回 null 坐标', () async {
+    final api = _FakeApi(
+      locationPayload: {
+        'lat': 22.2988,
+        'lng': 114.1722,
+        'coordSystem': 'WGS84',
+      },
+    );
+    final repo = ApiShopRepository(api, InMemoryCompletedRecordsStore());
+
+    final loc = await repo.fetchShopLocation('S1');
+    expect(loc!.lat, 22.2988);
+    expect(loc.lng, 114.1722);
+
+    // 无 payload 时 fake 回 {lat:null,lng:null}（geocode 失败形态）
+    final empty = await ApiShopRepository(
+      _FakeApi(),
+      InMemoryCompletedRecordsStore(),
+    ).fetchShopLocation('S2');
+    expect(empty!.hasCoords, isFalse);
+  });
+
+  test('fetchShopLocation：404107 门店不存在归一为 null', () async {
+    final repo = ApiShopRepository(
+      _FakeApi(
+        locationError: const ApiException(Failure(FailureCode.notFound)),
+      ),
+      InMemoryCompletedRecordsStore(),
+    );
+
+    expect(await repo.fetchShopLocation('NOPE'), isNull);
+  });
+
   test('本地已提交记录排在远端记录之前', () async {
     final store = InMemoryCompletedRecordsStore();
     store.addAll('SH001', [
@@ -236,7 +315,11 @@ void main() {
       _FakeApi(
         snPayload: {
           'records': [
-            {'srNo': 'SR300001', 'sn': 'SN1', 'repairedAt': '2026-12-10T03:20:00.000Z'},
+            {
+              'srNo': 'SR300001',
+              'sn': 'SN1',
+              'repairedAt': '2026-12-10T03:20:00.000Z',
+            },
           ],
         },
       ),

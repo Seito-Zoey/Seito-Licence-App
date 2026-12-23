@@ -21,7 +21,7 @@ class _FakePositionSource implements PositionSource {
   Object? error;
 
   @override
-  Stream<DevicePosition> watch() => const Stream.empty();
+  Stream<DevicePosition> watch({bool coarse = false}) => const Stream.empty();
 
   @override
   Future<DevicePosition?> lastKnown() async => position;

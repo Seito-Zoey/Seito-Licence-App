@@ -6,12 +6,11 @@ import 'package:intl/intl.dart';
 
 import '../../../shared/geo/geo_utils.dart';
 import '../../../shared/l10n/l10n_x.dart';
-import '../../../shared/logging/app_logger.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../../../shared/widgets/confirm_dialog_actions.dart';
+import '../../arrival/bloc/device_position_cubit.dart';
 import '../../arrival/domain/entities/device_position.dart';
-import '../../arrival/domain/repositories/position_source.dart';
 import '../domain/entities/job.dart';
 import '../domain/entities/job_stats.dart';
 import '../domain/entities/job_status.dart';
@@ -52,55 +51,26 @@ enum _ListFilter { all, pending, completed }
 
 class _TodayJobsViewState extends State<TodayJobsView> {
   _ListFilter _filter = _ListFilter.all;
-  DevicePosition? _devicePos;
-  bool _posLoading = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // 拿到位置前允许重试（首次权限被拒/超时后，依赖变化时自动再试）
-    if (_posLoading || _devicePos != null) return;
-    unawaited(_loadDevicePos());
+    // 常驻粗粒度定位由 DevicePositionCubit 托管（幂等启动）；
+    // lastKnown 先出值，之后移动 ≥50m 自动刷新卡片距离
+    context.read<DevicePositionCubit>().ensureStarted();
   }
 
-  /// 「距離」两段式取位：先用系统缓存秒出（不弹权限框），再静默取一次新 fix 刷新。
-  /// PRD 把距離列为卡片固定字段，首页申请一次定位权限属合理场景；
-  /// 被拒/超时则保留缓存值或留空，不影响列表。
-  Future<void> _loadDevicePos() async {
-    if (_posLoading) return;
-    _posLoading = true;
-    try {
-      final source = context.read<PositionSource>();
-      final logger = context.read<AppLogger>();
-      logger.info('jobs.position_begin');
-      try {
-        final last = await source.lastKnown();
-        if (mounted && last != null) setState(() => _devicePos = last);
-      } on Object catch (e) {
-        logger.warn('jobs.lastKnown_failed', {'error': '$e'});
-      }
-      try {
-        // 外层兜底超时 90s：覆盖权限弹框用户操作 + 分通道兜底链（最坏 ~31s）
-        final pos = await source.current().timeout(const Duration(seconds: 90));
-        if (mounted) setState(() => _devicePos = pos);
-        logger.info('jobs.position_ok', {'accuracyM': pos.accuracyM});
-      } on Object catch (e) {
-        logger.warn('jobs.position_failed', {'error': '$e'});
-      }
-    } on Object catch (e) {
-      debugPrint('[jobs.position_failed] read provider failed: $e');
-    } finally {
-      _posLoading = false;
-    }
-  }
-
-  int? _distanceFor(Job job) {
-    if (job.distanceMeters != null) return job.distanceMeters;
-    final pos = _devicePos;
+  int? _distanceFor(Job job, DevicePosition? pos) {
+    // 有实时定位优先现算——payload 里的 distanceMeters 是拉单时的服务端快照
     final lat = job.shopLat;
     final lng = job.shopLng;
-    if (pos == null || lat == null || lng == null) return null;
-    return GeoUtils.haversineMeters(pos.lat, pos.lng, lat, lng).round();
+    if (pos != null && lat != null && lng != null) {
+      // 坐标未过 /location 校验（载荷可能是 GCJ-02，错 ~600m）：先留空，
+      // 等仓库回写 verified 坐标后一次出真值，避免错值闪动
+      if (!job.shopCoordsVerified && job.shopCode != null) return null;
+      return GeoUtils.haversineMeters(pos.lat, pos.lng, lat, lng).round();
+    }
+    return job.distanceMeters;
   }
 
   bool _visible(Job job) => switch (_filter) {
@@ -112,6 +82,7 @@ class _TodayJobsViewState extends State<TodayJobsView> {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final devicePos = context.watch<DevicePositionCubit>().state;
     final localeName = Localizations.localeOf(context).toString();
     final date = DateFormat(
       context.l10n.todayJobsDateFmt,
@@ -137,8 +108,8 @@ class _TodayJobsViewState extends State<TodayJobsView> {
           Expanded(
             child: RefreshIndicator(
               onRefresh: () async {
-                // 人员可能已移动，下拉顺带更新定位（距离按当前位置算）
-                unawaited(_loadDevicePos());
+                // 人员可能已移动，下拉顺带强制取一次新 fix
+                unawaited(context.read<DevicePositionCubit>().refresh());
                 await widget.onRefresh();
               },
               child: ListView(
@@ -245,7 +216,7 @@ class _TodayJobsViewState extends State<TodayJobsView> {
                     for (final job in widget.jobs.where(_visible)) ...[
                       JobCard(
                         job: job,
-                        distanceMeters: _distanceFor(job),
+                        distanceMeters: _distanceFor(job, devicePos),
                         onTap: () => widget.onJobTap(job),
                       ),
                       const SizedBox(height: Insets.md),

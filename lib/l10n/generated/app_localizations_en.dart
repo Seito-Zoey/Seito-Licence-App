@@ -164,6 +164,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorNotImplemented => 'This feature is not available yet.';
 
   @override
+  String get amapPrivacyTitle => 'Location Authorization';
+
+  @override
+  String get amapPrivacyBody =>
+      'To provide job distance calculation and on-site geofence checks, this app uses the AMap (AutoNavi) Location SDK to obtain your device location.\n\nTap OK to agree to the AMap Privacy Policy and authorize location collection; tap Cancel to use system location only.';
+
+  @override
   String get errorNoEmailBound =>
       'This staff account has no bound email. Please contact your administrator.';
 
@@ -376,6 +383,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mapUnavailable => 'Map unavailable';
+
+  @override
+  String get mapMarkerShop => 'Shop';
+
+  @override
+  String get mapMarkerMe => 'My location';
 
   @override
   String get arrivalOpenSettings => 'Open settings';

@@ -1,9 +1,11 @@
 import '../../../../shared/error/failure.dart';
+import '../../../../shared/geo/geo_utils.dart';
 import '../../../../shared/network/api_client.dart';
 import '../../../../shared/network/api_exception.dart';
 import '../../domain/entities/hardware.dart';
 import '../../domain/entities/part.dart';
 import '../../domain/entities/repair_record.dart';
+import '../../domain/entities/shop_location.dart';
 import '../../domain/repositories/completed_records_store.dart';
 import '../../domain/repositories/shop_repository.dart';
 
@@ -184,4 +186,48 @@ class ApiShopRepository implements ShopRepository {
     minStock: (json['minStock'] as num?)?.toInt() ?? 0,
     price: (json['price'] as num?)?.toDouble() ?? 0,
   );
+
+  /// 门店坐标会话级缓存（含 null 结果）+ 并发去重：列表/详情/围栏
+  /// 多处消费同一 shopCode，只打一次 /location。
+  final _locCache = <String, ShopLocation?>{};
+  final _locInflight = <String, Future<ShopLocation?>>{};
+
+  /// P05/P06 店舖坐标（§7.2.1）：404107 归一 null；
+  /// GCJ-02 转回 WGS-84 供围栏/距离（WGS-84 域）计算。
+  @override
+  Future<ShopLocation?> fetchShopLocation(String shopCode) {
+    if (_locCache.containsKey(shopCode)) {
+      return Future.value(_locCache[shopCode]);
+    }
+    // 顺序铁律：先写 _locCache 再摘 _locInflight（then → whenComplete 保序）——
+    // 反过来会留一个「既不在飞行中也没缓存」的微小时窗，并发调用重复发请求
+    return _locInflight.putIfAbsent(
+      shopCode,
+      () => _fetchShopLocation(shopCode)
+          .then((loc) => _locCache[shopCode] = loc)
+          .whenComplete(() => _locInflight.remove(shopCode)),
+    );
+  }
+
+  Future<ShopLocation?> _fetchShopLocation(String shopCode) async {
+    final Object? raw;
+    try {
+      raw = await _api.get('/shops/$shopCode/location');
+    } on ApiException catch (e) {
+      if (e.failure.code == FailureCode.notFound) return null;
+      rethrow;
+    }
+    if (raw is! Map<String, dynamic>) return null;
+    var lat = (raw['lat'] as num?)?.toDouble();
+    var lng = (raw['lng'] as num?)?.toDouble();
+    if (lat != null && lng != null && raw['coordSystem'] == 'GCJ02') {
+      (lat, lng) = GeoUtils.gcj02ToWgs84(lat, lng);
+    }
+    return ShopLocation(
+      lat: lat,
+      lng: lng,
+      accuracy: raw['accuracy'] as String?,
+      coordSystem: raw['coordSystem'] as String?,
+    );
+  }
 }

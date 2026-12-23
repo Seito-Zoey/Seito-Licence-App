@@ -89,9 +89,22 @@ class GeolocatorPositionSource implements PositionSource {
   Future<void> openLocationSettings() => Geolocator.openLocationSettings();
 
   @override
-  Stream<DevicePosition> watch() async* {
+  Stream<DevicePosition> watch({bool coarse = false}) async* {
     await _ensurePermission();
-    yield* Geolocator.getPositionStream(locationSettings: _settings).map(
+    // coarse：Fused 网络定位 + 100m 过滤，不拉 GNSS——给列表距离用；
+    // 默认档 forceLocationManager + high，围栏判定要精确位置。
+    final settings = coarse
+        ? (defaultTargetPlatform == TargetPlatform.iOS
+            ? AppleSettings(
+                accuracy: LocationAccuracy.medium,
+                distanceFilter: 100,
+              )
+            : AndroidSettings(
+                accuracy: LocationAccuracy.medium,
+                distanceFilter: 100,
+              ))
+        : _settings;
+    yield* Geolocator.getPositionStream(locationSettings: settings).map(
       (p) => DevicePosition(
         lat: p.latitude,
         lng: p.longitude,

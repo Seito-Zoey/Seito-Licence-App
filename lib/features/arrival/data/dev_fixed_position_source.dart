@@ -20,7 +20,7 @@ class DevFixedPositionSource implements PositionSource {
   Future<DevicePosition> current() async => _pos;
 
   @override
-  Stream<DevicePosition> watch() => Stream.value(_pos);
+  Stream<DevicePosition> watch({bool coarse = false}) => Stream.value(_pos);
 
   @override
   Future<void> openAppSettings() async {}

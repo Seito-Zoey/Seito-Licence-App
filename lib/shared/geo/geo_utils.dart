@@ -25,6 +25,15 @@ abstract final class GeoUtils {
 
   static double _rad(double deg) => deg * math.pi / 180;
 
+  /// GCJ-02 → WGS-84（差值法）：服务端 /shops/{code}/location 下发
+  /// 的 GCJ-02 门店坐标转回 WGS-84 再进围栏/距离计算。
+  /// 近似误差 ~1-5m，100m 围栏场景足够。
+  static (double lat, double lng) gcj02ToWgs84(double lat, double lng) {
+    if (outOfChina(lat, lng)) return (lat, lng);
+    final (gLat, gLng) = wgs84ToGcj02(lat, lng);
+    return (lat * 2 - gLat, lng * 2 - gLng);
+  }
+
   /// 坐标是否在 GCJ-02 算法适用矩形外。
   /// 注意：矩形覆盖全中国含港澳（高德在港瓦片同样是火星坐标），
   /// 只有矩形外的点才原样返回。

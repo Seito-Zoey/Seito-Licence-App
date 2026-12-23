@@ -365,6 +365,18 @@ abstract class AppLocalizations {
   /// **'This feature is not available yet.'**
   String get errorNotImplemented;
 
+  /// No description provided for @amapPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Location Authorization'**
+  String get amapPrivacyTitle;
+
+  /// No description provided for @amapPrivacyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To provide job distance calculation and on-site geofence checks, this app uses the AMap (AutoNavi) Location SDK to obtain your device location.\n\nTap OK to agree to the AMap Privacy Policy and authorize location collection; tap Cancel to use system location only.'**
+  String get amapPrivacyBody;
+
   /// No description provided for @errorNoEmailBound.
   ///
   /// In en, this message translates to:
@@ -718,6 +730,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Map unavailable'**
   String get mapUnavailable;
+
+  /// No description provided for @mapMarkerShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop'**
+  String get mapMarkerShop;
+
+  /// No description provided for @mapMarkerMe.
+  ///
+  /// In en, this message translates to:
+  /// **'My location'**
+  String get mapMarkerMe;
 
   /// No description provided for @arrivalOpenSettings.
   ///

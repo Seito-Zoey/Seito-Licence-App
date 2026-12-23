@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
-import 'package:flutter/foundation.dart';
 
 import '../../../shared/geo/geo_utils.dart';
 import '../domain/entities/device_position.dart';
@@ -17,29 +16,20 @@ class GeofenceCubit extends Cubit<GeofenceState> {
     required double targetLng,
     this.fenceRadiusM = 100,
     this.maxAccuracyM = 50,
+    DevicePosition? initialPosition,
   }) : _source = positionSource,
        _targetLat = targetLat,
        _targetLng = targetLng,
        super(const GeofenceLocating()) {
+    // 首帧种子（如 DevicePositionCubit 的最新值）：进页距离与列表一致，
+    // 自己的 fix 到达后按实况刷新，不会出现「人没动数字变了」。
+    // 精度不达标的种子不播——只会先闪「精度不足」再被真 fix 顶掉
+    if (initialPosition != null &&
+        initialPosition.accuracyM <= maxAccuracyM) {
+      emit(_locate(initialPosition));
+    }
     _sub = _source.watch().listen(
-      (pos) {
-        if (_simulated) return;
-        final distance = GeoUtils.haversineMeters(
-          pos.lat,
-          pos.lng,
-          _targetLat,
-          _targetLng,
-        );
-        final lowAccuracy = pos.accuracyM > maxAccuracyM;
-        emit(
-          GeofenceLocated(
-            position: pos,
-            distanceM: distance,
-            withinFence: distance <= fenceRadiusM && !lowAccuracy,
-            lowAccuracy: lowAccuracy,
-          ),
-        );
-      },
+      (pos) => emit(_locate(pos)),
       onError: (Object e) {
         if (e is PositionSourceException) {
           emit(GeofenceUnavailable(e.reason));
@@ -47,6 +37,22 @@ class GeofenceCubit extends Cubit<GeofenceState> {
           emit(const GeofenceUnavailable('unknown'));
         }
       },
+    );
+  }
+
+  GeofenceLocated _locate(DevicePosition pos) {
+    final distance = GeoUtils.haversineMeters(
+      pos.lat,
+      pos.lng,
+      _targetLat,
+      _targetLng,
+    );
+    final lowAccuracy = pos.accuracyM > maxAccuracyM;
+    return GeofenceLocated(
+      position: pos,
+      distanceM: distance,
+      withinFence: distance <= fenceRadiusM && !lowAccuracy,
+      lowAccuracy: lowAccuracy,
     );
   }
 
@@ -63,27 +69,6 @@ class GeofenceCubit extends Cubit<GeofenceState> {
   /// 最近一次可信位置（确认到达时随提交带上）。
   GeofenceLocated? get lastLocated =>
       state is GeofenceLocated ? state as GeofenceLocated : null;
-
-  /// DEBUG 用：模拟定位在目标点（围栏内）。触发后忽略后续真实定位流。
-  /// 仅供真机/模拟器联调进店流程；release 下直接 no-op。
-  void debugSimulate() {
-    if (!kDebugMode) return;
-    _simulated = true;
-    emit(
-      GeofenceLocated(
-        position: DevicePosition(
-          lat: _targetLat,
-          lng: _targetLng,
-          accuracyM: 1,
-        ),
-        distanceM: 0,
-        withinFence: true,
-        lowAccuracy: false,
-      ),
-    );
-  }
-
-  bool _simulated = false;
 
   @override
   Future<void> close() {

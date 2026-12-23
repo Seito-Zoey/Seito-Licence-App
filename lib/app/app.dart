@@ -14,6 +14,7 @@ import '../features/today_jobs/domain/repositories/jobs_repository.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../shared/l10n/language_file_codec.dart';
 import '../shared/network/job_event_gateway.dart';
+import '../shared/widgets/amap_consent_gate.dart';
 import '../shared/l10n/locale_cubit.dart';
 import '../shared/theme/app_theme.dart';
 import '../shared/theme/theme_mode_cubit.dart';
@@ -91,6 +92,10 @@ class _SeitoLicenceAppState extends State<SeitoLicenceApp> {
             },
             child: MaterialApp.router(
               routerConfig: _router,
+              // 高德隐私授权门：配了 AMAP_ANDROID_KEY 且未授权时首帧后弹一次；
+              // 授权前 AmapPositionSource 快速失败，不影响 Geolocator 通道
+              builder: (context, child) =>
+                  AmapConsentGate(child: child ?? const SizedBox.shrink()),
               theme: AppTheme.light(),
               darkTheme: AppTheme.dark(),
               themeMode: themeMode,

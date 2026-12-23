@@ -1,8 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../features/arrival/bloc/device_position_cubit.dart';
+import '../features/arrival/data/amap_position_source.dart';
 import '../features/arrival/data/dev_fixed_position_source.dart';
 import '../features/arrival/data/geolocator_position_source.dart';
+import '../features/arrival/data/racing_position_source.dart';
 import '../features/arrival/domain/repositories/position_source.dart';
 import '../features/auth/bloc/auth_bloc.dart';
 import '../features/auth/bloc/auth_event.dart';
@@ -73,29 +76,6 @@ class AppDependencies extends StatelessWidget {
             logger: logger,
           ),
         ),
-        // 真实后端（REST + WS 事件联动）；假实现已随真实接口落地移除。
-        RepositoryProvider<JobsRepository>(
-          create: (context) => ApiJobsRepository(
-            context.read<ApiClient>(),
-            eventSource: context.read<JobEventSource>(),
-            logger: logger,
-          ),
-        ),
-        RepositoryProvider<PositionSource>(
-          // 开发调试：--dart-define=DEV_LAT=22.2988 --dart-define=DEV_LNG=114.1722
-          // 注入固定定位（室内/无 GMS 设备验证距离围栏），不传走真定位。
-          create: (_) {
-            if (!const bool.fromEnvironment('DEV_POS')) {
-              return GeolocatorPositionSource(logger: logger);
-            }
-            const lat = String.fromEnvironment('DEV_LAT');
-            const lng = String.fromEnvironment('DEV_LNG');
-            return DevFixedPositionSource(
-              lat: double.tryParse(lat) ?? 0,
-              lng: double.tryParse(lng) ?? 0,
-            );
-          },
-        ),
         RepositoryProvider<CompletedRecordsStore>(
           create: (_) => InMemoryCompletedRecordsStore(),
         ),
@@ -104,6 +84,40 @@ class AppDependencies extends StatelessWidget {
             context.read<ApiClient>(),
             context.read<CompletedRecordsStore>(),
           ),
+        ),
+        // 真实后端（REST + WS 事件联动）；假实现已随真实接口落地移除。
+        // 依赖 ShopRepository（拉单后解析门店权威坐标），必须注册在其后——
+        // MultiRepositoryProvider 只能读到声明在前面的兄弟。
+        RepositoryProvider<JobsRepository>(
+          create: (context) => ApiJobsRepository(
+            context.read<ApiClient>(),
+            eventSource: context.read<JobEventSource>(),
+            shopRepository: context.read<ShopRepository>(),
+            logger: logger,
+          ),
+        ),
+        RepositoryProvider<PositionSource>(
+          // 开发调试：--dart-define=DEV_LAT=22.2988 --dart-define=DEV_LNG=114.1722
+          // 注入固定定位（室内/无 GMS 设备验证距离围栏），不传走真定位。
+          // --dart-define=AMAP_ANDROID_KEY=...：与 Geolocator 并行竞速——
+          // iMin 类终端原生三路全超时（~31s），高德基站/WiFi 定位秒回先赢。
+          create: (_) {
+            if (!const bool.fromEnvironment('DEV_POS')) {
+              const amapKey = String.fromEnvironment('AMAP_ANDROID_KEY');
+              final geo = GeolocatorPositionSource(logger: logger);
+              if (amapKey.isEmpty) return geo;
+              return RacingPositionSource([
+                geo,
+                AmapPositionSource(apiKey: amapKey, logger: logger),
+              ]);
+            }
+            const lat = String.fromEnvironment('DEV_LAT');
+            const lng = String.fromEnvironment('DEV_LNG');
+            return DevFixedPositionSource(
+              lat: double.tryParse(lat) ?? 0,
+              lng: double.tryParse(lng) ?? 0,
+            );
+          },
         ),
         RepositoryProvider<DraftStore>(create: (_) => InMemoryDraftStore()),
         RepositoryProvider<DeliveryRepository>(
@@ -166,6 +180,14 @@ class AppDependencies extends StatelessWidget {
                 final repo = context.read<JobsRepository>();
                 return repo is ApiJobsRepository && repo.isRecentLocalOp(jobId);
               },
+              logger: logger,
+            ),
+          ),
+          BlocProvider(
+            // 常驻粗粒度定位流（coarse：不拉 GNSS）：供给列表页距离等
+            // 低频展示；不自动启动——列表页进入时 ensureStarted()
+            create: (context) => DevicePositionCubit(
+              source: context.read<PositionSource>(),
               logger: logger,
             ),
           ),

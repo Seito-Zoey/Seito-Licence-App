@@ -33,6 +33,7 @@ class Job extends Equatable {
     this.serviceTime,
     this.shopLat,
     this.shopLng,
+    this.shopCoordsVerified = false,
     this.region,
   });
 
@@ -74,10 +75,21 @@ class Job extends Equatable {
   final double? shopLat;
   final double? shopLng;
 
+  /// shop 坐标已过 `/shops/{code}/location` 校验（带 coordSystem 声明、
+  /// 已归一 WGS-84）。载荷坐标坐标系不可信（mainland 店服务端存 GCJ-02），
+  /// 列表距离只在 verified 后才显示实时值，避免错值闪动。
+  final bool shopCoordsVerified;
+
   /// 门店区域：决定地图通道（hk/mo→Google WGS-84；mainland→高德 GCJ-02）。
   final ShopRegion? region;
 
-  Job copyWith({JobStatus? myStatus, int? distanceMeters}) {
+  Job copyWith({
+    JobStatus? myStatus,
+    int? distanceMeters,
+    double? shopLat,
+    double? shopLng,
+    bool? shopCoordsVerified,
+  }) {
     return Job(
       jobId: jobId,
       jobNo: jobNo,
@@ -99,8 +111,9 @@ class Job extends Equatable {
       warrantyType: warrantyType,
       repairNote: repairNote,
       serviceTime: serviceTime,
-      shopLat: shopLat,
-      shopLng: shopLng,
+      shopLat: shopLat ?? this.shopLat,
+      shopLng: shopLng ?? this.shopLng,
+      shopCoordsVerified: shopCoordsVerified ?? this.shopCoordsVerified,
       region: region,
     );
   }

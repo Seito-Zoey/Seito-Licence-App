@@ -15,13 +15,16 @@
 /shop/record/:recordId → RecordDetailCubit → _recordCache（记录响应缓存）
               → CompletedRecordsStore 详情
 /shop/parts   → PartsSearchBloc → GET /parts?kw=&sort=（&modelCode= 按型号；真实端点）
+P05/P06 打开  → ResolveJobShopLocation → GET /shops/{shopCode}/location（§7.2.1；
+              服务端缓存 geocode，GCJ-02→WGS-84 回转后进 job.shopLat/Lng）
 ```
 
 ## 2. 文件清单
 
 | 层 | 文件 | 职责 |
 |---|---|---|
-| domain | `domain/repositories/shop_repository.dart` | hardware/by-sn/records/parts 接口 |
+| domain | `domain/repositories/shop_repository.dart` | hardware/by-sn/records/parts/location 接口 |
+| domain | `domain/entities/shop_location.dart` + `domain/usecases/resolve_job_shop_location.dart` | 门店坐标实体 + P05/P06 打开时补齐（3s 超时降级） |
 | domain | `domain/repositories/completed_records_store.dart` | 本地已完成维修记录（shopCode keyed） |
 | data | `data/repositories/api_shop_repository.dart` | 真实端点；SN/店铺记录缓存进 `_recordCache`；本地提交记录前置合并 |
 | data | `data/stores/in_memory_completed_records_store.dart` | 进程内实现 |
@@ -39,6 +42,9 @@
   → `records[]` 同一 `_parseRecord` 映射并入 `_recordCache`；404107 归一为本地列表
 - `fetchRecordDetail`：`CompletedRecordsStore` +
   `_recordCache` → 无记录返回空态（**不报错**）
+- `fetchShopLocation`：`GET /shops/{shopCode}/location`（§7.2.1）→ 404107
+  归一 null；`coordSystem=GCJ02` 时 `gcj02ToWgs84` 回转（差值法 ~米级误差），
+  上层的围栏/距离一律在 WGS-84 域算
 - SubmitBloc 提交时把草稿硬件转为 `RepairRecord` 写入此 store → 本页即时可见
 
 ## 4. 校验与规则

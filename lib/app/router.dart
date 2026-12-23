@@ -38,6 +38,9 @@ import 'home_shell.dart';
 /// - 未登录 → /login；互踢/02:00 → /session-expired；已登录离开登录页 → /
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
+/// 根 Navigator：app 级弹窗（高德隐私授权等）经它取 context。
+GlobalKey<NavigatorState> get rootNavigatorKey => _rootNavigatorKey;
+
 GoRouter createRouter(AuthBloc authBloc) {
   return GoRouter(
     navigatorKey: _rootNavigatorKey,

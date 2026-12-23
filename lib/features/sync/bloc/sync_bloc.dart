@@ -173,6 +173,7 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
         return _staffStatus(op.jobId, 'EN_ROUTE', extra: {
           if (op.payload['lat'] != null) 'lat': op.payload['lat'],
           if (op.payload['lng'] != null) 'lng': op.payload['lng'],
+          'coordSystem': 'WGS84',
         });
       case SyncOpType.jobCancelDepart:
         return _staffStatus(op.jobId, 'PENDING');
@@ -180,6 +181,7 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
         return _staffStatus(op.jobId, 'ON_SITE', extra: {
           'lat': op.payload['lat'],
           'lng': op.payload['lng'],
+          'coordSystem': 'WGS84',
         });
       case SyncOpType.jobCancelArrive:
         return _staffStatus(op.jobId, 'EN_ROUTE');

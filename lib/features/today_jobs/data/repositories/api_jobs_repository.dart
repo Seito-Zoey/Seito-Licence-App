@@ -5,6 +5,8 @@ import '../../../../shared/logging/app_logger.dart';
 import '../../../../shared/network/api_client.dart';
 import '../../../../shared/network/api_exception.dart';
 import '../../../../shared/network/job_event_gateway.dart';
+import '../../../shop/domain/repositories/shop_repository.dart';
+import '../../../shop/domain/usecases/resolve_job_shop_location.dart';
 import '../../domain/entities/job.dart';
 import '../../domain/entities/job_category.dart';
 import '../../domain/entities/job_status.dart';
@@ -18,9 +20,14 @@ import '../../domain/repositories/jobs_repository.dart';
 /// 该单是否走完并处理完工；`PATCH /jobs/{jobNo}/status` 属 Web 调试
 /// 专用（guide §11.1）不碰。维修单数据 `record.submit` 仍未实现。
 class ApiJobsRepository implements JobsRepository {
-  ApiJobsRepository(this._api, {JobEventSource? eventSource, AppLogger? logger})
-    : _eventSource = eventSource,
-      _logger = logger ?? const DevAppLogger() {
+  ApiJobsRepository(
+    this._api, {
+    JobEventSource? eventSource,
+    AppLogger? logger,
+    ShopRepository? shopRepository,
+  }) : _eventSource = eventSource,
+       _shopRepository = shopRepository,
+       _logger = logger ?? const DevAppLogger() {
     // TODO(push): 服务端暂不按 assigneeId 过滤，任何设备都会收到全部事件；
     // 接入登录后应改为按 staffId 分房间投递。
     _eventSource?.events.listen((event) {
@@ -60,6 +67,7 @@ class ApiJobsRepository implements JobsRepository {
 
   final ApiClient _api;
   final JobEventSource? _eventSource;
+  final ShopRepository? _shopRepository;
   final AppLogger _logger;
 
   /// 当前登录员工的 staffId（= mn_staff.code）：会话建立后由 AuthBloc 同步注入。
@@ -99,6 +107,21 @@ class ApiJobsRepository implements JobsRepository {
   final _changes = StreamController<List<Job>>.broadcast();
   List<Job> _cache = const [];
 
+  /// shopCode → /location 权威坐标（会话级）：载荷坐标系不可信，
+  /// 刷新时先落已解析值，避免卡片距离先跳回 GCJ-02 错值再被回写。
+  final _resolvedCoords = <String, ({double lat, double lng})>{};
+
+  Job _applyResolvedCoords(Job job) {
+    final code = job.shopCode;
+    final resolved = code == null ? null : _resolvedCoords[code];
+    if (resolved == null) return job;
+    return job.copyWith(
+      shopLat: resolved.lat,
+      shopLng: resolved.lng,
+      shopCoordsVerified: true,
+    );
+  }
+
   @override
   Stream<List<Job>> watchTodayJobs() async* {
     yield _cache;
@@ -111,13 +134,64 @@ class ApiJobsRepository implements JobsRepository {
       '/jobs',
       query: {'status': 'OPEN', 'limit': '200'},
     );
-    final jobs = _parseList(data);
+    final jobs = _parseList(data).map(_applyResolvedCoords).toList();
     // 服务端只回 OPEN：本地当天已完成的单并回列表（PRD P22 绿色卡片 +
     // 「今天已完成」计数），仅在进程内保留，重启后以服务端为准。
     _completedCache.removeWhere((c) => jobs.any((j) => j.jobId == c.jobId));
     _cache = [...jobs, ..._completedCache];
     _changes.add(_cache);
+    // 载荷 shop.lat/lng 坐标系不可信（mainland 店服务端存 GCJ-02）——
+    // 后台按 /location 权威值（带 coordSystem 声明、已归一 WGS-84）回写
+    // 列表坐标，卡片距离才能与设备 WGS-84 定位同域计算
+    unawaited(_resolveShopCoords(jobs));
     return _cache;
+  }
+
+  Future<void> _resolveShopCoords(List<Job> jobs) async {
+    final shopRepo = _shopRepository;
+    if (shopRepo == null) return;
+    final resolver = ResolveJobShopLocation(shopRepo, logger: _logger);
+    try {
+      final resolved = await Future.wait([for (final j in jobs) resolver(j)]);
+      // 解析成功的记入会话表，后续拉单/详情在 parse 阶段即落权威值
+      for (final r in resolved) {
+        if (r.shopCoordsVerified &&
+            r.shopCode != null &&
+            r.shopLat != null &&
+            r.shopLng != null) {
+          _resolvedCoords[r.shopCode!] = (lat: r.shopLat!, lng: r.shopLng!);
+        }
+      }
+      final byId = {for (final j in resolved) j.jobId: j};
+      final next = <Job>[];
+      var changed = false;
+      for (final j in _cache) {
+        final r = byId[j.jobId];
+        if (r != null &&
+            (r.shopLat != j.shopLat ||
+                r.shopLng != j.shopLng ||
+                r.shopCoordsVerified != j.shopCoordsVerified)) {
+          changed = true;
+          // 只回写坐标字段，不整条替换：resolve 是异步的，期间 myStatus
+          // 可能已被 _patchStatus/depart 乐观更新过，整条替换会顶回旧快照
+          next.add(
+            j.copyWith(
+              shopLat: r.shopLat,
+              shopLng: r.shopLng,
+              shopCoordsVerified: r.shopCoordsVerified,
+            ),
+          );
+        } else {
+          next.add(j);
+        }
+      }
+      if (changed) {
+        _cache = next;
+        _changes.add(_cache);
+      }
+    } on Object catch (e) {
+      _logger.warn('jobs.shop_coords_resolve_fail', {'error': '$e'});
+    }
   }
 
   @override
@@ -134,10 +208,13 @@ class ApiJobsRepository implements JobsRepository {
       if (data is! Map<String, dynamic>) return null;
       final parsed = _parseJob(data);
       if (parsed == null) return null;
-      final local = _cache.where((j) => j.jobId == parsed.jobId).firstOrNull;
+      final resolvedParsed = _applyResolvedCoords(parsed);
+      final local = _cache
+          .where((j) => j.jobId == resolvedParsed.jobId)
+          .firstOrNull;
       final job = local?.myStatus == JobStatus.completed
-          ? parsed.copyWith(myStatus: JobStatus.completed)
-          : parsed;
+          ? resolvedParsed.copyWith(myStatus: JobStatus.completed)
+          : resolvedParsed;
       // 与列表缓存对齐：已缓存的条目原地更新并广播
       if (local != null) {
         _cache = [
@@ -163,7 +240,9 @@ class ApiJobsRepository implements JobsRepository {
       _setStaffStatus(
         jobId,
         'EN_ROUTE',
-        extra: {'lat': ?lat, 'lng': ?lng},
+        // lat/lng 是 WGS-84：显式声明坐标系，服务端围栏按 point.coordSystem
+        // 比对门店坐标（缺省会被当 GCJ-02，偏移 ~600m 误拒）
+        extra: {'lat': ?lat, 'lng': ?lng, 'coordSystem': 'WGS84'},
         toStatus: JobStatus.enRoute,
       );
 
@@ -176,7 +255,7 @@ class ApiJobsRepository implements JobsRepository {
       _setStaffStatus(
         jobId,
         'ON_SITE',
-        extra: {'lat': ?lat, 'lng': ?lng},
+        extra: {'lat': ?lat, 'lng': ?lng, 'coordSystem': 'WGS84'},
         toStatus: JobStatus.onSite,
       );
 
@@ -327,6 +406,8 @@ class ApiJobsRepository implements JobsRepository {
       warrantyType: _str(json['maintenanceType']),
       repairNote: _str(json['maintenanceNote']),
       serviceTime: _str(json['maintenanceAt']),
+      // 载荷 shop.lat/lng 坐标系不可信（mainland 门店服务端可能存 GCJ-02）；
+      // P05/P06 打开时 ResolveJobShopLocation 会用 /shops/{code}/location 覆盖
       shopLat: _num(shop['lat']),
       shopLng: _num(shop['lng']),
       region: _parseRegion(_str(shop['region'])),

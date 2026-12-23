@@ -6,7 +6,9 @@
 ## 1. 总览
 
 ```
-/job/:id → JobDetailBloc 加载详情 → 字段表格（只读）
+/job/:id → ResolveJobShopLocation 先补门店坐标（GET /shops/{code}/location，
+           §7.2.1；3s 超时/失败按原 job 进免围栏降级）→ JobDetailBloc 加载详情
+           → 字段表格（只读）
 按钮按 myStatus 分流：
   pending → 我現在過去（主，depart；名下在途单先阻断，再弹 1h 预订冲突警告）
           + 到場確認（次，进 /job/:id/arrive——「非強制」直达場入口；

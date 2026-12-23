@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +9,7 @@ import '../../../shared/widgets/failure_snack_bar.dart';
 import '../../../shared/l10n/l10n_x.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
+import '../../arrival/bloc/device_position_cubit.dart';
 import '../../arrival/bloc/geofence_cubit.dart';
 import '../../arrival/bloc/geofence_state.dart';
 import '../../arrival/domain/repositories/position_source.dart';
@@ -49,6 +49,8 @@ class SignaturePage extends StatelessWidget {
               positionSource: context.read<PositionSource>(),
               targetLat: job.shopLat!,
               targetLng: job.shopLng!,
+              // 首帧用列表同源位置，距离与卡片一致
+              initialPosition: context.read<DevicePositionCubit>().state,
             ),
           ),
       ],
@@ -300,17 +302,6 @@ class _GeofenceHint extends StatelessWidget {
               ),
               const SizedBox(width: 4),
               Text(text, style: TextStyle(color: color, fontSize: 12)),
-              if (kDebugMode &&
-                  !(state is GeofenceLocated && state.withinFence))
-                TextButton(
-                  onPressed: cubit.debugSimulate,
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.only(left: 8),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  child: const Text('模擬到店 (debug)'),
-                ),
             ],
           ),
         );

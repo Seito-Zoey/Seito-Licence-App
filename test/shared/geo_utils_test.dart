@@ -43,4 +43,21 @@ void main() {
       expect(shift, lessThan(800));
     });
   });
+
+  group('gcj02ToWgs84', () {
+    test('roundtrip recovers WGS-84 within a few meters', () {
+      // 服务端 /shops/{code}/location 下发 GCJ-02；差值法回转
+      // 应回到原点附近（100m 围栏内误差可忽略）
+      const wLat = 22.5431, wLng = 114.0579;
+      final (gLat, gLng) = GeoUtils.wgs84ToGcj02(wLat, wLng);
+      final (rLat, rLng) = GeoUtils.gcj02ToWgs84(gLat, gLng);
+      expect(GeoUtils.haversineMeters(wLat, wLng, rLat, rLng), lessThan(10));
+    });
+
+    test('coords outside the coverage box pass through unchanged', () {
+      final (lat, lng) = GeoUtils.gcj02ToWgs84(51.5074, -0.1278);
+      expect(lat, 51.5074);
+      expect(lng, -0.1278);
+    });
+  });
 }
