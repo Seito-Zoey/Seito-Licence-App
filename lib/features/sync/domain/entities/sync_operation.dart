@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 /// outbox 单条操作：本地写路径的每次状态迁移对应一条 op，
-/// 回网后逐条补传（/sync/batch 已停用：job.* 走 PATCH staff-status/status）。
+/// 回网后逐条补传（/sync/batch 已停用：job.* 走 PATCH staff-status；submit 待 record.submit）。
 enum SyncOpType {
   jobDepart,
   jobCancelDepart,

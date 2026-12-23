@@ -20,13 +20,27 @@ void main() {
       403100: FailureCode.forbidden,
       403101: FailureCode.geofenceReject,
       403102: FailureCode.illegalTransition,
+      403103: FailureCode.forbidden,
+      404000: FailureCode.notFound,
       404100: FailureCode.jobNotFound,
       404101: FailureCode.notFound,
       404102: FailureCode.notFound,
+      404103: FailureCode.notFound,
       404104: FailureCode.staffNotFound,
+      404105: FailureCode.notFound,
+      404106: FailureCode.notFound,
+      404107: FailureCode.notFound,
+      409000: FailureCode.idempotentConflict,
       409100: FailureCode.idempotentConflict,
+      409101: FailureCode.idempotentConflict,
       409200: FailureCode.sessionOccupied,
+      413100: FailureCode.fileTooLarge,
+      415100: FailureCode.unsupportedMediaType,
+      429100: FailureCode.rateLimited,
+      429200: FailureCode.rateLimited,
       500100: FailureCode.server,
+      500101: FailureCode.server,
+      501000: FailureCode.notImplemented,
     };
 
     for (final entry in cases.entries) {
@@ -80,6 +94,20 @@ void main() {
       );
       expect(text, contains('100'));
       expect(text, isNot(contains('403101')));
+    });
+
+    testWidgets('otpInvalid with remainingAttempts shows attempts left', (
+      tester,
+    ) async {
+      final text = await pumpAndRead(
+        const Failure(
+          FailureCode.otpInvalid,
+          rawCode: 401103,
+          remainingAttempts: 2,
+        ),
+        tester,
+      );
+      expect(text, contains('2'));
     });
 
     testWidgets('unknown without rawCode falls back to generic copy', (

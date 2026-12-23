@@ -23,6 +23,8 @@ class ArrivalPage extends StatelessWidget {
           create: (context) => ArrivalBloc(
             job: job,
             jobsRepository: context.read<JobsRepository>(),
+            // 免围栏模式（门店无坐标）下由 Bloc 现取到场定位
+            positionSource: context.read<PositionSource>(),
             logger: context.read<AppLogger>(),
           ),
         ),

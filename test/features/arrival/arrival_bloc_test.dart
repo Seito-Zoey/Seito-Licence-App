@@ -4,6 +4,7 @@ import 'package:seito_licence_app/features/arrival/bloc/arrival_bloc.dart';
 import 'package:seito_licence_app/features/arrival/bloc/arrival_event.dart';
 import 'package:seito_licence_app/features/arrival/bloc/arrival_state.dart';
 import 'package:seito_licence_app/features/arrival/domain/entities/device_position.dart';
+import 'package:seito_licence_app/features/arrival/domain/repositories/position_source.dart';
 import 'package:seito_licence_app/features/today_jobs/domain/entities/job.dart';
 import 'package:seito_licence_app/features/today_jobs/domain/entities/job_category.dart';
 import 'package:seito_licence_app/features/today_jobs/domain/entities/job_status.dart';
@@ -11,6 +12,30 @@ import 'package:seito_licence_app/features/today_jobs/domain/repositories/jobs_r
 import 'package:test/test.dart';
 
 class _MockJobsRepository extends Mock implements JobsRepository {}
+
+class _FakePositionSource implements PositionSource {
+  DevicePosition? position;
+  Object? error;
+
+  @override
+  Stream<DevicePosition> watch() => const Stream.empty();
+
+  @override
+  Future<DevicePosition?> lastKnown() async => position;
+
+  @override
+  Future<DevicePosition> current() async {
+    if (error != null) throw error!;
+    if (position == null) throw const PositionSourceException('denied');
+    return position!;
+  }
+
+  @override
+  Future<void> openAppSettings() async {}
+
+  @override
+  Future<void> openLocationSettings() async {}
+}
 
 const _shopLat = 22.2988;
 const _shopLng = 114.1722;
@@ -31,17 +56,37 @@ Job _job(String id, {JobStatus status = JobStatus.enRoute}) => Job(
       region: ShopRegion.hk,
     );
 
+/// 门店坐标缺失的工单（服务端 lat/lng 固定 null 的现状）
+Job _jobNoCoords(String id, {JobStatus status = JobStatus.enRoute}) =>
+    Job(
+      jobId: id,
+      jobNo: 'job-$id',
+      shopName: 'shop',
+      problem: 'p',
+      createdAt: DateTime(2026, 12, 14, 9),
+      expectedArriveAt: null,
+      assigneeName: 'tester',
+      category: JobCategory.normal,
+      distanceMeters: null,
+      myStatus: status,
+      region: ShopRegion.hk,
+    );
+
 const _near =
     DevicePosition(lat: _shopLat, lng: _shopLng, accuracyM: 10); // 0m
 const _far = DevicePosition(lat: 22.4, lng: 114.3, accuracyM: 10); // ~17km
 
 void main() {
   late _MockJobsRepository repo;
+  late _FakePositionSource positions;
 
-  ArrivalBloc build(Job job) =>
-      ArrivalBloc(job: job, jobsRepository: repo);
+  ArrivalBloc build(Job job, {_FakePositionSource? source}) =>
+      ArrivalBloc(job: job, jobsRepository: repo, positionSource: source);
 
-  setUp(() => repo = _MockJobsRepository());
+  setUp(() {
+    repo = _MockJobsRepository();
+    positions = _FakePositionSource();
+  });
 
   blocTest<ArrivalBloc, ArrivalState>(
     'confirm within fence transitions to onSite and calls repo with GPS',
@@ -87,6 +132,75 @@ void main() {
     verify: (_) => verify(
       () => repo.arrive(any(), lat: any(named: 'lat'), lng: any(named: 'lng')),
     ).called(1),
+  );
+
+  blocTest<ArrivalBloc, ArrivalState>(
+    // 服务端门店坐标固定 null（guide §7.2）：无坐标时跳过围栏判定，
+    // 到场位置照常随请求提交
+    'confirm without shop coords skips fence check and arrives',
+    build: () {
+      when(repo.fetchTodayJobs).thenAnswer((_) async => <Job>[]);
+      when(
+        () => repo.arrive(
+          'J1',
+          lat: any(named: 'lat'),
+          lng: any(named: 'lng'),
+        ),
+      ).thenAnswer((_) async {});
+      return build(_jobNoCoords('J1'));
+    },
+    act: (bloc) => bloc.add(const ArrivalConfirmRequested(_far)),
+    expect: () => [
+      isA<ArrivalChecking>(),
+      isA<ArrivalSubmitting>(),
+      isA<ArrivalConfirmed>()
+          .having((s) => s.job.myStatus, 'status', JobStatus.onSite),
+    ],
+    verify: (_) => verify(
+      () => repo.arrive('J1', lat: _far.lat, lng: _far.lng),
+    ).called(1),
+  );
+
+  blocTest<ArrivalBloc, ArrivalState>(
+    'confirm with null position resolves position via PositionSource',
+    build: () {
+      when(repo.fetchTodayJobs).thenAnswer((_) async => <Job>[]);
+      when(
+        () => repo.arrive('J1', lat: _near.lat, lng: _near.lng),
+      ).thenAnswer((_) async {});
+      positions.position = _near;
+      return build(_jobNoCoords('J1'), source: positions);
+    },
+    act: (bloc) => bloc.add(const ArrivalConfirmRequested(null)),
+    expect: () => [
+      isA<ArrivalChecking>(),
+      isA<ArrivalSubmitting>(),
+      isA<ArrivalConfirmed>(),
+    ],
+    verify: (_) => verify(
+      () => repo.arrive('J1', lat: _near.lat, lng: _near.lng),
+    ).called(1),
+  );
+
+  blocTest<ArrivalBloc, ArrivalState>(
+    'confirm with null position and no fix arrives without coords',
+    build: () {
+      when(repo.fetchTodayJobs).thenAnswer((_) async => <Job>[]);
+      when(
+        () => repo.arrive('J1', lat: null, lng: null),
+      ).thenAnswer((_) async {});
+      positions.error = const PositionSourceException('serviceDisabled');
+      return build(_jobNoCoords('J1'), source: positions);
+    },
+    act: (bloc) => bloc.add(const ArrivalConfirmRequested(null)),
+    expect: () => [
+      isA<ArrivalChecking>(),
+      isA<ArrivalSubmitting>(),
+      isA<ArrivalConfirmed>()
+          .having((s) => s.job.myStatus, 'status', JobStatus.onSite),
+    ],
+    verify: (_) =>
+        verify(() => repo.arrive('J1', lat: null, lng: null)).called(1),
   );
 
   blocTest<ArrivalBloc, ArrivalState>(
@@ -148,7 +262,9 @@ void main() {
     'pending job confirm composes depart then arrive (non-mandatory depart)',
     build: () {
       when(repo.fetchTodayJobs).thenAnswer((_) async => <Job>[]);
-      when(() => repo.depart('J1')).thenAnswer((_) async {});
+      when(
+        () => repo.depart('J1', lat: _near.lat, lng: _near.lng),
+      ).thenAnswer((_) async {});
       when(() => repo.arrive('J1', lat: _near.lat, lng: _near.lng))
           .thenAnswer((_) async {});
       return build(_job('J1', status: JobStatus.pending));
@@ -163,7 +279,7 @@ void main() {
     verify: (_) {
       // 服务端无 PENDING→ON_SITE 边：必须先 depart 再 arrive
       verifyInOrder([
-        () => repo.depart('J1'),
+        () => repo.depart('J1', lat: _near.lat, lng: _near.lng),
         () => repo.arrive('J1', lat: _near.lat, lng: _near.lng),
       ]);
     },
@@ -173,7 +289,9 @@ void main() {
     'pending job: depart ok but arrive fails lands job on enRoute',
     build: () {
       when(repo.fetchTodayJobs).thenAnswer((_) async => <Job>[]);
-      when(() => repo.depart('J1')).thenAnswer((_) async {});
+      when(
+        () => repo.depart('J1', lat: _near.lat, lng: _near.lng),
+      ).thenAnswer((_) async {});
       when(
         () => repo.arrive(
           'J1',

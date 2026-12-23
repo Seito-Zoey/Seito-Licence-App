@@ -6,11 +6,17 @@ import 'package:seito_licence_app/shared/network/api_exception.dart';
 import 'package:seito_licence_app/shared/error/failure.dart';
 
 class _FakeApi extends ApiClient {
-  _FakeApi({this.failure, this.jobs = const []})
+  _FakeApi({this.failure, this.getFailure, this.jobs = const [], this.job})
     : super(tokenProvider: () async => null);
 
   final ApiException? failure;
+
+  /// 仅 GET 抛错（详情 404 等场景；patch 仍走 [failure]）
+  final ApiException? getFailure;
   final List<Map<String, Object?>> jobs;
+
+  /// GET /jobs/{id} 单条详情响应（data 即工单本体）
+  final Map<String, Object?>? job;
   final patches = <Map<String, Object?>>[];
   int getCalls = 0;
 
@@ -24,6 +30,10 @@ class _FakeApi extends ApiClient {
   @override
   Future<Object?> get(String path, {Map<String, dynamic>? query}) async {
     getCalls++;
+    if (path.startsWith('/jobs/')) {
+      if (getFailure != null) throw getFailure!;
+      return job;
+    }
     return {'jobs': jobs};
   }
 }
@@ -66,6 +76,49 @@ void main() {
       'lat': 22.2989,
       'lng': 114.1723,
     });
+  });
+
+  test('submit：PATCH staff-status {status:COMPLETED}，完工单刷新后不丢', () async {
+    final api = _FakeApi(jobs: [_jobJson('J1')]);
+    final repo = ApiJobsRepository(api);
+    await repo.fetchTodayJobs();
+
+    await repo.submit('J1');
+
+    final patch = _firstPatch(api);
+    expect(patch['path'], '/jobs/J1/staff-status');
+    expect(patch['body'], {'status': 'COMPLETED'});
+
+    // 后端完工后列表不再回该单（服务端只回 OPEN）；
+    // fake 同步掉 J1 模拟真实行为，再触发防抖刷新验证 completed 不丢
+    api.jobs.clear();
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    final jobs = await repo.fetchTodayJobs();
+    expect(jobs.single.myStatus, JobStatus.completed);
+  });
+
+  test('submit 被服务端拒绝（403102）：上抛且不标完工', () async {
+    final api = _FakeApi(
+      jobs: [_jobJson('J1')],
+      failure: ApiException(
+        const Failure(FailureCode.illegalTransition, rawCode: 403102),
+      ),
+    );
+    final repo = ApiJobsRepository(api);
+    await repo.fetchTodayJobs();
+
+    await expectLater(
+      repo.submit('J1'),
+      throwsA(
+        isA<ApiException>().having(
+          (e) => e.failure.code,
+          'code',
+          FailureCode.illegalTransition,
+        ),
+      ),
+    );
+    final jobs = await repo.fetchTodayJobs();
+    expect(jobs.single.myStatus, JobStatus.pending);
   });
 
   test('围栏拒绝：403101 ApiException 上抛且不触发刷新', () async {
@@ -154,5 +207,56 @@ void main() {
     expect(j4.clientCode, 'C9');
     expect(j4.shopLat, isNull);
     expect(j4.shopLng, isNull);
+  });
+
+  test('fetchJob：GET /jobs/{id} data 即工单本体；已缓存条目原地更新', () async {
+    final api = _FakeApi(
+      jobs: [_jobJson('J1'), _jobJson('J2')],
+      job: _jobJson('J1', myStatus: 'enRoute'),
+    );
+    final repo = ApiJobsRepository(api);
+    await repo.fetchTodayJobs();
+
+    final snapshots = <List<JobStatus>>[];
+    final sub = repo.watchTodayJobs().listen(
+      (jobs) => snapshots.add(jobs.map((j) => j.myStatus).toList()),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+
+    final job = await repo.fetchJob('J1');
+
+    expect(job?.jobId, 'J1');
+    expect(job?.myStatus, JobStatus.enRoute);
+    expect(
+      snapshots.last,
+      [JobStatus.enRoute, JobStatus.pending],
+      reason: '缓存里已有 J1 时应原地更新并广播',
+    );
+
+    await sub.cancel();
+  });
+
+  test('fetchJob：404 归一为 null 并把该单移出列表缓存', () async {
+    final api = _FakeApi(
+      jobs: [_jobJson('J1'), _jobJson('J2')],
+      getFailure: ApiException(
+        const Failure(FailureCode.jobNotFound, rawCode: 404100),
+      ),
+    );
+    final repo = ApiJobsRepository(api);
+    await repo.fetchTodayJobs();
+
+    final snapshots = <List<String>>[];
+    final sub = repo.watchTodayJobs().listen(
+      (jobs) => snapshots.add(jobs.map((j) => j.jobId).toList()),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+
+    final job = await repo.fetchJob('J1');
+
+    expect(job, isNull);
+    expect(snapshots.last, ['J2'], reason: '404 应把 J1 移出缓存并广播');
+
+    await sub.cancel();
   });
 }

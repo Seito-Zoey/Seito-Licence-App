@@ -83,14 +83,15 @@ class JobEventGateway implements JobEventSource {
        _socketFactory = socketFactory ?? io.io;
 
   static const _types = [
+    // guide §5.3 实际事件：created/updated/reassigned/deleted
     'job.created',
     'job.updated',
+    'job.reassigned',
+    'job.deleted',
+    // 预留事件：服务端当前不会发出，先监听不碍事
     'job.cancelled',
     'job.completed',
     'job.reopened',
-    'job.reassigned',
-    // 预留事件：服务端当前不会发出，先监听不碍事
-    'job.deleted',
   ];
 
   final String _url;

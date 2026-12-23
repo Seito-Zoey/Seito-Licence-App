@@ -28,7 +28,6 @@ import '../features/sync/bloc/sync_bloc.dart';
 import '../features/sync/data/in_memory_outbox_store.dart';
 import '../features/sync/domain/repositories/outbox_store.dart';
 import '../features/today_jobs/bloc/today_jobs_bloc.dart';
-import '../features/today_jobs/bloc/today_jobs_event.dart';
 import '../features/today_jobs/data/repositories/api_jobs_repository.dart';
 import '../features/today_jobs/domain/repositories/jobs_repository.dart';
 import '../shared/logging/app_logger.dart';
@@ -144,10 +143,13 @@ class AppDependencies extends StatelessWidget {
             },
           ),
           BlocProvider(
+            // 不在创建时 Started：未登录就拉 /jobs 必得 401100，
+            // 错误态还会挂到登录成功之后。Started 改由 app.dart 在
+            // AuthAuthenticated 时发（登出再登录会重新触发）。
             create: (context) => TodayJobsBloc(
               jobsRepository: context.read<JobsRepository>(),
               logger: logger,
-            )..add(const TodayJobsStarted()),
+            ),
           ),
           BlocProvider(
             create: (context) => NotificationsCubit(

@@ -32,14 +32,22 @@ extension FailureL10n on BuildContext {
     FailureCode.fileTooLarge => l10n.errorFileTooLarge,
     FailureCode.unsupportedMediaType => l10n.errorUnsupportedMediaType,
     FailureCode.notFound => l10n.errorNotFound,
+    FailureCode.notImplemented => l10n.errorNotImplemented,
     FailureCode.server => l10n.errorServer,
     FailureCode.unknown => l10n.errorUnknown,
   };
 
-  /// 推荐入口：未知错误带 [Failure.rawCode]（信封原始码）便于用户报障。
-  String messageForFailure(Failure failure) => switch (failure.rawCode) {
-    final int raw when failure.code == FailureCode.unknown =>
-      l10n.errorUnknownWithCode('$raw'),
-    _ => messageFor(failure.code),
-  };
+  /// 推荐入口：未知错误带 [Failure.rawCode]（信封原始码）便于报障；
+  /// 401103 验证码错误带剩余次数时拼进提示。
+  String messageForFailure(Failure failure) {
+    final attempts = failure.remainingAttempts;
+    if (failure.code == FailureCode.otpInvalid && attempts != null) {
+      return l10n.errorOtpInvalidAttempts(attempts);
+    }
+    return switch (failure.rawCode) {
+      final int raw when failure.code == FailureCode.unknown =>
+        l10n.errorUnknownWithCode('$raw'),
+      _ => messageFor(failure.code),
+    };
+  }
 }

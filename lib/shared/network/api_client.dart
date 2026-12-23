@@ -117,6 +117,7 @@ class ApiClient {
         ApiException.failureCodeFrom(envelope.code),
         rawCode: envelope.code,
         retryAfterSec: _retryAfterSec(envelope.data),
+        remainingAttempts: _remainingAttempts(envelope.data),
       ),
       traceId: envelope.traceId,
     );
@@ -125,6 +126,11 @@ class ApiClient {
   /// 错误 data 里的重试提示（429200: `{retryAfterSec, cooldownEndsAt}`）。
   static int? _retryAfterSec(Object? data) => data is Map<String, dynamic>
       ? (data['retryAfterSec'] as num?)?.toInt()
+      : null;
+
+  /// 错误 data 里的剩余次数（401103 验证码错误: `{remainingAttempts}`）。
+  static int? _remainingAttempts(Object? data) => data is Map<String, dynamic>
+      ? (data['remainingAttempts'] as num?)?.toInt()
       : null;
 
   /// 仅「真掉线」码（401100-401102）触发；OTP 的 401103-105 是表单错误不触发。
@@ -150,6 +156,7 @@ class ApiClient {
           ApiException.failureCodeFrom(envelope.code),
           rawCode: envelope.code,
           retryAfterSec: _retryAfterSec(envelope.data),
+          remainingAttempts: _remainingAttempts(envelope.data),
         ),
         traceId: envelope.traceId,
       );

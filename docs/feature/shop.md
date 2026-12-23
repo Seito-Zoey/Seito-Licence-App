@@ -8,12 +8,13 @@
 
 ```
 /shop         → ShopHardwareBloc → GET /shops/{shopCode}/hardware?limit=100（真实端点）
-/shop/sn      → SnSearchBloc → GET /hardware/by-sn/{sn}（真实端点：
+/shop/sn      → SnSearchBloc → GET /hardware/{sn}（真实端点：
               一次返回设备+最近5条records；本地已提交记录排最前）
-/shop/records → ShopRecordsBloc → CompletedRecordsStore（本地完工记录）
-/shop/record/:recordId → RecordDetailCubit → _recordCache（by-sn 响应缓存）
+/shop/records → ShopRecordsBloc → GET /shops/{shopCode}/records?limit=50（真实端点；
+              本地已提交记录排最前）
+/shop/record/:recordId → RecordDetailCubit → _recordCache（记录响应缓存）
               → CompletedRecordsStore 详情
-/shop/parts   → PartsSearchBloc → GET /parts?kw=&sort=（真实端点）
+/shop/parts   → PartsSearchBloc → GET /parts?kw=&sort=（&modelCode= 按型号；真实端点）
 ```
 
 ## 2. 文件清单
@@ -22,7 +23,7 @@
 |---|---|---|
 | domain | `domain/repositories/shop_repository.dart` | hardware/by-sn/records/parts 接口 |
 | domain | `domain/repositories/completed_records_store.dart` | 本地已完成维修记录（shopCode keyed） |
-| data | `data/repositories/api_shop_repository.dart` | 真实端点；by-sn 记录缓存进 `_recordCache`；店铺级记录读本地缓存 |
+| data | `data/repositories/api_shop_repository.dart` | 真实端点；SN/店铺记录缓存进 `_recordCache`；本地提交记录前置合并 |
 | data | `data/stores/in_memory_completed_records_store.dart` | 进程内实现 |
 | bloc | `bloc/shop_hardware_bloc.dart` `sn_search_bloc.dart` `shop_records_bloc.dart` `parts_search_bloc.dart` `record_detail_cubit.dart` | 各 tab 加载态 |
 | view | `views/*.dart` `sn_search_page.dart` | 相机扫码（postFrameCallback 回填，防布局期 setState 断返回键） |
@@ -31,10 +32,12 @@
 
 - `fetchShopHardware`：映射 equipmentType/model/equipmentStatus
   （`SEITO_EQUIPMENT`→seito）/warranty（`currentWarranty*` 现时值优先于原始值）
-- `fetchRecordsBySn`：`GET /hardware/by-sn/{sn}` → `records[]` 映射
+- `fetchRecordsBySn`：`GET /hardware/{sn}` → `records[]` 映射
   `srNo→recordId/recordNo`、`repairedAt→repairAt`、`problem→summary`（P09 五
   唯读栏位同响应带出）；结果并入 `_recordCache` 供详情复用（无需再请求）
-- `fetchShopRecords`/`fetchRecordDetail`：`CompletedRecordsStore` +
+- `fetchShopRecords`：`GET /shops/{shopCode}/records?limit=50`（默认 10，取上限 50）
+  → `records[]` 同一 `_parseRecord` 映射并入 `_recordCache`；404107 归一为本地列表
+- `fetchRecordDetail`：`CompletedRecordsStore` +
   `_recordCache` → 无记录返回空态（**不报错**）
 - SubmitBloc 提交时把草稿硬件转为 `RepairRecord` 写入此 store → 本页即时可见
 
@@ -54,10 +57,9 @@
 
 ## 6. 边界与待办
 
-- **店铺级 records 端点未实现**（`GET /shops/{code}/records`）：本地
-  `CompletedRecordsStore` 是进程内缓存——**重启 App 后店铺记录又空**；
-  SN 反查已走真实 `by-sn` 端点，不受此限（但本地提交记录重启即丢，
-  等服务端 records 写端点落地后改为远端+本地合并去重）
+- **记录写端点未实现**（`record.submit`）：P08/P11 已读真实端点，
+  但本地已提交记录仍是进程内 `CompletedRecordsStore`——**重启即丢**；
+  等写端点落地后远端为主、本地占位去重
 - **合并去重约束**：本地占位单 `recordNo='SR-{jobNo}'`、`recordId='local-*'`，
   与远端真 SR 号（`SR300005`）主键体系不同——去重**不能用 recordNo**；
   契约需约定映射字段（远端回带 `jobId`，或客户端以 sn+jobId 推导），

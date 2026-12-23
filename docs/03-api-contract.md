@@ -143,8 +143,8 @@ refresh 入参 `{refreshToken, deviceId}`，返回新 `accessToken+expiresAt`；
 
 ## 5. 工单 `/jobs`
 
-### 5.1 GET /jobs/today —— 今日 Call 列表
-服务端已过滤：`assignee=当前staff` ∧ `type=現場支援` ∧ `status=open`。
+### 5.1 GET /jobs —— 我的开放工单列表（旧稿 `/jobs/today` 已改名）
+服务端已过滤：`assignee=token 里的工号` ∧ `job_type='SC'` ∧ `status=OPEN`。
 
 ```jsonc
 // res.data.jobs[]（每张卡片的数据）
@@ -176,11 +176,10 @@ depart/arrive/submit 等写操作一律走 `/sync/batch`（在线时 batch 立�
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | GET | `/shops/{clientCode}/hardware` | P07 硬件卡片：分类、保养范围标签、型号、SN |
-| GET | `/hardware/by-sn/{sn}` | P08 扫 SN 反查设备（型号/状态含 `SEITO_EQUIPMENT`） |
-| GET | `/hardware/{sn}/records?limit=5` | P08 最近 5 次维修 |
+| GET | `/hardware/{sn}` | P08 扫 SN：设备 + 最近维修记录一次返回（旧稿 `by-sn` 已改名） |
 | GET | `/records/{srNo}` | P09/P26 维修单 READ ONLY 详情（5 问题栏等） |
 | GET | `/shops/{clientCode}/records?type=SR\|RM&limit=10` | P11 店舖历史 |
-| GET | `/models/{modelId}/parts?kw=&sort=min_stock_desc` | P10 零件搜索（中/英名即时筛选服务端做） |
+| GET | `/parts?kw=&modelCode=&sort=min_stock_desc` | P10 零件搜索（中/英名即时筛选服务端做；`/models/{code}/parts` 已删） |
 
 ## 7. 维修单 `/records` `/photos`
 

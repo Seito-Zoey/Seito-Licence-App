@@ -7,6 +7,8 @@ import '../features/auth/bloc/auth_bloc.dart';
 import '../features/auth/bloc/auth_event.dart';
 import '../features/auth/bloc/auth_state.dart';
 import '../features/auth/domain/entities/session.dart';
+import '../features/today_jobs/bloc/today_jobs_bloc.dart';
+import '../features/today_jobs/bloc/today_jobs_event.dart';
 import '../features/today_jobs/data/repositories/api_jobs_repository.dart';
 import '../features/today_jobs/domain/repositories/jobs_repository.dart';
 import '../l10n/generated/app_localizations.dart';
@@ -41,6 +43,11 @@ class _SeitoLicenceAppState extends State<SeitoLicenceApp> {
         authBloc.add(const AuthSessionInvalidated(SessionEndReason.kicked));
       }
     });
+    // BlocListener 只回放订阅后的迁移：session 恢复若先于监听器挂载
+    // 就到 Authenticated，这里按当前态补首次拉取（未到则交给监听器）
+    if (authBloc.state is AuthAuthenticated) {
+      context.read<TodayJobsBloc>().add(const TodayJobsStarted());
+    }
   }
 
   @override
@@ -59,7 +66,7 @@ class _SeitoLicenceAppState extends State<SeitoLicenceApp> {
       child: BlocBuilder<LocaleCubit, Locale?>(
         builder: (context, locale) => BlocBuilder<ThemeModeCubit, ThemeMode>(
           builder: (context, themeMode) =>
-              // 会话建立/退出时把 staffId 同步给工单仓库（/jobs/today?staffId= 过滤），
+              // 会话建立/退出时把 staffId 同步给工单仓库（job.reassigned 归属过滤），
               // 同时拉起/断开实时推送 socket（未登录不连，全量广播是纯噪音）
               BlocListener<AuthBloc, AuthState>(
             listenWhen: (p, c) => p != c,
@@ -72,6 +79,8 @@ class _SeitoLicenceAppState extends State<SeitoLicenceApp> {
                 final events = context.read<JobEventSource>();
                 if (state is AuthAuthenticated) {
                   events.connect();
+                  // 会话建立后才允许首次拉工单——提前拉只会拿到 401100
+                  context.read<TodayJobsBloc>().add(const TodayJobsStarted());
                 } else {
                   // 登出/互踢/过期：断 socket + 清空工单内存缓存，
                   // 防止下一账号看到上一人的列表

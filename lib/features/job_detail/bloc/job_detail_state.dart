@@ -61,3 +61,22 @@ final class JobDetailFailure extends JobDetailState {
   @override
   List<Object?> get props => [job, failure];
 }
+
+/// 工单被移除的原因（WS 事件驱动）。
+enum JobDetailRemovedReason {
+  /// job.deleted / 重拉 404：服务端已删除该单。
+  deleted,
+
+  /// job.reassigned(fromAssigneeId=我)：单已转派给其他同事。
+  reassigned,
+}
+
+/// 正在看的工单从服务端消失（被删/被转派）：view 弹提示后退出详情页。
+final class JobDetailRemoved extends JobDetailState {
+  const JobDetailRemoved(super.job, this.reason);
+
+  final JobDetailRemovedReason reason;
+
+  @override
+  List<Object?> get props => [job, reason];
+}

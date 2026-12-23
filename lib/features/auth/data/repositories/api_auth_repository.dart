@@ -111,7 +111,7 @@ class ApiAuthRepository implements AuthRepository {
         staffJson is! Map<String, dynamic>) {
       return null;
     }
-    // staffId 为空工号会让 /jobs/today?staffId= 过滤异常——按解析失败处理
+    // staffId 为空工号会让 job.reassigned 事件归属过滤异常——按解析失败处理
     final staffId = _str(staffJson['staffId']);
     if (staffId == null || staffId.isEmpty) return null;
     return Session(

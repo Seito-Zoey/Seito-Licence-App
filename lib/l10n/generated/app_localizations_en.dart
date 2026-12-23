@@ -158,7 +158,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Data conflict. Please refresh and try again.';
 
   @override
-  String get errorNotFound => 'Record not found.';
+  String get errorNotFound => 'SN / SR record not found.';
+
+  @override
+  String get errorNotImplemented => 'This feature is not available yet.';
 
   @override
   String get errorNoEmailBound =>
@@ -166,6 +169,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorOtpInvalid => 'Incorrect code. Please check and try again.';
+
+  @override
+  String errorOtpInvalidAttempts(Object n) {
+    return 'Incorrect code. $n attempt(s) remaining.';
+  }
 
   @override
   String get errorOtpExpired =>
@@ -377,7 +385,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get arrivalNoShopLocation =>
-      'No shop coordinates on this job — cannot check in';
+      'No shop coordinates — distance check skipped';
+
+  @override
+  String get arrivalDialogMessageNoCoords =>
+      'Shop coordinates unavailable — confirm arrival with current location?';
 
   @override
   String get arrivalEnterShop => 'Enter shop';

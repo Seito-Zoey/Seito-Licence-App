@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:seito_licence_app/features/job_detail/bloc/job_detail_bloc.dart';
@@ -6,10 +8,59 @@ import 'package:seito_licence_app/features/job_detail/bloc/job_detail_state.dart
 import 'package:seito_licence_app/features/today_jobs/domain/entities/job.dart';
 import 'package:seito_licence_app/features/today_jobs/domain/entities/job_category.dart';
 import 'package:seito_licence_app/features/today_jobs/domain/entities/job_status.dart';
+import 'package:seito_licence_app/features/arrival/domain/entities/device_position.dart';
+import 'package:seito_licence_app/features/arrival/domain/repositories/position_source.dart';
 import 'package:seito_licence_app/features/today_jobs/domain/repositories/jobs_repository.dart';
+import 'package:seito_licence_app/shared/network/job_event_gateway.dart';
 import 'package:test/test.dart';
 
 class _MockJobsRepository extends Mock implements JobsRepository {}
+
+class _FakePositionSource implements PositionSource {
+  DevicePosition? position;
+  Object? error;
+
+  @override
+  Stream<DevicePosition> watch() => const Stream.empty();
+
+  @override
+  Future<DevicePosition?> lastKnown() async => position;
+
+  @override
+  Future<DevicePosition> current() async {
+    if (error != null) throw error!;
+    if (position == null) throw const PositionSourceException('denied');
+    return position!;
+  }
+
+  @override
+  Future<void> openAppSettings() async {}
+
+  @override
+  Future<void> openLocationSettings() async {}
+}
+
+class _FakeJobEvents implements JobEventSource {
+  final controller = StreamController<JobEvent>.broadcast();
+
+  @override
+  Stream<JobEvent> get events => controller.stream;
+
+  @override
+  Stream<bool> get connection => const Stream.empty();
+
+  @override
+  Stream<SessionRevokedEvent> get sessionRevoked => const Stream.empty();
+
+  @override
+  void connect() {}
+
+  @override
+  void disconnect() {}
+
+  @override
+  void dispose() {}
+}
 
 Job _job(String id,
         {JobStatus status = JobStatus.pending, DateTime? expectedArriveAt}) =>
@@ -29,14 +80,28 @@ Job _job(String id,
 void main() {
   final fixedNow = DateTime(2026, 12, 14, 15, 0);
   late _MockJobsRepository repo;
+  late _FakeJobEvents events;
+  late _FakePositionSource positions;
 
-  JobDetailBloc build(Job job) => JobDetailBloc(
-        job: job,
-        jobsRepository: repo,
-        now: () => fixedNow,
-      );
+  JobDetailBloc build(
+    Job job, {
+    _FakeJobEvents? events,
+    String? Function()? myStaffId,
+    _FakePositionSource? positions,
+  }) => JobDetailBloc(
+    job: job,
+    jobsRepository: repo,
+    jobEvents: events,
+    myStaffId: myStaffId,
+    positionSource: positions,
+    now: () => fixedNow,
+  );
 
-  setUp(() => repo = _MockJobsRepository());
+  setUp(() {
+    repo = _MockJobsRepository();
+    events = _FakeJobEvents();
+    positions = _FakePositionSource();
+  });
 
   blocTest<JobDetailBloc, JobDetailState>(
     'depart request without conflicts emits confirming with empty list',
@@ -77,7 +142,9 @@ void main() {
     'confirmed depart transitions job to enRoute',
     build: () {
       when(repo.fetchTodayJobs).thenAnswer((_) async => <Job>[]);
-      when(() => repo.depart('self')).thenAnswer((_) async {});
+      when(
+        () => repo.depart('self', lat: null, lng: null),
+      ).thenAnswer((_) async {});
       return build(_job('self'));
     },
     act: (bloc) async {
@@ -92,7 +159,64 @@ void main() {
       isA<JobDetailReady>()
           .having((s) => s.job.myStatus, 'status', JobStatus.enRoute),
     ],
-    verify: (_) => verify(() => repo.depart('self')).called(1),
+    verify: (_) =>
+        verify(() => repo.depart('self', lat: null, lng: null)).called(1),
+  );
+
+  blocTest<JobDetailBloc, JobDetailState>(
+    'confirmed depart forwards device position to repo (reserved field)',
+    build: () {
+      when(repo.fetchTodayJobs).thenAnswer((_) async => <Job>[]);
+      when(
+        () => repo.depart('self', lat: 22.3, lng: 114.17),
+      ).thenAnswer((_) async {});
+      positions.position = const DevicePosition(
+        lat: 22.3,
+        lng: 114.17,
+        accuracyM: 8,
+      );
+      return build(_job('self'), positions: positions);
+    },
+    act: (bloc) async {
+      bloc.add(const JobDetailDepartRequested());
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const JobDetailDepartConfirmed());
+    },
+    expect: () => [
+      isA<JobDetailChecking>(),
+      isA<JobDetailConfirming>(),
+      isA<JobDetailSubmitting>(),
+      isA<JobDetailReady>()
+          .having((s) => s.job.myStatus, 'status', JobStatus.enRoute),
+    ],
+    verify: (_) =>
+        verify(() => repo.depart('self', lat: 22.3, lng: 114.17)).called(1),
+  );
+
+  blocTest<JobDetailBloc, JobDetailState>(
+    'depart without position still departs with no coords',
+    build: () {
+      when(repo.fetchTodayJobs).thenAnswer((_) async => <Job>[]);
+      when(
+        () => repo.depart('self', lat: null, lng: null),
+      ).thenAnswer((_) async {});
+      positions.error = const PositionSourceException('denied');
+      return build(_job('self'), positions: positions);
+    },
+    act: (bloc) async {
+      bloc.add(const JobDetailDepartRequested());
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const JobDetailDepartConfirmed());
+    },
+    expect: () => [
+      isA<JobDetailChecking>(),
+      isA<JobDetailConfirming>(),
+      isA<JobDetailSubmitting>(),
+      isA<JobDetailReady>()
+          .having((s) => s.job.myStatus, 'status', JobStatus.enRoute),
+    ],
+    verify: (_) =>
+        verify(() => repo.depart('self', lat: null, lng: null)).called(1),
   );
 
   blocTest<JobDetailBloc, JobDetailState>(
@@ -268,5 +392,116 @@ void main() {
       verifyNever(repo.fetchTodayJobs);
       verifyNever(() => repo.depart(any()));
     },
+  );
+
+  blocTest<JobDetailBloc, JobDetailState>(
+    'job.updated event refetches detail and re-emits ready',
+    build: () {
+      when(() => repo.fetchJob('self')).thenAnswer(
+        (_) async => _job('self', status: JobStatus.enRoute),
+      );
+      return build(_job('self'), events: events);
+    },
+    act: (_) async {
+      events.controller.add(
+        const JobEvent(type: 'job.updated', jobId: 'self', jobNo: 'job-self'),
+      );
+      await Future<void>.delayed(Duration.zero);
+    },
+    expect: () => [
+      isA<JobDetailReady>()
+          .having((s) => s.job.myStatus, 'status', JobStatus.enRoute),
+    ],
+    verify: (_) => verify(() => repo.fetchJob('self')).called(1),
+  );
+
+  blocTest<JobDetailBloc, JobDetailState>(
+    'job.deleted event emits removed with deleted reason',
+    build: () => build(_job('self'), events: events),
+    act: (_) async {
+      events.controller.add(
+        const JobEvent(type: 'job.deleted', jobId: 'self', jobNo: 'job-self'),
+      );
+      await Future<void>.delayed(Duration.zero);
+    },
+    expect: () => [
+      isA<JobDetailRemoved>().having(
+        (s) => s.reason,
+        'reason',
+        JobDetailRemovedReason.deleted,
+      ),
+    ],
+    verify: (_) => verifyNever(() => repo.fetchJob(any())),
+  );
+
+  blocTest<JobDetailBloc, JobDetailState>(
+    'job.reassigned away from me emits removed with reassigned reason',
+    build: () => build(_job('self'), events: events, myStaffId: () => 'me'),
+    act: (_) async {
+      events.controller.add(
+        const JobEvent(
+          type: 'job.reassigned',
+          jobId: 'self',
+          jobNo: 'job-self',
+          fromAssigneeId: 'me',
+          toAssigneeId: 'other',
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+    },
+    expect: () => [
+      isA<JobDetailRemoved>().having(
+        (s) => s.reason,
+        'reason',
+        JobDetailRemovedReason.reassigned,
+      ),
+    ],
+  );
+
+  blocTest<JobDetailBloc, JobDetailState>(
+    'job.reassigned with unclear ownership refetches instead of removing',
+    build: () {
+      when(() => repo.fetchJob('self')).thenAnswer((_) async => _job('self'));
+      return build(_job('self'), events: events, myStaffId: () => 'me');
+    },
+    act: (_) async {
+      events.controller.add(
+        const JobEvent(type: 'job.reassigned', jobId: 'self', jobNo: 'job-self'),
+      );
+      await Future<void>.delayed(Duration.zero);
+    },
+    expect: () => [isA<JobDetailReady>()],
+    verify: (_) => verify(() => repo.fetchJob('self')).called(1),
+  );
+
+  blocTest<JobDetailBloc, JobDetailState>(
+    'updated event returning null emits removed',
+    build: () {
+      when(() => repo.fetchJob('self')).thenAnswer((_) async => null);
+      return build(_job('self'), events: events);
+    },
+    act: (_) async {
+      events.controller.add(
+        const JobEvent(type: 'job.updated', jobId: 'self', jobNo: 'job-self'),
+      );
+      await Future<void>.delayed(Duration.zero);
+    },
+    expect: () => [isA<JobDetailRemoved>()],
+  );
+
+  blocTest<JobDetailBloc, JobDetailState>(
+    'events for other jobIds are ignored',
+    build: () => build(_job('self'), events: events),
+    act: (_) async {
+      events.controller.add(
+        const JobEvent(type: 'job.updated', jobId: 'other', jobNo: 'job-other'),
+      );
+      events.controller.add(
+        const JobEvent(type: 'job.deleted', jobId: 'other', jobNo: 'job-other'),
+      );
+      await Future<void>.delayed(Duration.zero);
+    },
+    expect: () => <JobDetailState>[],
+    verify: (_) => verifyNever(() => repo.fetchJob(any())),
   );
 }

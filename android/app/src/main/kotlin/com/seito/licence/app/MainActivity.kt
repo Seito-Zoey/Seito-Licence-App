@@ -1,4 +1,4 @@
-package com.seito.seito_licence_app
+package com.seito.licence.app
 
 import io.flutter.embedding.android.FlutterActivity
 

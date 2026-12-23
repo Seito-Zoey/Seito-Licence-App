@@ -42,12 +42,21 @@ enum FailureCode {
   fileTooLarge,
   unsupportedMediaType,
   notFound,
+
+  /// 接口尚未实现（501000）：提示功能未开放，不算服务端故障
+  notImplemented,
   server,
   unknown,
 }
 
 class Failure extends Equatable {
-  const Failure(this.code, {this.cause, this.rawCode, this.retryAfterSec});
+  const Failure(
+    this.code, {
+    this.cause,
+    this.rawCode,
+    this.retryAfterSec,
+    this.remainingAttempts,
+  });
 
   final FailureCode code;
   final Object? cause;
@@ -59,8 +68,18 @@ class Failure extends Equatable {
   /// UI 用它起倒数，而不是盲等固定时长。
   final int? retryAfterSec;
 
+  /// 剩余可尝试次数（401103 验证码错误的 error data 透传）；
+  /// UI 拼进提示文案让用户知道还剩几次机会。
+  final int? remainingAttempts;
+
   @override
-  List<Object?> get props => [code, cause, rawCode, retryAfterSec];
+  List<Object?> get props => [
+    code,
+    cause,
+    rawCode,
+    retryAfterSec,
+    remainingAttempts,
+  ];
 }
 
 class AppException implements Exception {

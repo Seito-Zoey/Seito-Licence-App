@@ -132,7 +132,7 @@ class _ShopView extends StatelessWidget {
   }
 
   /// PRD §4.1：点硬件卡片 → 底部面板二选一——維修記錄（P08 按 SN）
-  /// 或合用零件（P10 按型号，GET /models/{modelCode}/parts）。
+  /// 或合用零件（P10 按型号，GET /parts?modelCode=）。
   void _showHardwareActions(BuildContext context, ShopHardware hw) {
     showModalBottomSheet<void>(
       context: context,

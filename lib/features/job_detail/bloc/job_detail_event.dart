@@ -37,3 +37,20 @@ final class JobDetailDepartCancelRequested extends JobDetailEvent {
 final class JobDetailArriveCancelRequested extends JobDetailEvent {
   const JobDetailArriveCancelRequested();
 }
+
+/// 内部事件：WS 推来与本单相关的 job.*（bloc 已按 jobId 过滤）。
+/// `type` 为原始事件名；assignee 字段透传用于 reassigned 归属判断。
+final class JobDetailServerChanged extends JobDetailEvent {
+  const JobDetailServerChanged({
+    required this.type,
+    this.fromAssigneeId,
+    this.toAssigneeId,
+  });
+
+  final String type;
+  final String? fromAssigneeId;
+  final String? toAssigneeId;
+
+  @override
+  List<Object?> get props => [type, fromAssigneeId, toAssigneeId];
+}

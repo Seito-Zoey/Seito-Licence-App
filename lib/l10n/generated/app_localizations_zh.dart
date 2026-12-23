@@ -149,13 +149,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorIdempotentConflict => '資料衝突，請刷新後重試。';
 
   @override
-  String get errorNotFound => '找不到資料。';
+  String get errorNotFound => 'SN / SR 單不存在。';
+
+  @override
+  String get errorNotImplemented => '此功能暫未開放。';
 
   @override
   String get errorNoEmailBound => '此員工未綁定電郵，請聯絡管理員。';
 
   @override
   String get errorOtpInvalid => '驗證碼錯誤，請重新輸入。';
+
+  @override
+  String errorOtpInvalidAttempts(Object n) {
+    return '驗證碼錯誤，還可再試 $n 次。';
+  }
 
   @override
   String get errorOtpExpired => '驗證碼已過期或未申請，請重新獲取。';
@@ -354,7 +362,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get arrivalArrived => '已到達';
 
   @override
-  String get arrivalNoShopLocation => '此工單缺少店舖座標，無法確認到達';
+  String get arrivalNoShopLocation => '門店暫無座標，已略過距離校驗';
+
+  @override
+  String get arrivalDialogMessageNoCoords => '門店暫無座標，確認以當前定位到場？';
 
   @override
   String get arrivalEnterShop => '進入店舖';
@@ -1033,13 +1044,21 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get errorIdempotentConflict => '数据冲突，请刷新后重试。';
 
   @override
-  String get errorNotFound => '找不到资料。';
+  String get errorNotFound => 'SN / SR 单不存在。';
+
+  @override
+  String get errorNotImplemented => '此功能暂未开放。';
 
   @override
   String get errorNoEmailBound => '此员工未绑定邮箱，请联系管理员。';
 
   @override
   String get errorOtpInvalid => '验证码错误，请重新输入。';
+
+  @override
+  String errorOtpInvalidAttempts(Object n) {
+    return '验证码错误，还可再试 $n 次。';
+  }
 
   @override
   String get errorOtpExpired => '验证码已过期或未申请，请重新获取。';
@@ -1238,7 +1257,10 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get arrivalArrived => '已到达';
 
   @override
-  String get arrivalNoShopLocation => '此工单缺少店铺坐标，无法确认到达';
+  String get arrivalNoShopLocation => '门店暂无坐标，已跳过距离校验';
+
+  @override
+  String get arrivalDialogMessageNoCoords => '门店暂无坐标，确认以当前定位到场？';
 
   @override
   String get arrivalEnterShop => '进入店铺';
@@ -1917,13 +1939,21 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get errorIdempotentConflict => '資料衝突，請刷新後重試。';
 
   @override
-  String get errorNotFound => '找不到資料。';
+  String get errorNotFound => 'SN / SR 單不存在。';
+
+  @override
+  String get errorNotImplemented => '此功能暫未開放。';
 
   @override
   String get errorNoEmailBound => '此員工未綁定電郵，請聯絡管理員。';
 
   @override
   String get errorOtpInvalid => '驗證碼錯誤，請重新輸入。';
+
+  @override
+  String errorOtpInvalidAttempts(Object n) {
+    return '驗證碼錯誤，還可再試 $n 次。';
+  }
 
   @override
   String get errorOtpExpired => '驗證碼已過期或未申請，請重新獲取。';
@@ -2122,7 +2152,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get arrivalArrived => '已到達';
 
   @override
-  String get arrivalNoShopLocation => '此工單缺少店舖座標，無法確認到達';
+  String get arrivalNoShopLocation => '門店暫無座標，已略過距離校驗';
+
+  @override
+  String get arrivalDialogMessageNoCoords => '門店暫無座標，確認以當前定位到場？';
 
   @override
   String get arrivalEnterShop => '進入店舖';

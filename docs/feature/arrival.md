@@ -2,7 +2,7 @@
 
 > 出发确认（depart）与到场确认（arrive）：100m GPS 围栏校验、
 > 定位通道抽象、预订冲突警告。PRD P06；路由 `/job/:id/arrive`、`/job/:id/shop`。
-> 契约：`app-api-guide-new.md` §3。
+> 契约：`api/app-api-guide 6.md` §6.3。
 
 ## 1. 总览
 
@@ -15,6 +15,10 @@ detail → 我現在過去 → depart（服务端 PATCH status）
          >100m → 「目前位於100米範圍外」警告 + 「我已到場」Disabled
 detail（pending）→ 到場確認（次按钮，「非強制」直达場）→ 同上 P06；
          确认时 ArrivalBloc 先补 depart 再 arrive（服务端无 PENDING→ON_SITE 边）
+门店无坐标（服务端 lat/lng 固定 null）→ 降级模式：不挂 GeofenceCubit、
+         无地图/距离判定，「我已到場」常驻可用 → 确认后 Bloc 在 Checking
+         态现取定位（lastKnown → current() 5s 封顶），取不到也无坐标到场
+         （服务端 lat/lng 可选、只记录不校验），不在按钮前死等定位
 ```
 
 P06 地图（PRD 3.4）：店舖 Pin + 我的定位点，**不画围栏范围圆圈**。
@@ -59,6 +63,9 @@ P06 地图（PRD 3.4）：店舖 Pin + 我的定位点，**不画围栏范围圆
 | 权限拒绝 | denied → 提示开权限；deniedForever/serviceDisabled → 跳设置页 | GeolocatorPositionSource |
 | 超时回退 | Fused 超时 → LM network → LM GPS（无 GMS 终端最后一路也可能超时） | `current()` 尝试链 |
 
+|| 门店无坐标 | 服务端 lat/lng 固定 null（§7.2）→ 跳过围栏判定（`_onConfirm` 不算距离）；到场定位 Bloc 现取（lastKnown→current 5s 封顶），取不到也无坐标到场 | ArrivalBloc + `_buildNoFence` |
+|| 失败重试 | `ArrivalFailure` 后按钮保持可用（Ready/Failure 都可点确认） | `_FencePanel` + `_buildNoFence` |
+
 ### 错误码 → App 行为
 
 | 码 | HTTP | 含义 | App 行为 |
@@ -84,8 +91,8 @@ P06 地图（PRD 3.4）：店舖 Pin + 我的定位点，**不画围栏范围圆
   已设计未实现——`PositionSource` 接口无需改；key 走 `AMAP_KEY` dart-define +
   隐私合规调用（`updatePrivacyShow/Agree` 先于 init）。`amap_flutter_location:^3.0.0` 待加
 - 位置精度 `accuracyM` 随 arrive 提交落服务端审计
-- **`shopLat==null` 时整个 _FencePanel 隐藏**——无坐标工单连「我已到場」都
-  不渲染，等同无法到场；待服务端 geocode 覆盖率提高，或定放行策略
-  （到场照记、服务端标 `geocoded=false`）
+- **门店坐标服务端暂不维护**（lat/lng 固定 null）→ P06 降级为免距离校验
+  模式（无地图、按钮常驻、到场记定位）；服务端日后补 geocode 后
+  `shopLat/shopLng` 非空即自动恢复围栏模式
 - debug 包 `kDebugMode` 绕过围栏判定 + 「模擬到店」按钮（iMin 联调用）；
   release 严格按 PRD Disabled

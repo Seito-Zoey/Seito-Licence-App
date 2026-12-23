@@ -356,8 +356,14 @@ abstract class AppLocalizations {
   /// No description provided for @errorNotFound.
   ///
   /// In en, this message translates to:
-  /// **'Record not found.'**
+  /// **'SN / SR record not found.'**
   String get errorNotFound;
+
+  /// No description provided for @errorNotImplemented.
+  ///
+  /// In en, this message translates to:
+  /// **'This feature is not available yet.'**
+  String get errorNotImplemented;
 
   /// No description provided for @errorNoEmailBound.
   ///
@@ -370,6 +376,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Incorrect code. Please check and try again.'**
   String get errorOtpInvalid;
+
+  /// No description provided for @errorOtpInvalidAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect code. {n} attempt(s) remaining.'**
+  String errorOtpInvalidAttempts(Object n);
 
   /// No description provided for @errorOtpExpired.
   ///
@@ -722,8 +734,14 @@ abstract class AppLocalizations {
   /// No description provided for @arrivalNoShopLocation.
   ///
   /// In en, this message translates to:
-  /// **'No shop coordinates on this job — cannot check in'**
+  /// **'No shop coordinates — distance check skipped'**
   String get arrivalNoShopLocation;
+
+  /// No description provided for @arrivalDialogMessageNoCoords.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop coordinates unavailable — confirm arrival with current location?'**
+  String get arrivalDialogMessageNoCoords;
 
   /// No description provided for @arrivalEnterShop.
   ///

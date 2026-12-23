@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../shared/error/failure.dart';
 import '../../../shared/logging/app_logger.dart';
+import '../../../shared/network/api_exception.dart';
 import '../../repair/domain/repositories/draft_store.dart';
 import '../../shop/domain/entities/repair_record.dart';
 import '../../shop/domain/repositories/completed_records_store.dart';
@@ -81,8 +82,8 @@ class SubmitBloc extends Bloc<SubmitEvent, SubmitState> {
   ) async {
     emit(const SubmitInFlight());
     try {
-      // TODO(sync): 上传 signature + draft payload 后由 outbox 记
-      // job.submit op；fake 阶段直接走内存态迁移。
+      // 完工走 staff-status COMPLETED；TODO(sync): signature/draft
+      // payload 上传仍待 record.submit / uploads 端点
       await _jobs.submit(job.jobId);
       // 服务端 records 端点未落地：把已提交草稿转成本地维修记录，
       // P08/P09/P11 记录页即可看到这张单（SR 正式单号由服务端生成后替换）。
@@ -114,7 +115,11 @@ class SubmitBloc extends Bloc<SubmitEvent, SubmitState> {
       emit(const SubmitSuccess());
     } catch (e, st) {
       _logger.error('sign.submit_failed', {'jobId': job.jobId}, e, st);
-      emit(const SubmitFailed(Failure(FailureCode.network)));
+      emit(
+        SubmitFailed(
+          e is ApiException ? e.failure : const Failure(FailureCode.network),
+        ),
+      );
     }
   }
 }

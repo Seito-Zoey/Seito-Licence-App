@@ -71,7 +71,7 @@ class SecureSessionStore implements SessionStore {
       return null;
     }
     final staffId = staff['staffId'];
-    // staffId 缺失会产生 'null' 字面量工号，注入 jobs 过滤会异常——按坏数据丢弃
+    // staffId 缺失会产生 'null' 字面量工号，注入事件归属过滤会异常——按坏数据丢弃
     if (staffId is! String || staffId.isEmpty) return null;
     return Session(
       accessToken: token,

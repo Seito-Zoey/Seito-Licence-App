@@ -29,9 +29,12 @@ class JobDetailView extends StatelessWidget {
       listenWhen: (p, c) =>
           c is JobDetailConfirming ||
           c is JobDetailBlocked ||
-          c is JobDetailFailure,
+          c is JobDetailFailure ||
+          c is JobDetailRemoved,
       listener: (context, state) {
         switch (state) {
+          case JobDetailRemoved(:final reason):
+            _showRemovedDialog(context, state.job, reason);
           case JobDetailConfirming(:final conflicts, :final forArrival):
             // 「到場確認」入口无冲突时不弹窗，直接进 P06（PRD 3.4 无此确认弹窗）
             if (forArrival && conflicts.isEmpty) {
@@ -112,6 +115,36 @@ class JobDetailView extends StatelessWidget {
     if (goToActive) {
       context.push('/job/${activeJobs.first.jobId}', extra: activeJobs.first);
     }
+  }
+
+  /// 工单被删/被转派：阻断式提示（只能确认），确认后 go('/') 清栈回列表。
+  /// go 而非 pop——上方可能压着 P06/店铺页或另一个详情，全链都已失效。
+  Future<void> _showRemovedDialog(
+    BuildContext context,
+    Job job,
+    JobDetailRemovedReason reason,
+  ) async {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        content: Text(
+          switch (reason) {
+            JobDetailRemovedReason.deleted =>
+              dialogContext.l10n.jobEventCancelled(job.jobNo),
+            JobDetailRemovedReason.reassigned =>
+              dialogContext.l10n.jobEventReassigned(job.jobNo),
+          },
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(dialogContext.l10n.btnConfirm),
+          ),
+        ],
+      ),
+    );
+    if (context.mounted) context.go('/');
   }
 }
 

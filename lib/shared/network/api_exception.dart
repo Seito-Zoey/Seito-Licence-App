@@ -24,9 +24,11 @@ class ApiException implements Exception {
     403100 => FailureCode.forbidden,
     403101 => FailureCode.geofenceReject,
     403102 => FailureCode.illegalTransition,
+    // 403103：工号状态不允许登录（离职/停职）→ 同 forbidden 提示联系管理员
+    403103 => FailureCode.forbidden,
     404000 => FailureCode.notFound,
     404100 => FailureCode.jobNotFound,
-    404101 || 404102 || 404103 || 404105 || 404106 =>
+    404101 || 404102 || 404103 || 404105 || 404106 || 404107 =>
       FailureCode.notFound,
     404104 => FailureCode.staffNotFound,
     409000 || 409101 => FailureCode.idempotentConflict,
@@ -39,6 +41,8 @@ class ApiException implements Exception {
     // OTP 重发冷却（60s 窗口内再请求）：已发的码仍有效，
     // error data 带 retryAfterSec/cooldownEndsAt 供 UI 倒数
     429200 => FailureCode.rateLimited,
+    // 501000：接口未实现（遗留数据迁移期）——不当服务端故障提示
+    501000 => FailureCode.notImplemented,
     _ when code >= 400000 && code < 500000 => FailureCode.unknown,
     _ when code >= 500000 => FailureCode.server,
     _ => FailureCode.unknown,

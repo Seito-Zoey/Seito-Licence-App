@@ -7,16 +7,16 @@ import '../../domain/entities/repair_record.dart';
 import '../../domain/repositories/completed_records_store.dart';
 import '../../domain/repositories/shop_repository.dart';
 
-/// 店舖域真实实现：硬件清单 / SN 查询 / 零件搜索走服务端（app-api-guide §6-7）；
-/// 店铺级维修记录端点服务端尚未实现，P09 详情与本地提交记录读
-/// [CompletedRecordsStore] 及 [_recordCache]。
+/// 店舖域真实实现：硬件清单 / SN 查询 / 店铺维修记录 / 零件搜索全走服务端
+///（app-api-guide §7、§9）；本地已提交记录（`record.submit` 未落地的过渡）
+/// 仍读 [CompletedRecordsStore] 并排在远端之前。
 class ApiShopRepository implements ShopRepository {
   ApiShopRepository(this._api, this._records);
 
   final ApiClient _api;
   final CompletedRecordsStore _records;
 
-  /// by-sn 响应的记录缓存：P08 → P09 详情复用同一份数据，不再请求
+  /// SN/店铺记录响应的缓存：P08 → P09 详情复用同一份数据，不再请求
   ///（guide §6：点进详情直接用同一份数据）。
   /// 上限 [_recordCacheCap] 条，超出按插入序逐出（LinkedHashMap FIFO），
   /// 防无界增长；每 SN ≤5 条，100 约覆盖最近 20 次查询。
@@ -63,7 +63,7 @@ class ApiShopRepository implements ShopRepository {
     );
   }
 
-  /// P08：GET /hardware/by-sn/{sn} 一次返回设备 + 最近 5 条维修记录。
+  /// P08：GET /hardware/{sn} 一次返回设备 + 最近 5 条维修记录（默认 limit=5）。
   /// 条数由服务端 payload 决定（客户端不截断）——
   /// TODO(records-limit): 端点支持 limit/分页参数后，P07 硬件记录
   /// 页透传 limit 显示更多历史；签名预留 fetchRecordsBySn(sn, {int? limit})
@@ -80,7 +80,7 @@ class ApiShopRepository implements ShopRepository {
     final local = _records.forSn(sn);
     final Map<String, dynamic> data;
     try {
-      final raw = await _api.get('/hardware/by-sn/$sn');
+      final raw = await _api.get('/hardware/$sn');
       data = raw is Map<String, dynamic> ? raw : const {};
     } on ApiException catch (e) {
       if (e.failure.code == FailureCode.notFound) return local;
@@ -119,12 +119,37 @@ class ApiShopRepository implements ShopRepository {
     );
   }
 
-  // TODO(records): GET /shops/{shopCode}/records 服务端尚未实现；
-  // 先用本地提交缓存，端点上线后改远端+本地合并。
-  // 合并去重约束同 fetchRecordsBySn：远端回带 jobId，命中即弃本地占位。
+  /// P11：GET /shops/{shopCode}/records（默认最近 10 条，取上限 50）。
+  /// 本地已提交（record.submit 未落地的过渡产物）排在远端之前；
+  /// 404107（门店不存在）归一为本地列表。远端返回不带 SN，
+  /// 记录详情靠 [_recordCache] → fetchRecordDetail 零请求复用。
   @override
-  Future<List<RepairRecord>> fetchShopRecords(String shopCode) =>
-      Future.value(_records.forShop(shopCode));
+  Future<List<RepairRecord>> fetchShopRecords(String shopCode) async {
+    final local = _records.forShop(shopCode);
+    final Map<String, dynamic> data;
+    try {
+      final raw = await _api.get(
+        '/shops/$shopCode/records',
+        query: {'limit': '50'},
+      );
+      data = raw is Map<String, dynamic> ? raw : const {};
+    } on ApiException catch (e) {
+      if (e.failure.code == FailureCode.notFound) return local;
+      rethrow;
+    }
+
+    final raw = data['records'];
+    if (raw is! List) return local;
+    final remote = raw
+        .whereType<Map<String, dynamic>>()
+        .map(_parseRecord)
+        .toList(growable: false);
+    _recordCache.addAll({for (final r in remote) r.recordId: r});
+    while (_recordCache.length > _recordCacheCap) {
+      _recordCache.remove(_recordCache.keys.first);
+    }
+    return [...local, ...remote];
+  }
 
   @override
   Future<RepairRecord?> fetchRecordDetail(String recordId) =>
@@ -133,10 +158,11 @@ class ApiShopRepository implements ShopRepository {
   @override
   Future<List<Part>> searchParts(String query, {String? modelCode}) async {
     final data = await _api.get(
-      // 型号限定 → 合用零件端点（li_part_model 关联表）；否则全局零件库
-      modelCode == null ? '/parts' : '/models/$modelCode/parts',
+      '/parts',
       query: {
         if (query.trim().isNotEmpty) 'kw': query.trim(),
+        // 型号限定 → modelCode 参数（/models/{code}/parts 已删除，§9.5）
+        'modelCode': ?modelCode,
         'sort': 'min_stock_desc',
       },
     );

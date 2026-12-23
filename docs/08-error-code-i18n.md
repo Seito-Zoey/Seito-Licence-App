@@ -20,27 +20,43 @@ ARB 文案 (context.l10n.error*)    lib/l10n/app_{en,zh_CN,zh_TW,zh}.arb
 
 ## 2. 信封码 → FailureCode 映射表
 
-`ApiException.failureCodeFrom(int)`（docs/03-api-contract.md §1.2 的实现）：
+`ApiException.failureCodeFrom(int)`（对齐 docs/api/app-api-guide §3.1 当前码 + §3.2 预留码）：
 
 | 信封码 | 含义 | FailureCode | ARB key |
 |---|---|---|---|
-| 400100 | 参数校验失败 | `badRequest` | `errorBadRequest` |
-| 400101 | opId 重复/格式非法 | `idempotentConflict` | `errorIdempotentConflict` |
-| 401100 | token 失效 | `unauthorized` | `errorUnauthorized` |
-| 401101 | SESSION_REVOKED（互踢） | `sessionRevoked` | `errorSessionRevoked` |
-| 401102 | SESSION_EXPIRED（02:00） | `sessionExpired` | `errorSessionExpired` |
-| 403100 | 工单已转派非本人 | `jobReassigned` | `errorJobReassigned` |
-| 403101 | GEOFENCE_REJECT（>100m） | `geofenceReject` | `errorGeofenceReject` |
-| 403102 | 状态不允许该操作 | `illegalTransition` | `errorIllegalTransition` |
+| 400100 | 参数不合法 | `badRequest` | `errorBadRequest` |
+| 400101 | opId 重复（预留） | `idempotentConflict` | `errorIdempotentConflict` |
+| 400102 | 工号未绑定邮箱 | `noEmailBound` | `errorNoEmailBound` |
+| 401100 | 未登录 / token 无效 | `unauthorized` | `errorUnauthorized` |
+| 401101 | 会话被新登录顶掉 | `sessionRevoked` | `errorSessionRevoked` |
+| 401102 | 会话自然过期（24h） | `sessionExpired` | `errorSessionExpired` |
+| 401103 | 验证码错误 | `otpInvalid` | `errorOtpInvalid` / `errorOtpInvalidAttempts`（带 remainingAttempts 时） |
+| 401104 | 验证码过期 / 未申请 | `otpExpired` | `errorOtpExpired` |
+| 401105 | 验证码错误次数超限 | `otpAttemptsExceeded` | `errorOtpAttemptsExceeded` |
+| 403100 | 接口仅限 App | `forbidden` | `errorForbidden` |
+| 403101 | 围栏拒绝（预留） | `geofenceReject` | `errorGeofenceReject` |
+| 403102 | 负责人进度不允许该迁移 | `illegalTransition` | `errorIllegalTransition` |
+| 403103 | 工号离职/停职禁登录 | `forbidden` | `errorForbidden` |
+| 404000 | 路由/方法不存在 | `notFound` | `errorNotFound` |
 | 404100 | 工单不存在 | `jobNotFound` | `errorJobNotFound` |
-| 404101 / 404102 | SN / SR 单不存在 | `notFound` | `errorNotFound` |
-| 409100 | 幂等冲突 | `idempotentConflict` | `errorIdempotentConflict` |
-| 500xxx | 服务端错误 | `server` | `errorServer` |
+| 404101–404103 / 404105–404107 | SN / 客户 / 零件 / 门店等不存在 | `notFound` | `errorNotFound` |
+| 404104 | 工号不存在（预留） | `staffNotFound` | `errorStaffNotFound` |
+| 409000 / 409100 / 409101 | 幂等冲突（预留） | `idempotentConflict` | `errorIdempotentConflict` |
+| 409200 | 工号已有活跃会话 | `sessionOccupied` | `errorSessionOccupied`（二次确认后 force 重试） |
+| 413100 | 文件过大（预留） | `fileTooLarge` | `errorFileTooLarge` |
+| 415100 | 媒体类型不支持（预留） | `unsupportedMediaType` | `errorUnsupportedMediaType` |
+| 429100 | 触发限流 | `rateLimited` | `errorRateLimited` |
+| 429200 | 验证码重发冷却 | `rateLimited` | `errorRateLimited`（data.retryAfterSec 透传倒数） |
+| 500100 / 500101 | 服务端错误 / 邮件发送失败 | `server` | `errorServer` |
+| 501000 | 接口尚未实现 | `notImplemented` | `errorNotImplemented` |
 | dio 传输层失败 | — | `network` | `errorNetwork` |
 | **未列出的 4xx** | — | `unknown`（兜底①） | `errorUnknownWithCode` |
 | **未列出的 5xx** | — | `server`（兜底①） | `errorServer` |
 
-仅客户端使用的 code（不来自信封）：`requiredPhotoMissing` → `errorPhotoRequired`。
+仅客户端使用的 code（不来自信封）：`requiredPhotoMissing` → `errorPhotoRequired`；
+`jobReassigned`（WS 事件语义，信封码里已无对应）→ `errorJobReassigned`。
+
+error `data` 透传字段：`retryAfterSec`（429200 倒数）、`remainingAttempts`（401103 剩余次数）——经 `Failure` 同名字段上抛给 UI。
 
 ## 3. 三层兜底机制
 
@@ -54,11 +70,18 @@ ARB 文案 (context.l10n.error*)    lib/l10n/app_{en,zh_CN,zh_TW,zh}.arb
 UI 统一入口 `context.messageForFailure(failure)`：
 
 ```dart
-String messageForFailure(Failure failure) => switch (failure.rawCode) {
-      final int raw when failure.code == FailureCode.unknown =>
-        l10n.errorUnknownWithCode('$raw'), // "發生錯誤，請稍後再試。（403199）"
-      _ => messageFor(failure.code),
-    };
+String messageForFailure(Failure failure) {
+  // 401103 带 remainingAttempts 时拼剩余次数
+  if (failure.code == FailureCode.otpInvalid &&
+      failure.remainingAttempts != null) {
+    return l10n.errorOtpInvalidAttempts(failure.remainingAttempts!);
+  }
+  return switch (failure.rawCode) {
+    final int raw when failure.code == FailureCode.unknown =>
+      l10n.errorUnknownWithCode('$raw'), // "發生錯誤，請稍後再試。（403199）"
+    _ => messageFor(failure.code),
+  };
+}
 ```
 
 未识别码用户看到通用文案 + 原始码括号，报障时可直接报码；已识别码永远只见友好文案，不见裸码。

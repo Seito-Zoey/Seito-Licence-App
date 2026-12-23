@@ -10,13 +10,13 @@
 
 | 当前状态 | 动作 Action | 下一状态 | Guard / 说明 |
 |---|---|---|---|
-| pending | depart（我現在過去） | enRoute | **硬 Guard：名下已有在途工单 → 阻断**（`JobDetailBlocked`）；软 Guard：名下有 ≤60min 内开始的预订工单且本单非该单 → 先弹警告，确认后继续；均由 Bloc 计算 |
+| pending | depart（我現在過去；PATCH 带本机 lat/lng 预留字段，取不到定位则缺省） | enRoute | **硬 Guard：名下已有在途工单 → 阻断**（`JobDetailBlocked`）；软 Guard：名下有 ≤60min 内开始的预订工单且本单非该单 → 先弹警告，确认后继续；均由 Bloc 计算 |
 | enRoute | cancelDepart（再点一次取消前往） | pending | — |
 | pending / enRoute | arrive（我已到場） | onSite | **硬 Guard：GPS ≤100m**（客户端实时算 + 服务端复核）+ **名下已有在途工单 → 阻断**（`ArrivalBlocked`）；离线可执行，入 outbox。pending 入场由客户端组合 `depart`+`arrive` 两个 PATCH（服务端无 `PENDING→ON_SITE` 边） |
 | onSite | cancelArrive（再點擊取消到達） | enRoute | PRD P06「再次點擊取消回到原狀態」；入口在 P06 到场页与 P05 详情页（onSite 底栏次按钮） |
 | onSite | startRepair | repairing | — |
 | repairing | sign（前往签署页） | awaitingSign | Guard：存在 ≥1 件硬件且其必需相片（機器/維修後）齐备 |
-| awaitingSign | submit（確認提交） | completed | **硬 Guard：GPS ≤100m** + 签名非空 + 负责人姓名/岗位非空；提交生成 outbox op |
+| awaitingSign | submit（確認提交） | completed | **硬 Guard：GPS ≤100m** + 签名非空 + 负责人姓名/岗位非空；`PATCH staff-status COMPLETED` 后端判完工 |
 | awaitingSign | backToRepair（返回修改） | repairing | — |
 | pending/enRoute/onSite/repairing/awaitingSign | serverRemove（推送：转派/删除） | removedByServer | 服务端事件驱动；本地草稿保留只读，卡片置灰 |
 | completed | —（终态） | — | 卡片转绿，进入「工單」tab |

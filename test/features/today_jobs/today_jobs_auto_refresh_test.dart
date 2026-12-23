@@ -17,13 +17,16 @@ class _StubJobsRepository implements JobsRepository {
   Future<void> refresh() async => refreshCalls++;
 
   @override
-  Future<void> depart(String jobId) async {}
+  Future<Job?> fetchJob(String jobId) async => null;
+
+  @override
+  Future<void> depart(String jobId, {double? lat, double? lng}) async {}
 
   @override
   Future<void> cancelDepart(String jobId) async {}
 
   @override
-  Future<void> arrive(String jobId, {required double lat, required double lng}) async {}
+  Future<void> arrive(String jobId, {double? lat, double? lng}) async {}
 
   @override
   Future<void> cancelArrive(String jobId) async {}

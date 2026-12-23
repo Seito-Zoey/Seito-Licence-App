@@ -515,7 +515,7 @@ class _SnSearchViewState extends State<_SnSearchView> {
                   )
                 else
                   // 硬件卡进入：硬件是上下文不是输入——只读展示。
-                  // 条数跟随服务端 by-sn 响应（当前 5 条）；
+                  // 条数跟随服务端 /hardware/{sn} 响应（当前 5 条）；
                   // API 支持 limit 参数后在此透传
                   Padding(
                     // 左右与下方记录列表（Insets.lg）对齐

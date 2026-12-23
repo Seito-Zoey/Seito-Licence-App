@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.seito.seito_licence_app"
+    namespace = "com.seito.licence.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -21,7 +21,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.seito.seito_licence_app"
+        applicationId = "com.seito.licence.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

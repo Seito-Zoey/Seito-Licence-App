@@ -22,7 +22,11 @@ class _FakeApi extends ApiClient {
   Future<Object?> get(String path, {Map<String, dynamic>? query}) async {
     lastPath = path;
     lastQuery = query;
-    if (path.startsWith('/hardware/by-sn/')) {
+    if (path.startsWith('/hardware/')) {
+      if (snError != null) throw snError!;
+      return snPayload ?? {'records': []};
+    }
+    if (path.endsWith('/records')) {
       if (snError != null) throw snError!;
       return snPayload ?? {'records': []};
     }
@@ -69,15 +73,19 @@ void main() {
     expect(api.lastQuery, {'sort': 'min_stock_desc'});
   });
 
-  test('modelCode 限定 → 走 /models/{code}/parts 合用零件端点', () async {
+  test('modelCode 限定 → /parts 带 modelCode 参数（/models/{code}/parts 已删）', () async {
     final api = _FakeApi();
     final parts = await ApiShopRepository(
       api,
       InMemoryCompletedRecordsStore(),
     ).searchParts('head', modelCode: 'PP-9755W');
 
-    expect(api.lastPath, '/models/PP-9755W/parts');
-    expect(api.lastQuery, {'kw': 'head', 'sort': 'min_stock_desc'});
+    expect(api.lastPath, '/parts');
+    expect(api.lastQuery, {
+      'kw': 'head',
+      'modelCode': 'PP-9755W',
+      'sort': 'min_stock_desc',
+    });
     expect(parts.single.partNo, 'PART-001');
   });
 
@@ -113,7 +121,7 @@ void main() {
     expect(hw.warrantyScope, WarrantyScope.labourOnly);
   });
 
-  test('店铺级记录仍读本地提交缓存（服务端端点未实现）', () async {
+  test('fetchShopRecords 远端 + 本地合并，本地提交记录排前', () async {
     final store = InMemoryCompletedRecordsStore();
     store.addAll('SH001', [
       RepairRecord(
@@ -124,11 +132,29 @@ void main() {
         sn: 'SN1',
       ),
     ]);
-    final repo = ApiShopRepository(_FakeApi(), store);
+    final api = _FakeApi(
+      snPayload: {
+        'records': [
+          {
+            'srNo': 'SR240622',
+            'type': 'SR',
+            'repairedAt': '2025-05-13T09:36:56.572Z',
+            'problem': 'Printing fuzzy',
+          },
+        ],
+      },
+    );
+    final repo = ApiShopRepository(api, store);
 
-    expect((await repo.fetchShopRecords('SH001')).single.recordId, 'r1');
-    expect((await repo.fetchShopRecords('OTHER')), isEmpty);
+    final records = await repo.fetchShopRecords('SH001');
+
+    expect(api.lastPath, '/shops/SH001/records');
+    expect(api.lastQuery, {'limit': '50'});
+    expect(records.map((r) => r.recordId), ['r1', 'SR240622']);
+    expect((await repo.fetchShopRecords('OTHER')).single.recordId, 'SR240622');
     expect(await repo.fetchRecordDetail('r1'), isNotNull);
+    // 远端记录进缓存，详情零请求
+    expect((await repo.fetchRecordDetail('SR240622'))?.recordNo, 'SR240622');
   });
 
   test('fetchRecordsBySn 调 /hardware/by-sn/{sn} 并映射记录字段', () async {
@@ -158,7 +184,7 @@ void main() {
 
     final records = await repo.fetchRecordsBySn('SN1');
 
-    expect(api.lastPath, '/hardware/by-sn/SN1');
+    expect(api.lastPath, '/hardware/SN1');
     final r = records.single;
     expect(r.recordId, 'SR300001');
     expect(r.recordNo, 'SR300001');

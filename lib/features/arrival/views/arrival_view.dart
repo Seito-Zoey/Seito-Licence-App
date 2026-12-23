@@ -121,7 +121,11 @@ class _FencePanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (job.shopLat == null) return const SizedBox.shrink();
+    // 门店坐标服务端暂不维护（固定 null）：降级为免距离校验模式——
+    // 不挂 GeofenceCubit，「我已到場」常驻可用，确认时现取定位
+    if (job.shopLat == null || job.shopLng == null) {
+      return _buildNoFence(context);
+    }
 
     return BlocBuilder<GeofenceCubit, GeofenceState>(
       builder: (context, geo) {
@@ -131,9 +135,10 @@ class _FencePanel extends StatelessWidget {
         final busy =
             arrival is ArrivalChecking || arrival is ArrivalSubmitting;
         // TODO(location): debug 包跳过围栏限制，便于模拟器联调；release 保持原逻辑
+        // ArrivalFailure 也可重试（失败 SnackBar 后按钮不能变死）
         final canConfirm =
             !arrived &&
-            arrival is ArrivalReady &&
+            (arrival is ArrivalReady || arrival is ArrivalFailure) &&
             (kDebugMode || (located != null && located.withinFence));
 
         return Padding(
@@ -196,6 +201,75 @@ class _FencePanel extends StatelessWidget {
         );
       },
     );
+  }
+
+  /// 无门店坐标的降级面板：无地图/无距离判定，提示文案 + 常驻确认按钮。
+  /// 到场后操作与围栏模式一致（進入店舖 / 取消到場）。
+  Widget _buildNoFence(BuildContext context) {
+    final arrived = job.myStatus == JobStatus.onSite;
+    final busy = arrival is ArrivalChecking || arrival is ArrivalSubmitting;
+    return Padding(
+      padding: const EdgeInsets.all(Insets.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (arrived) ...[
+            FilledButton(
+              onPressed: () =>
+                  context.push('/job/${job.jobId}/shop', extra: job),
+              child: Text(context.l10n.arrivalEnterShop),
+            ),
+            const SizedBox(height: Insets.sm),
+            OutlinedButton(
+              onPressed: busy ? null : () => _cancelArrival(context),
+              child: busy
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                    )
+                  : Text(context.l10n.arrivalCancelArrive),
+            ),
+          ] else
+            FilledButton(
+              onPressed:
+                  busy ||
+                      (arrival is! ArrivalReady &&
+                          arrival is! ArrivalFailure)
+                  ? null
+                  : () => _confirmArrivalNoFence(context),
+              child: busy
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                    )
+                  : Text(context.l10n.arrivalImHere),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// 免距离校验确认：到场位置由 Bloc 在 Checking 态里现取
+  /// （lastKnown → current() 5s 封顶），取不到也照常到场——
+  /// 服务端 lat/lng 可选、只记录不校验，不在按钮前死等定位。
+  Future<void> _confirmArrivalNoFence(BuildContext context) async {
+    final bloc = context.read<ArrivalBloc>();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(dialogContext.l10n.arrivalTitle),
+        content: Text(dialogContext.l10n.arrivalDialogMessageNoCoords),
+        actionsPadding: EdgeInsets.zero,
+        actions: [
+          ConfirmDialogActions(confirmLabel: dialogContext.l10n.arrivalConfirm),
+        ],
+      ),
+    );
+    if (confirmed ?? false) {
+      bloc.add(const ArrivalConfirmRequested(null));
+    }
   }
 
   Future<void> _confirmArrival(

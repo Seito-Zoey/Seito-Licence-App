@@ -68,7 +68,7 @@ final class SyncFailed extends SyncState {
 }
 
 /// 同步编排：enqueue → 回网 flush → 逐条打到对应端点。
-/// `/sync/batch` 已停用（501）：job.* 走 PATCH staff-status/status，
+/// `/sync/batch` 已停用（501）：job.* 走 PATCH staff-status（submit 暂无可写端点），
 /// 单条失败只标该条 failed，其余继续（失败可重传）。
 class SyncBloc extends Bloc<SyncEvent, SyncState> {
   SyncBloc({
@@ -170,7 +170,10 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
   Future<void> _sendOp(SyncOperation op) {
     switch (op.type) {
       case SyncOpType.jobDepart:
-        return _staffStatus(op.jobId, 'EN_ROUTE');
+        return _staffStatus(op.jobId, 'EN_ROUTE', extra: {
+          if (op.payload['lat'] != null) 'lat': op.payload['lat'],
+          if (op.payload['lng'] != null) 'lng': op.payload['lng'],
+        });
       case SyncOpType.jobCancelDepart:
         return _staffStatus(op.jobId, 'PENDING');
       case SyncOpType.jobArrive:
@@ -181,10 +184,9 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
       case SyncOpType.jobCancelArrive:
         return _staffStatus(op.jobId, 'EN_ROUTE');
       case SyncOpType.jobSubmit:
-        return _api.patch(
-          '/jobs/${op.jobId}/status',
-          body: {'status': 'COMPLETED'},
-        );
+        // 完工走 staff-status COMPLETED，后端判断是否放行（record.submit
+        // 仍未实现，提交的是完工信号而非维修单数据）
+        return _staffStatus(op.jobId, 'COMPLETED');
       case SyncOpType.photoUpload:
         throw UnsupportedError('photo.upload：维修单模块未实现');
     }

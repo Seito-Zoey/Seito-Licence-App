@@ -1,18 +1,22 @@
 import 'dart:async';
 
+import '../../../../shared/error/failure.dart';
 import '../../../../shared/logging/app_logger.dart';
 import '../../../../shared/network/api_client.dart';
+import '../../../../shared/network/api_exception.dart';
 import '../../../../shared/network/job_event_gateway.dart';
 import '../../domain/entities/job.dart';
 import '../../domain/entities/job_category.dart';
 import '../../domain/entities/job_status.dart';
 import '../../domain/repositories/jobs_repository.dart';
 
-/// 真实实现：读服务端 `/jobs/today` 与 `/jobs/{id}`；
-/// 负责人状态流转走 `PATCH /jobs/{id}/staff-status`（app-api-guide §4；
+/// 真实实现：读服务端 `GET /jobs`（status=OPEN，归属按 token 推导）；
+/// 负责人状态流转走 `PATCH /jobs/{jobNo}/staff-status`（app-api-guide §6；
 /// `/sync/batch` 已停用 501）。
 ///
-/// `submit`（维修单提交）依赖维修单模块，服务端尚未实现，仍显式抛 [UnsupportedError]。
+/// `submit`：完工也走 `staff-status`（status=COMPLETED），由后端判断
+/// 该单是否走完并处理完工；`PATCH /jobs/{jobNo}/status` 属 Web 调试
+/// 专用（guide §11.1）不碰。维修单数据 `record.submit` 仍未实现。
 class ApiJobsRepository implements JobsRepository {
   ApiJobsRepository(this._api, {JobEventSource? eventSource, AppLogger? logger})
     : _eventSource = eventSource,
@@ -20,13 +24,15 @@ class ApiJobsRepository implements JobsRepository {
     // TODO(push): 服务端暂不按 assigneeId 过滤，任何设备都会收到全部事件；
     // 接入登录后应改为按 staffId 分房间投递。
     _eventSource?.events.listen((event) {
-      // app-api-guide §9：completed 按 PRD P22 保留为绿色已完成卡片
-      // （/jobs/today 只回 OPEN）；cancelled 本地移除；reassigned 按
-      // from/toAssigneeId 判归属——事件全量广播，与我无关时整条忽略。
+      // app-api-guide §5.3：事件只有 created/updated/reassigned/deleted
+      // 四种（completed/cancelled 事件名不存在）；deleted 本地移除；
+      // reassigned 按 from/toAssigneeId 判归属——事件全量广播，
+      // 与我无关时整条忽略。其余类型统一靠刷新对齐。
       switch (event.type) {
         case 'job.completed':
           _markCompleted(event.jobId);
         case 'job.cancelled':
+        case 'job.deleted':
           _removeJob(event.jobId);
         case 'job.reassigned':
           // 我是原负责人→移出列表；我是新负责人→重拉拉进来；
@@ -56,8 +62,9 @@ class ApiJobsRepository implements JobsRepository {
   final JobEventSource? _eventSource;
   final AppLogger _logger;
 
-  /// 当前登录员工的 staffId（= mn_staff.code）：会话建立后由 AuthBloc 同步注入，
-  /// 未登录时为 null（服务端按不过滤返回，会被路由守卫挡住）。
+  /// 当前登录员工的 staffId（= mn_staff.code）：会话建立后由 AuthBloc 同步注入。
+  /// 仅用于 job.reassigned 事件归属过滤；列表归属由服务端按 token 推导，
+  /// 不再作为查询参数下发（guide §6.1 参数白名单，多传即 400100）。
   String? staffId;
   bool _hasConnected = false;
   Timer? _refreshDebounce;
@@ -101,8 +108,8 @@ class ApiJobsRepository implements JobsRepository {
   @override
   Future<List<Job>> fetchTodayJobs() async {
     final data = await _api.get(
-      '/jobs/today',
-      query: {if (staffId != null) 'staffId': staffId},
+      '/jobs',
+      query: {'status': 'OPEN', 'limit': '200'},
     );
     final jobs = _parseList(data);
     // 服务端只回 OPEN：本地当天已完成的单并回列表（PRD P22 绿色卡片 +
@@ -117,37 +124,76 @@ class ApiJobsRepository implements JobsRepository {
   Future<void> refresh() => fetchTodayJobs();
 
   @override
-  Future<void> depart(String jobId) =>
-      _setStaffStatus(jobId, 'EN_ROUTE', toStatus: JobStatus.enRoute);
+  /// `GET /jobs/{jobNo}`：data 即工单本体（guide §6.2）。
+  /// 404 归一为 null 并顺手从列表缓存移除（job.deleted 事件可能漏/乱序）。
+  /// 本地完工单（completed 只落本地，服务端仍 OPEN）不回退状态——
+  /// 返回与缓存都保留 completed，否则绿卡/详情按钮被服务端快照顶掉。
+  Future<Job?> fetchJob(String jobId) async {
+    try {
+      final data = await _api.get('/jobs/$jobId');
+      if (data is! Map<String, dynamic>) return null;
+      final parsed = _parseJob(data);
+      if (parsed == null) return null;
+      final local = _cache.where((j) => j.jobId == parsed.jobId).firstOrNull;
+      final job = local?.myStatus == JobStatus.completed
+          ? parsed.copyWith(myStatus: JobStatus.completed)
+          : parsed;
+      // 与列表缓存对齐：已缓存的条目原地更新并广播
+      if (local != null) {
+        _cache = [
+          for (final j in _cache) j.jobId == job.jobId ? job : j,
+        ];
+        _changes.add(_cache);
+      }
+      return job;
+    } on ApiException catch (e) {
+      if (e.failure.code == FailureCode.jobNotFound ||
+          e.failure.code == FailureCode.notFound) {
+        _removeJob(jobId);
+        return null;
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  /// EN_ROUTE 带出发坐标（预留字段：后端后续落 departedLat/Lng；
+  /// 取不到定位时缺省不带，避免污染数据）
+  Future<void> depart(String jobId, {double? lat, double? lng}) =>
+      _setStaffStatus(
+        jobId,
+        'EN_ROUTE',
+        extra: {'lat': ?lat, 'lng': ?lng},
+        toStatus: JobStatus.enRoute,
+      );
 
   @override
   Future<void> cancelDepart(String jobId) =>
       _setStaffStatus(jobId, 'PENDING', toStatus: JobStatus.pending);
 
   @override
-  Future<void> arrive(
-    String jobId, {
-    required double lat,
-    required double lng,
-  }) => _setStaffStatus(
-    jobId,
-    'ON_SITE',
-    extra: {'lat': lat, 'lng': lng},
-    toStatus: JobStatus.onSite,
-  );
+  Future<void> arrive(String jobId, {double? lat, double? lng}) =>
+      _setStaffStatus(
+        jobId,
+        'ON_SITE',
+        extra: {'lat': ?lat, 'lng': ?lng},
+        toStatus: JobStatus.onSite,
+      );
 
   @override
   Future<void> cancelArrive(String jobId) =>
       _setStaffStatus(jobId, 'EN_ROUTE', toStatus: JobStatus.enRoute);
 
   @override
-  /// 完工：服务端暂无 record.submit，先用 `PATCH /jobs/{id}/status` 置 COMPLETED。
-  /// TODO(records): 维修单模块落地后改为提交整张维修单（含零件/照片/签名）。
+  /// 完工：`PATCH /jobs/{jobNo}/staff-status {status:COMPLETED}`——
+  /// 后端按此判断该单是否走完并自行处理完工（可能要求维修记录
+  /// 已齐才放行；服务端拒绝时 403102 原样上抛）。
+  /// `PATCH /jobs/{jobNo}/status` 仍是 Web 调试专用不碰。
   Future<void> submit(String jobId) async {
-    _recentLocalOps[jobId] = DateTime.now();
-    await _api.patch('/jobs/$jobId/status', body: {'status': 'COMPLETED'});
+    // 不带 toStatus：completed 不是「原地乐观更新」而是进 _completedCache
+    // （服务端列表不回 OPEN 之外的单），走 _markCompleted 一条路径
+    await _setStaffStatus(jobId, 'COMPLETED');
     _markCompleted(jobId);
-    _scheduleRefresh();
   }
 
   /// PATCH /jobs/{id}/staff-status：服务端按「当前+目标」判迁移，
@@ -266,14 +312,8 @@ class ApiJobsRepository implements JobsRepository {
       createdAt: _parseDate(json['createdAt']) ?? DateTime.now(),
       expectedArriveAt: _parseDate(json['expectedArriveAt']),
       assigneeName: _str(assignee['name']) ?? _str(assignee['nameEn']) ?? '',
-      // create_staff：建单负责人，接口暂未下发；对象（同 assignee 结构）
-      // 与纯字符串两种载荷都兜住，到达前保持 null
-      createStaff: switch (json['create_staff']) {
-        Map<String, dynamic> s =>
-          _str(s['name']) ?? _str(s['nameEn']),
-        String s => s,
-        _ => null,
-      },
+      // createdByName：建单人（guide §6.1）
+      createStaff: _str(json['createdByName']),
       category: _parseCategory(_str(json['category'])),
       // guide 未定义此字段；保留读取以便服务端日后下发，本地定位兜底
       distanceMeters: _num(json['distanceHintM'])?.toInt(),
