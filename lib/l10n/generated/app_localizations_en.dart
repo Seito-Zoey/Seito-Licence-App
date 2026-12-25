@@ -307,6 +307,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get jobCatNormal => 'Normal';
 
   @override
+  String get jobOverdue => 'Overdue';
+
+  @override
+  String get jobRemoved => 'Removed';
+
+  @override
+  String jobBookingIn(int minutes) {
+    return 'Booking in $minutes min';
+  }
+
+  @override
+  String get jobDetailTitle => 'Job detail';
+
+  @override
   String get detailReadOnly => 'READ ONLY';
 
   @override
@@ -359,6 +373,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get arrivalOutOfFence => 'Currently outside the 100m range';
+
+  @override
+  String get arrivalWithinFence => 'Within 100m of the shop';
 
   @override
   String arrivalDistance(int m) {
@@ -943,6 +960,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get otpResend => 'Resend code';
+
+  @override
+  String get loginTagline => 'Repair Service Management Platform';
 
   @override
   String get otpLoginTitle => 'Sign in with email code';

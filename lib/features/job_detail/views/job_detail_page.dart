@@ -12,8 +12,9 @@ import '../../today_jobs/domain/repositories/jobs_repository.dart';
 import '../bloc/job_detail_bloc.dart';
 import 'job_detail_view.dart';
 
-/// P05 页面装配：先补门店坐标（§7.2.1 location 接口）再建 Bloc，
-/// View 只消费状态。坐标解析失败/超时按原 job 进免围栏降级。
+/// P05 页面装配：坐标已 verified 的直接渲染；未 verified 的先经
+/// §7.2.1 location 接口校验再建 Bloc（3s 封顶，失败按原 job 免围栏
+/// 降级），View 只消费状态。
 class JobDetailPage extends StatefulWidget {
   const JobDetailPage({super.key, required this.job});
 
@@ -29,10 +30,16 @@ class _JobDetailPageState extends State<JobDetailPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _resolved ??= ResolveJobShopLocation(
-      context.read<ShopRepository>(),
-      logger: context.read<AppLogger>(),
-    )(widget.job);
+    // 载荷已带 coordSystem 的单 parse 即 verified（坐标权威、已归一），
+    // 直接渲染——否则整页白屏等一次 /location 请求；未声明坐标系的
+    // 老载荷才走 /location 校验再进页（3s 封顶、失败按原 job 降级）
+    _resolved ??=
+        widget.job.shopCoordsVerified || widget.job.shopCode == null
+        ? Future.value(widget.job)
+        : ResolveJobShopLocation(
+            context.read<ShopRepository>(),
+            logger: context.read<AppLogger>(),
+          )(widget.job);
   }
 
   @override

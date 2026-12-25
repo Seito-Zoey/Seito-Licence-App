@@ -65,10 +65,8 @@ class ApiShopRepository implements ShopRepository {
     );
   }
 
-  /// P08：GET /hardware/{sn} 一次返回设备 + 最近 5 条维修记录（默认 limit=5）。
-  /// 条数由服务端 payload 决定（客户端不截断）——
-  /// TODO(records-limit): 端点支持 limit/分页参数后，P07 硬件记录
-  /// 页透传 limit 显示更多历史；签名预留 fetchRecordsBySn(sn, {int? limit})
+  /// P08：GET /hardware/{sn} 一次返回设备 + 维修记录（limit 1–999/all，
+  /// 缺省 5——guide §7.4）。条数由服务端 payload 决定（客户端不截断）。
   /// 404101（SN 不存在）/响应畸形按契约归一为本地记录；本地已提交
   ///（服务端 records 写端点未落地）的记录排在远端之前。
   ///
@@ -78,11 +76,14 @@ class ApiShopRepository implements ShopRepository {
   /// 去重键不能用 recordNo，需契约约定映射字段：远端记录回带 jobId，
   /// 或以 sn+jobId 推导；命中后丢弃本地占位，以远端为准。
   @override
-  Future<List<RepairRecord>> fetchRecordsBySn(String sn) async {
+  Future<List<RepairRecord>> fetchRecordsBySn(String sn, {int? limit}) async {
     final local = _records.forSn(sn);
     final Map<String, dynamic> data;
     try {
-      final raw = await _api.get('/hardware/$sn');
+      final raw = await _api.get(
+        '/hardware/$sn',
+        query: {'limit': ?limit},
+      );
       data = raw is Map<String, dynamic> ? raw : const {};
     } on ApiException catch (e) {
       if (e.failure.code == FailureCode.notFound) return local;

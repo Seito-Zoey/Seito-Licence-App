@@ -105,8 +105,7 @@ class AmapPositionSource implements PositionSource {
   /// 顺序铁律：先 listen 触发 native onListen（mEventSink 赋值），再
   /// setLocationOption/startLocation——AMapLocationClientImpl 在创建时
   /// 固化 sink，先调方法会让 impl 带着 null sink 出生，结果全被丢弃。
-  (AMapFlutterLocation, StreamSubscription<Map<String, Object>>)
-      _spawnOnce() {
+  (AMapFlutterLocation, StreamSubscription<Map<String, Object>>) _spawnOnce() {
     final plugin = AMapFlutterLocation();
     final sub = plugin.onLocationChanged().listen(_dispatch);
     plugin
@@ -158,14 +157,18 @@ class AmapPositionSource implements PositionSource {
     final timeout = Timer(const Duration(seconds: 10), () {
       if (!first.isCompleted) {
         _logger.warn('amap.current_timeout', {'afterMs': 10000});
-        first.completeError(
-          const PositionSourceException('timeout:amap_10s'),
-        );
+        first.completeError(const PositionSourceException('timeout:amap_10s'));
       }
     });
     try {
       final p = await first.future;
-      _logger.info('amap.current_ok', {'accuracyM': p.accuracyM});
+      _logger.info('amap.current_ok', {
+        // 坐标截 3 位小数（~110m）：AppLogger 禁落坐标原文；
+        // 粒度仍够分辨 GCJ-02/WGS-84 的 ~600m 偏移
+        'lat': double.parse(p.lat.toStringAsFixed(3)),
+        'lng': double.parse(p.lng.toStringAsFixed(3)),
+        'accuracyM': p.accuracyM,
+      });
       return p;
     } finally {
       timeout.cancel();
@@ -222,6 +225,5 @@ class AmapPositionSource implements PositionSource {
   Future<void> openAppSettings() => geo.Geolocator.openAppSettings();
 
   @override
-  Future<void> openLocationSettings() =>
-      geo.Geolocator.openLocationSettings();
+  Future<void> openLocationSettings() => geo.Geolocator.openLocationSettings();
 }

@@ -50,7 +50,7 @@ void main() {
   blocTest<SnSearchBloc, SnSearchState>(
     'sn with records → success',
     build: () {
-      when(() => repo.fetchRecordsBySn('SN1'))
+      when(() => repo.fetchRecordsBySn('SN1', limit: any(named: 'limit')))
           .thenAnswer((_) async => [_record('R1', 'SR300005')]);
       return SnSearchBloc(shopRepository: repo);
     },
@@ -65,7 +65,7 @@ void main() {
   blocTest<SnSearchBloc, SnSearchState>(
     'sn without records → notFound',
     build: () {
-      when(() => repo.fetchRecordsBySn('XXX'))
+      when(() => repo.fetchRecordsBySn('XXX', limit: any(named: 'limit')))
           .thenAnswer((_) async => []);
       return SnSearchBloc(shopRepository: repo);
     },

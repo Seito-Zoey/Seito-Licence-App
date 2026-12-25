@@ -1,0 +1,94 @@
+{
+  "jobId": "2612-01017",
+  "jobNo": "2612-01017",
+  "staffCode": "0021322",
+  "startedAt": "2026-12-23T09:12:33+08:00",
+  "submittedAt": "2026-12-23T11:47:05+08:00",
+  "submitLocation": {
+    "lat": 22.2989,
+    "lng": 114.1723,
+    "coordSystem": "WGS84"
+  },
+  "deliveryNoteNo": "DN-2026-0042",
+  "hardwares": [
+    {
+      "localId": "hw-8f3a1c2e",
+      "sn": "PP975500W003260043",
+      "modelNo": "PP-9755W",
+      "name": "輕觸電腦",
+      "ownership": "customer",
+      "finished": true,
+      "photos": {
+        "machine": [
+          { "photoId": "ph-m1", "remoteId": "upl_9a2f" }
+        ],
+        "before": [
+          { "photoId": "ph-b1", "remoteId": "upl_9a30" }
+        ],
+        "after": [
+          { "photoId": "ph-a1", "remoteId": "upl_9a41" },
+          { "photoId": "ph-a2", "remoteId": "upl_9a52" }
+        ],
+        "note": []
+      },
+      "problem": "開機無顯示，電源燈不亮",
+      "problemSet": "電源問題",
+      "problemCause": "電源板電容老化",
+      "solution": "更換電源板，重新測試正常",
+      "remark": "客戶要求加急處理",
+      "note": "機身有明顯刮痕（備註相片）",
+      "parts": [
+        {
+          "partNo": "PWR-BD-9755",
+          "nameZh": "電源板",
+          "nameEn": "Power Board",
+          "qty": 1
+        }
+      ],
+      "lends": []
+    },
+    {
+      "localId": "hw-c71d04aa",
+      "sn": "SEITO-LN-00821",
+      "modelNo": "SP-2200",
+      "name": "世通借出機",
+      "ownership": "seito",
+      "finished": true,
+      "photos": {
+        "machine": [
+          { "photoId": "ph-m2", "remoteId": "upl_9a63" }
+        ],
+        "before": [],
+        "after": [
+          { "photoId": "ph-a3", "remoteId": "upl_9a70" }
+        ],
+        "note": []
+      },
+      "problem": null,
+      "problemSet": null,
+      "problemCause": null,
+      "solution": null,
+      "remark": null,
+      "note": null,
+      "parts": [],
+      "lends": [
+        {
+          "lendId": "lend-5e21",
+          "lentAt": "2026-12-23T10:05:00+08:00",
+          "expectedReturnAt": "2027-01-06T18:00:00+08:00",
+          "returnedAt": null,
+          "note": "借予客戶臨時替用"
+        }
+      ]
+    }
+  ],
+  "fees": [
+    { "feeId": "fee-01", "category": "transport", "amount": 150.0 },
+    { "feeId": "fee-02", "category": "misc", "amount": 80.0 }
+  ],
+  "signature": {
+    "signeeName": "陳大文",
+    "signeeRole": "店長",
+    "remoteId": "upl_9b10"
+  }
+}

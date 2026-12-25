@@ -44,6 +44,15 @@ class JobCard extends StatelessWidget {
     JobCategory.normal => context.l10n.jobCatNormal,
   };
 
+  /// 分类图标兜底：状态色对色弱用户不可分辨，徽章里带一个小图标。
+  IconData _categoryIcon() => switch (job.category) {
+    JobCategory.urgent => Icons.priority_high,
+    JobCategory.bookedToday => Icons.event_available,
+    JobCategory.noMa => Icons.block,
+    JobCategory.bookedFuture => Icons.schedule,
+    JobCategory.normal => Icons.handyman_outlined,
+  };
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
@@ -57,6 +66,13 @@ class JobCard extends StatelessWidget {
     final expectedText = expected == null
         ? ''
         : DateFormat('d/M/yyyy HH:mm').format(expected);
+    // 有预订时间且已过点、工单还未走完 → 逾期，expected 行转红提示
+    final overdue =
+        expected != null &&
+        expected.isBefore(DateTime.now()) &&
+        !completed &&
+        !removed;
+    final distance = _distance(context);
 
     return Opacity(
       opacity: removed ? 0.5 : 1,
@@ -118,13 +134,14 @@ class JobCard extends StatelessWidget {
                         style: TextStyle(
                           color: colors.textRegular,
                           fontSize: 13,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(height: Insets.sm),
                       _CategoryBadge(
                         label: _categoryLabel(context),
                         color: style.accent,
+                        icon: _categoryIcon(),
                       ),
                     ],
                   ),
@@ -140,11 +157,38 @@ class JobCard extends StatelessWidget {
                       ),
                       style: TextStyle(
                         color: colors.textSecondary,
-                        fontSize: 12,
+                        fontSize: 13,
                       ),
                     ),
                   ),
-                  if (job.myStatus == JobStatus.enRoute)
+                  // 即将到预订提醒：bookingStartInMin 仅预订前 1–60 分钟下发，
+                  // 与「已逾期」互斥（一未来一过去）；已完成/已移除不再提醒
+                  if (job.bookingStartInMin != null &&
+                      !completed &&
+                      !removed) ...[
+                    _StatusTag(
+                      label: context.l10n.jobBookingIn(job.bookingStartInMin!),
+                      color: colors.warning,
+                      icon: Icons.schedule,
+                    ),
+                    const SizedBox(width: Insets.sm),
+                  ],
+                  // 逾期 tag 与「前往中/已完成」同一行同一位置
+                  if (expected != null && overdue) ...[
+                    _StatusTag(
+                      label: context.l10n.jobOverdue,
+                      color: colors.danger,
+                      icon: Icons.warning_amber_rounded,
+                    ),
+                    const SizedBox(width: Insets.sm),
+                  ],
+                  if (removed)
+                    _StatusTag(
+                      label: context.l10n.jobRemoved,
+                      color: colors.textSecondary,
+                      icon: Icons.delete_outline,
+                    )
+                  else if (job.myStatus == JobStatus.enRoute)
                     _StatusTag(
                       label: context.l10n.jobEnRoute,
                       color: colors.info,
@@ -158,24 +202,51 @@ class JobCard extends StatelessWidget {
                     ),
                 ],
               ),
-              const SizedBox(height: Insets.sm),
+              const SizedBox(height: Insets.xs),
               Row(
                 children: [
                   Expanded(
+                    // 无预订时间：裸标签灰字（同建立时间）；有值：统一绿
+                    // （同预订绿卡边框色）；逾期一律转红
                     child: Text(
                       '${context.l10n.jobExpectedArrive} $expectedText'
                           .trimRight(),
-                      style: TextStyle(color: colors.textRegular, fontSize: 13),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: overdue
+                            ? colors.danger
+                            : expected == null
+                            ? colors.textSecondary
+                            : colors.success,
+                        fontSize: 13,
+                        fontWeight: overdue ? FontWeight.w500 : FontWeight.w400,
+                      ),
                     ),
                   ),
-                  if (_distance(context).isNotEmpty)
-                    Text(
-                      _distance(context),
-                      style: TextStyle(
-                        color: colors.textRegular,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                      ),
+                  // 距离是扫视首要目标：导航图标 + 加粗加大
+                  if (distance.isNotEmpty)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      // 项目约定：图标与文字同行一律垂直居中（字形中线对齐）
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.near_me,
+                          size: 13,
+                          color: colors.textPrimary,
+                        ),
+                        const SizedBox(width: 2),
+                        Text(
+                          distance,
+                          style: TextStyle(
+                            color: colors.textPrimary,
+                            fontSize: 13,
+                            height: 1.0,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                      ],
                     ),
                 ],
               ),
@@ -188,10 +259,15 @@ class JobCard extends StatelessWidget {
 }
 
 class _CategoryBadge extends StatelessWidget {
-  const _CategoryBadge({required this.label, required this.color});
+  const _CategoryBadge({
+    required this.label,
+    required this.color,
+    required this.icon,
+  });
 
   final String label;
   final Color color;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -204,13 +280,25 @@ class _CategoryBadge extends StatelessWidget {
         border: Border.all(color: color),
         borderRadius: BorderRadius.circular(Radii.pill),
       ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: color,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        // 图标 13 / 文字 11 字号不同，显式声明垂直居中对齐
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Icon(icon, size: 13, color: color),
+          const SizedBox(width: 2),
+          Text(
+            label,
+            // height:1 收紧文字行高框——否则行框比图标高，
+            // Row 居中的是盒子不是字形，视觉上图标居上
+            style: TextStyle(
+              color: color,
+              fontSize: 11,
+              height: 1.0,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -231,6 +319,8 @@ class _StatusTag extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
+      // 图标与文字同行一律垂直居中（字形中线对齐）
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Icon(icon, size: 14, color: color),
         const SizedBox(width: Insets.xs),
@@ -239,6 +329,7 @@ class _StatusTag extends StatelessWidget {
           style: TextStyle(
             color: color,
             fontSize: 12,
+            height: 1.0,
             fontWeight: FontWeight.w600,
           ),
         ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../../../shared/error/failure.dart';
+import '../../../../shared/geo/geo_utils.dart';
 import '../../../../shared/logging/app_logger.dart';
 import '../../../../shared/network/api_client.dart';
 import '../../../../shared/network/api_exception.dart';
@@ -19,6 +20,10 @@ import '../../domain/repositories/jobs_repository.dart';
 /// `submit`：完工也走 `staff-status`（status=COMPLETED），由后端判断
 /// 该单是否走完并处理完工；`PATCH /jobs/{jobNo}/status` 属 Web 调试
 /// 专用（guide §11.1）不碰。维修单数据 `record.submit` 仍未实现。
+///
+/// 过渡降级：服务端 `staff-status` 尚未实现 COMPLETED 迁移（DTO 白名单
+/// 400100 / 迁移表 403102）——dev 阶段把这类「未实现」拒绝降级为本地
+/// 完工，接口上线后该分支不再命中、自然走通。
 class ApiJobsRepository implements JobsRepository {
   ApiJobsRepository(
     this._api, {
@@ -37,6 +42,8 @@ class ApiJobsRepository implements JobsRepository {
       // 与我无关时整条忽略。其余类型统一靠刷新对齐。
       switch (event.type) {
         case 'job.completed':
+          // 服务端驱动的完工：服务端已知，无需降级 pin
+          _fallbackCompletedIds.remove(event.jobId);
           _markCompleted(event.jobId);
         case 'job.cancelled':
         case 'job.deleted':
@@ -137,13 +144,26 @@ class ApiJobsRepository implements JobsRepository {
     final jobs = _parseList(data).map(_applyResolvedCoords).toList();
     // 服务端只回 OPEN：本地当天已完成的单并回列表（PRD P22 绿色卡片 +
     // 「今天已完成」计数），仅在进程内保留，重启后以服务端为准。
-    _completedCache.removeWhere((c) => jobs.any((j) => j.jobId == c.jobId));
-    _cache = [...jobs, ..._completedCache];
+    // 过渡期补充：只有「降级完工」（服务端未感知）的单在仍回 OPEN 时
+    // 钉住 completed；API 完工成功的单重回 OPEN 按合法重开处理，
+    // 以服务端状态为准，不再被本地钉住。
+    final serverIds = {for (final j in jobs) j.jobId};
+    _cache = [
+      for (final j in jobs)
+        _fallbackCompletedIds.contains(j.jobId)
+            ? j.copyWith(myStatus: JobStatus.completed)
+            : j,
+      ..._completedCache.where((c) => !serverIds.contains(c.jobId)),
+    ];
+    // 已移出 OPEN 的单 pin 失去意义（_completedCache 仍兜底在场），
+    // 顺手清掉防集合无界增长
+    _fallbackCompletedIds.removeWhere((id) => !serverIds.contains(id));
     _changes.add(_cache);
-    // 载荷 shop.lat/lng 坐标系不可信（mainland 店服务端存 GCJ-02）——
-    // 后台按 /location 权威值（带 coordSystem 声明、已归一 WGS-84）回写
-    // 列表坐标，卡片距离才能与设备 WGS-84 定位同域计算
-    unawaited(_resolveShopCoords(jobs));
+    // 载荷坐标签了 coordSystem 的单在 parse 阶段已归一 verified；
+    // /location 只兜底未声明坐标系的老载荷（同源数据，解析成功即权威）
+    unawaited(
+      _resolveShopCoords(jobs.where((j) => !j.shopCoordsVerified).toList()),
+    );
     return _cache;
   }
 
@@ -212,14 +232,14 @@ class ApiJobsRepository implements JobsRepository {
       final local = _cache
           .where((j) => j.jobId == resolvedParsed.jobId)
           .firstOrNull;
-      final job = local?.myStatus == JobStatus.completed
+      // 与列表同一口径：只有降级完工（服务端未感知）的单才钉住
+      // completed；API 完工/服务端快照一律以服务端为准
+      final job = _fallbackCompletedIds.contains(resolvedParsed.jobId)
           ? resolvedParsed.copyWith(myStatus: JobStatus.completed)
           : resolvedParsed;
       // 与列表缓存对齐：已缓存的条目原地更新并广播
       if (local != null) {
-        _cache = [
-          for (final j in _cache) j.jobId == job.jobId ? job : j,
-        ];
+        _cache = [for (final j in _cache) j.jobId == job.jobId ? job : j];
         _changes.add(_cache);
       }
       return job;
@@ -269,11 +289,29 @@ class ApiJobsRepository implements JobsRepository {
   /// 已齐才放行；服务端拒绝时 403102 原样上抛）。
   /// `PATCH /jobs/{jobNo}/status` 仍是 Web 调试专用不碰。
   Future<void> submit(String jobId) async {
-    // 不带 toStatus：completed 不是「原地乐观更新」而是进 _completedCache
-    // （服务端列表不回 OPEN 之外的单），走 _markCompleted 一条路径
-    await _setStaffStatus(jobId, 'COMPLETED');
+    try {
+      // 不带 toStatus：completed 不是「原地乐观更新」而是进 _completedCache
+      // （服务端列表不回 OPEN 之外的单），走 _markCompleted 一条路径
+      await _setStaffStatus(jobId, 'COMPLETED');
+    } on ApiException catch (e) {
+      // 服务端尚未实现 COMPLETED 迁移（400100 白名单 / 403102 迁移表 /
+      // 501）→ dev 阶段降级本地完工；网络/会话/5xx 等真实错误照常上抛。
+      // TODO(server): staff-status COMPLETED 上线后移除此降级
+      // （连同 _fallbackCompletedIds 的 pin 分支）。
+      if (!_completionFallbackCodes.contains(e.failure.code)) rethrow;
+      _logger.warn('jobs.submit_local_only', {'jobId': jobId});
+      // 服务端未感知这次完工：刷新仍在 OPEN 里回它时需要本地钉住
+      _fallbackCompletedIds.add(jobId);
+    }
     _markCompleted(jobId);
   }
+
+  /// 「服务端还没实现 COMPLETED」的判定码——其余错误不降级。
+  static const _completionFallbackCodes = {
+    FailureCode.badRequest,
+    FailureCode.illegalTransition,
+    FailureCode.notImplemented,
+  };
 
   /// PATCH /jobs/{id}/staff-status：服务端按「当前+目标」判迁移，
   /// 幂等（目标=当前 → 200）；非法迁移 403102、超围栏 403101（服务端暂关）。
@@ -301,6 +339,11 @@ class ApiJobsRepository implements JobsRepository {
   /// 本地保留的已完成单（服务端列表不含 COMPLETED）。
   final _completedCache = <Job>[];
 
+  /// 经 dev 降级完工（服务端没记录这次完工）的 jobId：只有这些单
+  /// 需要在服务端仍回 OPEN 时钉住 completed。API 完工成功的不 pin——
+  /// 服务端是权威：仍回/重回 OPEN 说明被合法重开，以服务端状态为准。
+  final _fallbackCompletedIds = <String>{};
+
   /// 本机刚写过的 jobId → 时间：服务端会把自己的改动广播回来（job.updated），
   /// 通知层用它抑制「自己改的单又弹变更提示」。
   final _recentLocalOps = <String, DateTime>{};
@@ -311,6 +354,7 @@ class ApiJobsRepository implements JobsRepository {
     _refreshDebounce?.cancel();
     _recentLocalOps.clear();
     _completedCache.clear();
+    _fallbackCompletedIds.clear();
     if (_cache.isEmpty) return;
     _cache = const [];
     _changes.add(_cache);
@@ -342,6 +386,7 @@ class ApiJobsRepository implements JobsRepository {
   void _removeJob(String jobId) {
     if (!_cache.any((j) => j.jobId == jobId)) return;
     _completedCache.removeWhere((j) => j.jobId == jobId);
+    _fallbackCompletedIds.remove(jobId);
     _cache = _cache.where((j) => j.jobId != jobId).toList(growable: false);
     _changes.add(_cache);
   }
@@ -383,6 +428,14 @@ class ApiJobsRepository implements JobsRepository {
       return null;
     }
 
+    final rawLat = _num(shop['lat']);
+    final rawLng = _num(shop['lng']);
+    final shopCoordSystem = _str(shop['coordSystem']);
+    final normalizedCoords =
+        rawLat != null && rawLng != null && shopCoordSystem == 'GCJ02'
+        ? GeoUtils.gcj02ToWgs84(rawLat, rawLng)
+        : (rawLat, rawLng);
+
     return Job(
       jobId: jobId,
       jobNo: _str(json['jobNo']) ?? '',
@@ -400,17 +453,29 @@ class ApiJobsRepository implements JobsRepository {
       shopCode: _str(shop['shopCode']),
       clientCode: _str(shop['clientCode']) ?? _str(client['clientCode']),
       clientName: _str(client['name']),
-      shopAddress: _str(shop['address']),
+      // shop.address1/2/3 不是地址分行，是语言变体——世通约定
+      // 1=简体 2=繁体 3=英文（与 POS add_1/2/3 同口径，guide §2 原样下发），
+      // 展示时按界面语言经 Job.shopAddressFor 选用
+      shopAddress1: _str(shop['address1']),
+      shopAddress2: _str(shop['address2']),
+      shopAddress3: _str(shop['address3']),
       contactName: _str(shop['contact']),
       contactTel: _str(shop['tel']),
       warrantyType: _str(json['maintenanceType']),
       repairNote: _str(json['maintenanceNote']),
       serviceTime: _str(json['maintenanceAt']),
-      // 载荷 shop.lat/lng 坐标系不可信（mainland 门店服务端可能存 GCJ-02）；
-      // P05/P06 打开时 ResolveJobShopLocation 会用 /shops/{code}/location 覆盖
-      shopLat: _num(shop['lat']),
-      shopLng: _num(shop['lng']),
+      // 载荷 shop.lat/lng 与 /shops/{code}/location 同源（li_app_shop_location）
+      // 且带 coordSystem 声明——按声明归一 WGS-84 即权威，verified 直接成立；
+      // 未声明坐标系的单仍等 ResolveJobShopLocation 用 /location 校验
+      shopLat: normalizedCoords.$1,
+      shopLng: normalizedCoords.$2,
+      shopCoordsVerified:
+          normalizedCoords.$1 != null &&
+          normalizedCoords.$2 != null &&
+          shopCoordSystem != null,
       region: _parseRegion(_str(shop['region'])),
+      // 服务端按 arr_est_time 计算：仅预订前 1–60 分钟才有值（guide §6.1）
+      bookingStartInMin: _num(json['bookingStartInMin'])?.toInt(),
     );
   }
 

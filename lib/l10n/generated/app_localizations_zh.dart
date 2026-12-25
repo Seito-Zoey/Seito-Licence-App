@@ -290,6 +290,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get jobCatNormal => '普通維修項目';
 
   @override
+  String get jobOverdue => '已逾期';
+
+  @override
+  String get jobRemoved => '已移除';
+
+  @override
+  String jobBookingIn(int minutes) {
+    return '$minutes 分鐘後預約';
+  }
+
+  @override
+  String get jobDetailTitle => '工單詳情';
+
+  @override
   String get detailReadOnly => '唯讀';
 
   @override
@@ -339,6 +353,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get arrivalOutOfFence => '目前位於100米範圍外';
+
+  @override
+  String get arrivalWithinFence => '已進入店舖100米範圍內';
 
   @override
   String arrivalDistance(int m) {
@@ -908,7 +925,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loginUseOtp => '使用邮箱验证码登录';
 
   @override
-  String get otpResend => '重新发送验证码';
+  String get otpResend => '重发验证码';
+
+  @override
+  String get loginTagline => '維修服務管理平台';
 
   @override
   String get otpLoginTitle => '邮箱验证码登录';
@@ -1198,6 +1218,20 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get jobCatNormal => '普通维修项目';
 
   @override
+  String get jobOverdue => '已逾期';
+
+  @override
+  String get jobRemoved => '已移除';
+
+  @override
+  String jobBookingIn(int minutes) {
+    return '$minutes 分钟后预约';
+  }
+
+  @override
+  String get jobDetailTitle => '工单详情';
+
+  @override
   String get detailReadOnly => '只读';
 
   @override
@@ -1247,6 +1281,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get arrivalOutOfFence => '目前位于100米范围外';
+
+  @override
+  String get arrivalWithinFence => '已进入店铺100米范围内';
 
   @override
   String arrivalDistance(int m) {
@@ -1816,7 +1853,10 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get loginUseOtp => '使用邮箱验证码登录';
 
   @override
-  String get otpResend => '重新发送验证码';
+  String get otpResend => '重发验证码';
+
+  @override
+  String get loginTagline => '维修服务管理平台';
 
   @override
   String get otpLoginTitle => '邮箱验证码登录';
@@ -2106,6 +2146,20 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get jobCatNormal => '普通維修項目';
 
   @override
+  String get jobOverdue => '已逾期';
+
+  @override
+  String get jobRemoved => '已移除';
+
+  @override
+  String jobBookingIn(int minutes) {
+    return '$minutes 分鐘後預約';
+  }
+
+  @override
+  String get jobDetailTitle => '工單詳情';
+
+  @override
   String get detailReadOnly => '唯讀';
 
   @override
@@ -2155,6 +2209,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get arrivalOutOfFence => '目前位於100米範圍外';
+
+  @override
+  String get arrivalWithinFence => '已進入店舖100米範圍內';
 
   @override
   String arrivalDistance(int m) {
@@ -2724,7 +2781,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get loginUseOtp => '使用電郵驗證碼登入';
 
   @override
-  String get otpResend => '重新發送驗證碼';
+  String get otpResend => '重發驗證碼';
+
+  @override
+  String get loginTagline => '維修服務管理平台';
 
   @override
   String get otpLoginTitle => '電郵驗證碼登入';

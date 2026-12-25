@@ -69,7 +69,8 @@ final class SnSearchFailure extends SnSearchState {
 }
 
 // ── Bloc ────────────────────────────────────────────────
-/// P08：SN → 最近 5 条维修记录。restartable 覆盖上一次未完成的查询。
+/// P08：SN → 维修记录（服务端默认 5 条，页面取 50 看更完整历史；
+/// P07 硬件卡「維修記錄」入口也走这里）。restartable 覆盖上一次查询。
 class SnSearchBloc extends Bloc<SnSearchEvent, SnSearchState> {
   SnSearchBloc({required ShopRepository shopRepository, AppLogger? logger})
     : _repo = shopRepository,
@@ -89,7 +90,7 @@ class SnSearchBloc extends Bloc<SnSearchEvent, SnSearchState> {
     if (sn.isEmpty) return;
     emit(const SnSearchInProgress());
     try {
-      final records = await _repo.fetchRecordsBySn(sn);
+      final records = await _repo.fetchRecordsBySn(sn, limit: 50);
       if (records.isEmpty) {
         emit(SnSearchNotFound(sn));
       } else {

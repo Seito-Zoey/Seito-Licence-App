@@ -593,6 +593,30 @@ abstract class AppLocalizations {
   /// **'Normal'**
   String get jobCatNormal;
 
+  /// No description provided for @jobOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get jobOverdue;
+
+  /// No description provided for @jobRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get jobRemoved;
+
+  /// No description provided for @jobBookingIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking in {minutes} min'**
+  String jobBookingIn(int minutes);
+
+  /// No description provided for @jobDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Job detail'**
+  String get jobDetailTitle;
+
   /// No description provided for @detailReadOnly.
   ///
   /// In en, this message translates to:
@@ -694,6 +718,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Currently outside the 100m range'**
   String get arrivalOutOfFence;
+
+  /// No description provided for @arrivalWithinFence.
+  ///
+  /// In en, this message translates to:
+  /// **'Within 100m of the shop'**
+  String get arrivalWithinFence;
 
   /// No description provided for @arrivalDistance.
   ///
@@ -1786,6 +1816,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Resend code'**
   String get otpResend;
+
+  /// No description provided for @loginTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair Service Management Platform'**
+  String get loginTagline;
 
   /// No description provided for @otpLoginTitle.
   ///

@@ -52,18 +52,21 @@ Map<String, Object?> _jobJson(String jobId, {String myStatus = 'pending'}) => {
 Map<String, Object?> _firstPatch(_FakeApi api) => api.patches.single;
 
 void main() {
-  test('depart：PATCH /jobs/{id}/staff-status {status:EN_ROUTE}，成功后刷新', () async {
-    final api = _FakeApi();
-    final repo = ApiJobsRepository(api);
+  test(
+    'depart：PATCH /jobs/{id}/staff-status {status:EN_ROUTE}，成功后刷新',
+    () async {
+      final api = _FakeApi();
+      final repo = ApiJobsRepository(api);
 
-    await repo.depart('J2026-1001');
-    await Future<void>.delayed(const Duration(milliseconds: 400));
+      await repo.depart('J2026-1001');
+      await Future<void>.delayed(const Duration(milliseconds: 400));
 
-    final patch = _firstPatch(api);
-    expect(patch['path'], '/jobs/J2026-1001/staff-status');
-    expect(patch['body'], {'status': 'EN_ROUTE'});
-    expect(api.getCalls, 1, reason: '成功后应触发一次刷新');
-  });
+      final patch = _firstPatch(api);
+      expect(patch['path'], '/jobs/J2026-1001/staff-status');
+      expect(patch['body'], {'status': 'EN_ROUTE'});
+      expect(api.getCalls, 1, reason: '成功后应触发一次刷新');
+    },
+  );
 
   test('arrive：{status:ON_SITE, lat, lng}', () async {
     final api = _FakeApi();
@@ -97,11 +100,43 @@ void main() {
     expect(jobs.single.myStatus, JobStatus.completed);
   });
 
-  test('submit 被服务端拒绝（403102）：上抛且不标完工', () async {
+  test('submit 服务端未实现 COMPLETED（403102）：降级本地完工，刷新不丢', () async {
     final api = _FakeApi(
       jobs: [_jobJson('J1')],
       failure: ApiException(
         const Failure(FailureCode.illegalTransition, rawCode: 403102),
+      ),
+    );
+    final repo = ApiJobsRepository(api);
+    await repo.fetchTodayJobs();
+
+    // 未实现的拒绝降级为本地完工，不上抛
+    await repo.submit('J1');
+
+    // 服务端仍回 OPEN 的 J1：本地 completed 钉住，不被刷新顶掉
+    final jobs = await repo.fetchTodayJobs();
+    expect(jobs.single.myStatus, JobStatus.completed);
+  });
+
+  test('API 完工成功后服务端仍回 OPEN（合法重开）：以服务端为准不 pin', () async {
+    final api = _FakeApi(jobs: [_jobJson('J1')]);
+    final repo = ApiJobsRepository(api);
+    await repo.fetchTodayJobs();
+
+    // patch 200：服务端已记录这次完工，不属于降级完工
+    await repo.submit('J1');
+
+    // 服务端仍把 J1 放在 OPEN（重开场景）：不 pin，
+    // 以服务端 myStatus 为准——只有降级完工的单才钉住
+    final jobs = await repo.fetchTodayJobs();
+    expect(jobs.single.myStatus, JobStatus.pending);
+  });
+
+  test('submit 真实错误（401 会话失效）：上抛且不标完工', () async {
+    final api = _FakeApi(
+      jobs: [_jobJson('J1')],
+      failure: ApiException(
+        const Failure(FailureCode.unauthorized, rawCode: 401100),
       ),
     );
     final repo = ApiJobsRepository(api);
@@ -113,7 +148,7 @@ void main() {
         isA<ApiException>().having(
           (e) => e.failure.code,
           'code',
-          FailureCode.illegalTransition,
+          FailureCode.unauthorized,
         ),
       ),
     );
@@ -155,11 +190,10 @@ void main() {
     await repo.depart('J1');
     await Future<void>.delayed(const Duration(milliseconds: 50));
 
-    expect(
-      snapshots.last,
-      [JobStatus.enRoute, JobStatus.pending],
-      reason: 'depart 后 J1 应立即广播 enRoute，不等 _scheduleRefresh 的回读',
-    );
+    expect(snapshots.last, [
+      JobStatus.enRoute,
+      JobStatus.pending,
+    ], reason: 'depart 后 J1 应立即广播 enRoute，不等 _scheduleRefresh 的回读');
 
     await sub.cancel();
   });
@@ -227,11 +261,10 @@ void main() {
 
     expect(job?.jobId, 'J1');
     expect(job?.myStatus, JobStatus.enRoute);
-    expect(
-      snapshots.last,
-      [JobStatus.enRoute, JobStatus.pending],
-      reason: '缓存里已有 J1 时应原地更新并广播',
-    );
+    expect(snapshots.last, [
+      JobStatus.enRoute,
+      JobStatus.pending,
+    ], reason: '缓存里已有 J1 时应原地更新并广播');
 
     await sub.cancel();
   });

@@ -25,7 +25,9 @@ class Job extends Equatable {
     this.shopCode,
     this.clientCode,
     this.clientName,
-    this.shopAddress,
+    this.shopAddress1,
+    this.shopAddress2,
+    this.shopAddress3,
     this.contactName,
     this.contactTel,
     this.warrantyType,
@@ -35,6 +37,7 @@ class Job extends Equatable {
     this.shopLng,
     this.shopCoordsVerified = false,
     this.region,
+    this.bookingStartInMin,
   });
 
   final String jobId;
@@ -63,7 +66,37 @@ class Job extends Equatable {
 
   /// 服务主体（客户）名称
   final String? clientName;
-  final String? shopAddress;
+  /// 门店地址三段（li_client.address1/2/3）：不是同一地址的分行，
+  /// 是语言变体——世通约定 address1=简体 address2=繁体 address3=英文
+  /// （与 POS add_1/2/3 同口径）。按界面语言经 [shopAddressFor] 选用，
+  /// 空段兜底其余有值段。
+  final String? shopAddress1;
+  final String? shopAddress2;
+  final String? shopAddress3;
+
+  /// 按界面语言取门店地址：en → address3；zh 简体区/书写（CN/SG/Hans）
+  /// → address1；其余 zh → address2；其他语言 → 不设首选直接兜底。
+  /// 首选段为空时兜底顺序 address2 → address1 → address3（主用户是繁体区）。
+  String? shopAddressFor(
+    String languageCode, {
+    String? countryCode,
+    String? scriptCode,
+  }) {
+    final preferred = switch (languageCode) {
+      'en' => shopAddress3,
+      'zh'
+          when countryCode == 'CN' ||
+              countryCode == 'SG' ||
+              scriptCode == 'Hans' =>
+        shopAddress1,
+      'zh' => shopAddress2,
+      _ => null,
+    };
+    for (final a in [preferred, shopAddress2, shopAddress1, shopAddress3]) {
+      if (a != null && a.isNotEmpty) return a;
+    }
+    return null;
+  }
   final String? contactName;
   final String? contactTel;
   final String? warrantyType;
@@ -75,13 +108,17 @@ class Job extends Equatable {
   final double? shopLat;
   final double? shopLng;
 
-  /// shop 坐标已过 `/shops/{code}/location` 校验（带 coordSystem 声明、
-  /// 已归一 WGS-84）。载荷坐标坐标系不可信（mainland 店服务端存 GCJ-02），
+  /// shop 坐标已确认坐标系并归一 WGS-84：载荷带 coordSystem 声明时
+  /// parse 即 verified；未声明的老载荷等 `/shops/{code}/location` 校验。
   /// 列表距离只在 verified 后才显示实时值，避免错值闪动。
   final bool shopCoordsVerified;
 
   /// 门店区域：决定地图通道（hk/mo→Google WGS-84；mainland→高德 GCJ-02）。
   final ShopRegion? region;
+
+  /// 距预订到场剩余分钟数：服务端只在预订前 1–60 分钟下发，其余为 null
+  /// （guide §6.1）。卡片用做「即将到预订」提醒，超时自动消失。
+  final int? bookingStartInMin;
 
   Job copyWith({
     JobStatus? myStatus,
@@ -105,7 +142,9 @@ class Job extends Equatable {
       shopCode: shopCode,
       clientCode: clientCode,
       clientName: clientName,
-      shopAddress: shopAddress,
+      shopAddress1: shopAddress1,
+      shopAddress2: shopAddress2,
+      shopAddress3: shopAddress3,
       contactName: contactName,
       contactTel: contactTel,
       warrantyType: warrantyType,
@@ -115,6 +154,7 @@ class Job extends Equatable {
       shopLng: shopLng ?? this.shopLng,
       shopCoordsVerified: shopCoordsVerified ?? this.shopCoordsVerified,
       region: region,
+      bookingStartInMin: bookingStartInMin,
     );
   }
 
@@ -130,5 +170,6 @@ class Job extends Equatable {
     category,
     distanceMeters,
     myStatus,
+    bookingStartInMin,
   ];
 }

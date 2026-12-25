@@ -132,5 +132,39 @@ void main() {
         ),
       ],
     );
+
+    blocTest<AuthBloc, AuthState>(
+      'expiresAt 到点：定时器主动失效 → AuthSessionEnded(expired)',
+      build: () {
+        repo = _FakeAuthRepository()
+          ..session = Session(
+            accessToken: 'tok',
+            expiresAt: DateTime.now().add(const Duration(milliseconds: 150)),
+            staff: const Staff(
+              code: '1000001',
+              name1: '陳大文',
+              name2: 'Frankie Chan',
+              position: 'Field Technician',
+            ),
+          );
+        return AuthBloc(authRepository: repo);
+      },
+      act: (bloc) => bloc.add(const AuthStarted()),
+      wait: const Duration(milliseconds: 500),
+      verify: (_) {
+        // 定时器走与 401102 同一路径：清本地会话，不调 logout
+        expect(repo.localClearCount, 1);
+        expect(repo.signOutCount, 0);
+      },
+      expect: () => [
+        isA<AuthCheckInProgress>(),
+        isA<AuthAuthenticated>(),
+        isA<AuthSessionEnded>().having(
+          (s) => s.reason,
+          'reason',
+          SessionEndReason.expired,
+        ),
+      ],
+    );
   });
 }

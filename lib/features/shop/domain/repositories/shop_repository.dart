@@ -10,8 +10,9 @@ abstract interface class ShopRepository {
   /// P07：店舖全部登记硬件。
   Future<List<ShopHardware>> fetchShopHardware(String shopCode);
 
-  /// P08：按 SN 查最近 5 条硬件维修记录（SN 不存在或无记录返回空列表）。
-  Future<List<RepairRecord>> fetchRecordsBySn(String sn);
+  /// P08：按 SN 查硬件维修记录（SN 不存在或无记录返回空列表）。
+  /// `limit` 透传服务端（guide §7.4：1–999 或 all，缺省 5）。
+  Future<List<RepairRecord>> fetchRecordsBySn(String sn, {int? limit});
 
   /// P11：店舖最近维修记录（远端 SR+RM 混排 + 本地未提交，客户端按 tab 过滤）。
   Future<List<RepairRecord>> fetchShopRecords(String shopCode);

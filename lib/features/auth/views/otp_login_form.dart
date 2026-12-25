@@ -40,6 +40,14 @@ class OtpLoginForm extends StatefulWidget {
 class _OtpLoginFormState extends State<OtpLoginForm> {
   static const _codeLength = 6;
 
+  /// 输入行左右占比：字段 7 / 侧按钮 3（不写死宽度，窄屏自动缩）
+  static const _fieldFlex = 7;
+  static const _btnFlex = 3;
+
+  /// 侧按钮高对齐下划线输入框渲染高（icon 24 + 下边距 12 = 36），
+  /// 比主题按钮（button=48）矮——不然同行会比输入框上下突出
+  static const _rowH = 36.0;
+
   final _codeCtrl = TextEditingController();
   final _staffCodeCtrl = TextEditingController();
   Timer? _tick;
@@ -184,6 +192,7 @@ class _OtpLoginFormState extends State<OtpLoginForm> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Expanded(
+              flex: _fieldFlex,
               child: UnderlineTextField(
                 icon: Icons.badge_outlined,
                 controller: _staffCodeCtrl,
@@ -192,9 +201,7 @@ class _OtpLoginFormState extends State<OtpLoginForm> {
                 enabled: challenge == null && !sending,
                 keyboardType: TextInputType.number,
                 maxLength: 7,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                ],
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 hintText: l10n.otpStaffCodeHint,
                 onSubmitted: challenge != null || sending
                     ? null
@@ -202,69 +209,122 @@ class _OtpLoginFormState extends State<OtpLoginForm> {
               ),
             ),
             const SizedBox(width: Insets.xs),
-            challenge == null
-                ? FilledButton(
-                    // 主题 FilledButton 是 Size.fromHeight（宽∞），Row 无界宽
-                    // 里必须给有限 minimumSize（同 outlinedButtonTheme 的口径）；
-                    // 收紧横向 padding，把宽度留给工号输入框
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(0, ControlSize.buttonMd),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Insets.sm,
+            // 「發送」/「重發」同一动作同一样式：全描边；
+            // 页面唯一主按钮 = 底部「驗證/登入」
+            Expanded(
+              flex: _btnFlex,
+              child: challenge == null
+                  ? OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, _rowH),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Insets.xs,
+                        ),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    onPressed: sending ? null : send,
-                    child: sending
-                        ? SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator.adaptive(
-                              strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation(
-                                colors.onPrimary,
+                      onPressed: sending ? null : send,
+                      child: sending
+                          ? SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator.adaptive(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation(
+                                  colors.primary,
+                                ),
+                              ),
+                            )
+                          : Text(
+                              l10n.otpSend,
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                height: 1.1,
                               ),
                             ),
-                          )
-                        : Text(l10n.otpSend),
-                  )
-                : TextButton(
-                    style: TextButton.styleFrom(
-                      minimumSize: Size.zero,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Insets.xs,
+                    )
+                  : OutlinedButton(
+                      // 次操作降一档用描边按钮，冷却倒计时期间禁用态由主题呈现
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, _rowH),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Insets.xs,
+                        ),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      onPressed: busy || remain > 0 ? null : widget.onResend,
+                      child: Text(
+                        remain > 0 ? l10n.otpResendIn(remain) : l10n.otpResend,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        style: const TextStyle(fontSize: 13, height: 1.1),
+                      ),
                     ),
-                    onPressed: busy || remain > 0 ? null : widget.onResend,
-                    child: Text(
-                      remain > 0 ? l10n.otpResendIn(remain) : l10n.otpResend,
-                    ),
-                  ),
+            ),
           ],
         ),
         if (challenge != null) ...[
-          const SizedBox(height: Insets.sm),
+          const SizedBox(height: Insets.md),
+          // 送达信息条与上行输入框等宽；「更改員工編號」独立在右，
+          // 与「發送/重發」同槽位——两行左右缘完全对齐
           Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
-                child: Text(
-                  l10n.otpSentTo(challenge.emailMasked),
-                  style: TextStyle(color: colors.textSecondary, fontSize: 13),
+                flex: _fieldFlex,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Insets.sm,
+                    vertical: Insets.xs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.successSurface,
+                    borderRadius: BorderRadius.circular(Radii.sm),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.forward_to_inbox_outlined,
+                        size: 18,
+                        color: colors.success,
+                      ),
+                      const SizedBox(width: Insets.xs),
+                      Expanded(
+                        child: Text(
+                          l10n.otpSentTo(challenge.emailMasked),
+                          style: TextStyle(
+                            color: colors.success,
+                            fontSize: 13,
+                            height: 1.1,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              TextButton(
-                // TextButton 默认最小高 48 会把提示行撑高，收紧成文字高度
-                style: TextButton.styleFrom(
-                  minimumSize: Size.zero,
-                  padding: const EdgeInsets.symmetric(horizontal: Insets.xs),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              const SizedBox(width: Insets.xs),
+              Expanded(
+                flex: _btnFlex,
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, _rowH),
+                    padding: const EdgeInsets.symmetric(horizontal: Insets.xs),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  onPressed: busy ? null : widget.onEditStaffCode,
+                  child: Text(
+                    l10n.otpChangeStaffCode,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    style: const TextStyle(fontSize: 13, height: 1.1),
+                  ),
                 ),
-                onPressed: busy ? null : widget.onEditStaffCode,
-                child: Text(l10n.otpChangeStaffCode),
               ),
             ],
           ),
+          const SizedBox(height: Insets.xs),
           _PinCodeField(controller: _codeCtrl, enabled: !busy),
         ],
         const SizedBox(height: Insets.lg),
@@ -291,10 +351,36 @@ class _OtpLoginFormState extends State<OtpLoginForm> {
         if (shownError != null)
           Padding(
             padding: const EdgeInsets.only(top: Insets.sm),
-            child: Text(
-              shownError,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: colors.danger, fontSize: 13),
+            // 与送达信息条同结构：一绿（成功送达）一红（提交失败）语义配对
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Insets.sm,
+                vertical: Insets.xs,
+              ),
+              decoration: BoxDecoration(
+                color: colors.dangerSurface,
+                borderRadius: BorderRadius.circular(Radii.sm),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.error_outline,
+                    size: 18,
+                    color: colors.danger,
+                  ),
+                  const SizedBox(width: Insets.xs),
+                  Expanded(
+                    child: Text(
+                      shownError,
+                      style: TextStyle(
+                        color: colors.danger,
+                        fontSize: 13,
+                        height: 1.1,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
       ],

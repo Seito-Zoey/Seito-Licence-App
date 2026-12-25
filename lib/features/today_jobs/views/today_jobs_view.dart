@@ -52,6 +52,16 @@ enum _ListFilter { all, pending, completed }
 class _TodayJobsViewState extends State<TodayJobsView> {
   _ListFilter _filter = _ListFilter.all;
 
+  /// 本次 isSyncing 是否由按钮触发——下拉刷新也走同一 sync 事件，
+  /// 但那时 RefreshIndicator 已提供进度，按钮不应再转（双重反馈）
+  bool _syncFromButton = false;
+
+  @override
+  void didUpdateWidget(TodayJobsView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isSyncing && !widget.isSyncing) _syncFromButton = false;
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -91,94 +101,114 @@ class _TodayJobsViewState extends State<TodayJobsView> {
 
     // Scaffold/AppBar 由页面层提供：加载失败/加载中态也要保住头部栏
     return Column(
-        children: [
-          if (widget.pendingUploads > 0)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(
-                horizontal: Insets.lg,
-                vertical: Insets.sm,
-              ),
-              color: colors.warningSurface,
-              child: Text(
-                context.l10n.listPendingSync(widget.pendingUploads),
-                style: TextStyle(color: colors.warning, fontSize: 12),
-              ),
+      children: [
+        if (widget.pendingUploads > 0)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(
+              horizontal: Insets.lg,
+              vertical: Insets.md,
             ),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: () async {
-                // 人员可能已移动，下拉顺带强制取一次新 fix
-                unawaited(context.read<DevicePositionCubit>().refresh());
-                await widget.onRefresh();
-              },
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(Insets.lg),
+            color: colors.warningSurface,
+            child: Text(
+              context.l10n.listPendingSync(widget.pendingUploads),
+              style: TextStyle(color: colors.warning, fontSize: 12),
+            ),
+          ),
+        // 固定头部：标题 + 更新时间/同步键——抬出 ListView，
+        // 列表下拉/滚动时这一组不动（PRD"固定"）
+        Padding(
+          padding: const EdgeInsets.only(
+            left: Insets.lg,
+            right: Insets.lg,
+            top: Insets.md,
+          ),
+          child: Column(
+            children: [
+              Center(
+                child: Text(
+                  context.l10n.listTitle(date),
+                  style: TextStyle(
+                    color: colors.textPrimary,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(height: Insets.xs),
+              // PRD：更新時間 + 同步小圖標固定在標題右下側；
+              // 时间在前、同步在后（trailing action 惯例）
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Center(
-                    child: Text(
-                      context.l10n.listTitle(date),
-                      style: TextStyle(
-                        color: colors.textPrimary,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                      ),
+                  Text(
+                    context.l10n.listUpdatedAt(
+                      DateFormat('yyyy-MM-dd HH:mm:ss').format(widget.syncedAt),
                     ),
+                    style: TextStyle(color: colors.textSecondary, fontSize: 12),
                   ),
-                  // const SizedBox(height: Insets.sm),
-                  // PRD：更新時間 + 同步小圖標固定在標題右下角
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Text(
-                        context.l10n.listUpdatedAt(
-                          DateFormat(
-                            'yyyy-MM-dd HH:mm:ss',
-                          ).format(widget.syncedAt),
-                        ),
-                        style: TextStyle(
-                          color: colors.textSecondary,
-                          fontSize: 12,
-                        ),
-                      ),
-                      widget.isSyncing
-                          ? const Padding(
-                              padding: EdgeInsets.all(4),
-                              child: SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              ),
-                            )
-                          : IconButton(
-                              onPressed: () => _confirmSync(context),
-                              icon: Icon(
-                                Icons.sync,
-                                size: 20,
-                                color: colors.primary,
-                              ),
-                              tooltip: context.l10n.btnSync,
-                              visualDensity: VisualDensity.compact,
-                              padding: const EdgeInsets.all(4),
-                              constraints: const BoxConstraints(
-                                minWidth: 28,
-                                minHeight: 28,
-                              ),
+                  const SizedBox(width: Insets.xs),
+                  // 同步键：浅蓝圆角方底（infoSurface）衬 primary 图标；
+                  // syncing 时同底换 spinner，视觉占位不变
+                  Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: colors.infoSurface,
+                      borderRadius: BorderRadius.circular(Radii.sm),
+                    ),
+                    child: widget.isSyncing && _syncFromButton
+                        ? const Center(
+                            child: SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(strokeWidth: 2),
                             ),
-                    ],
+                          )
+                        : IconButton(
+                            onPressed: () => _confirmSync(context),
+                            icon: Icon(
+                              Icons.sync,
+                              size: 16,
+                              color: colors.primary,
+                            ),
+                            tooltip: context.l10n.btnSync,
+                            visualDensity: VisualDensity.compact,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(
+                              minWidth: 28,
+                              minHeight: 28,
+                            ),
+                          ),
                   ),
-                  // const SizedBox(height: Insets.sm),
-                  // 统计胶囊（点击筛选）+ 右侧 md 同步键
-                  Row(
-                    children: [
-                      StatPill(
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 1),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () async {
+              // 人员可能已移动，下拉顺带强制取一次新 fix
+              unawaited(context.read<DevicePositionCubit>().refresh());
+              await widget.onRefresh();
+            },
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(Insets.lg),
+              children: [
+                // 统计胶囊（点击筛选）+ 右侧 md 同步键
+                Row(
+                  children: [
+                    Expanded(
+                      child: StatPill(
                         label: context.l10n.listPendingCount(
                           widget.stats.pending,
                         ),
                         color: colors.warning,
+                        surfaceColor: colors.warningSurface,
                         selected: _filter == _ListFilter.pending,
                         onTap: () => setState(
                           () => _filter = _filter == _ListFilter.pending
@@ -186,12 +216,15 @@ class _TodayJobsViewState extends State<TodayJobsView> {
                               : _ListFilter.pending,
                         ),
                       ),
-                      const SizedBox(width: Insets.sm),
-                      StatPill(
+                    ),
+                    const SizedBox(width: Insets.sm),
+                    Expanded(
+                      child: StatPill(
                         label: context.l10n.listCompletedCount(
                           widget.stats.completed,
                         ),
                         color: colors.success,
+                        surfaceColor: colors.successSurface,
                         selected: _filter == _ListFilter.completed,
                         onTap: () => setState(
                           () => _filter = _filter == _ListFilter.completed
@@ -199,33 +232,44 @@ class _TodayJobsViewState extends State<TodayJobsView> {
                               : _ListFilter.completed,
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: Insets.lg),
-                  if (widget.jobs.where(_visible).isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: Insets.xxl),
-                      child: Center(
-                        child: Text(
-                          context.l10n.listEmpty,
-                          style: TextStyle(color: colors.textSecondary),
-                        ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: Insets.md),
+                if (widget.jobs.where(_visible).isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Insets.xxl),
+                    child: Center(
+                      child: Column(
+                        children: [
+                          Icon(
+                            Icons.inbox_outlined,
+                            size: 48,
+                            color: colors.textSecondary,
+                          ),
+                          const SizedBox(height: Insets.sm),
+                          Text(
+                            context.l10n.listEmpty,
+                            style: TextStyle(color: colors.textSecondary),
+                          ),
+                        ],
                       ),
-                    )
-                  else
-                    for (final job in widget.jobs.where(_visible)) ...[
-                      JobCard(
-                        job: job,
-                        distanceMeters: _distanceFor(job, devicePos),
-                        onTap: () => widget.onJobTap(job),
-                      ),
-                      const SizedBox(height: Insets.md),
-                    ],
-                ],
-              ),
+                    ),
+                  )
+                else
+                  for (final job in widget.jobs.where(_visible)) ...[
+                    JobCard(
+                      job: job,
+                      distanceMeters: _distanceFor(job, devicePos),
+                      onTap: () => widget.onJobTap(job),
+                    ),
+                    const SizedBox(height: Insets.md),
+                  ],
+              ],
             ),
           ),
-        ],
+        ),
+      ],
     );
   }
 
@@ -240,6 +284,9 @@ class _TodayJobsViewState extends State<TodayJobsView> {
         actions: const [ConfirmDialogActions()],
       ),
     );
-    if (ok == true) widget.onSync();
+    if (ok == true) {
+      setState(() => _syncFromButton = true);
+      widget.onSync();
+    }
   }
 }

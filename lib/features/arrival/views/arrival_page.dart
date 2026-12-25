@@ -12,7 +12,8 @@ import '../bloc/geofence_cubit.dart';
 import '../domain/repositories/position_source.dart';
 import 'arrival_view.dart';
 
-/// P06 到店确认：先补门店坐标（§7.2.1）再建 GeofenceCubit + ArrivalBloc；
+/// P06 到店确认：坐标已 verified 的直接渲染；未 verified 的先经
+/// §7.2.1 校验再建 GeofenceCubit + ArrivalBloc（3s 封顶）；
 /// 坐标缺失时 GeofenceCubit 不挂载，落到免围栏降级模式。
 class ArrivalPage extends StatefulWidget {
   const ArrivalPage({super.key, required this.job});
@@ -29,10 +30,15 @@ class _ArrivalPageState extends State<ArrivalPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _resolved ??= ResolveJobShopLocation(
-      context.read<ShopRepository>(),
-      logger: context.read<AppLogger>(),
-    )(widget.job);
+    // 与 JobDetailPage 同口径：verified / 无 shopCode 不再等 /location，
+    // 否则整页白屏等一次网络请求
+    _resolved ??=
+        widget.job.shopCoordsVerified || widget.job.shopCode == null
+        ? Future.value(widget.job)
+        : ResolveJobShopLocation(
+            context.read<ShopRepository>(),
+            logger: context.read<AppLogger>(),
+          )(widget.job);
   }
 
   @override

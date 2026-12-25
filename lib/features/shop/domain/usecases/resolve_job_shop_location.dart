@@ -39,8 +39,14 @@ class ResolveJobShopLocation {
         'shopCode': shopCode,
         'accuracy': loc.accuracy,
         'coordSystem': loc.coordSystem,
-        'lat': loc.lat,
-        'lng': loc.lng,
+        // 坐标截 3 位小数（~110m）：AppLogger 禁落坐标原文；
+        // 粒度仍够分辨 GCJ-02/WGS-84 的 ~600m 偏移
+        'lat': loc.lat == null
+            ? null
+            : double.parse(loc.lat!.toStringAsFixed(3)),
+        'lng': loc.lng == null
+            ? null
+            : double.parse(loc.lng!.toStringAsFixed(3)),
       });
       return job.copyWith(
         shopLat: loc.lat,

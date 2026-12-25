@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../shared/format/date_time_format.dart';
+import '../../../shared/l10n/l10n_x.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../domain/entities/repair_record.dart';
@@ -36,6 +37,42 @@ class RecordTile extends StatelessWidget {
                       ),
                     ),
                   ),
+                  // RM 遥控单小标：P08 混合列表无 tab，靠标记区分现场单
+                  if (record.type == RecordType.remote) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Insets.xs,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: colors.info),
+                        borderRadius: BorderRadius.circular(Radii.pill),
+                      ),
+                      // 图标与文字同行一律垂直居中（字形中线对齐）
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.settings_remote_outlined,
+                            size: 12,
+                            color: colors.info,
+                          ),
+                          const SizedBox(width: 2),
+                          Text(
+                            context.l10n.shopRecordsTabRemote,
+                            style: TextStyle(
+                              color: colors.info,
+                              fontSize: 10,
+                              height: 1.0,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: Insets.xs),
+                  ],
                   Text(
                     record.recordNo,
                     style: TextStyle(

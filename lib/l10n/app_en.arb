@@ -187,6 +187,17 @@
   "jobCatNoMa": "No MA",
   "jobCatBookedFuture": "Booked later",
   "jobCatNormal": "Normal",
+  "jobOverdue": "Overdue",
+  "jobRemoved": "Removed",
+  "jobBookingIn": "Booking in {minutes} min",
+  "@jobBookingIn": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "jobDetailTitle": "Job detail",
   "detailReadOnly": "READ ONLY",
   "detailGoNow": "I'm heading there now",
   "detailGoConfirmTitle": "Confirm departure",
@@ -204,6 +215,7 @@
   "arrivalCancelArrive": "Cancel arrival",
   "arrivalCancelArriveMessage": "Cancel your on-site check-in and return to en-route?",
   "arrivalOutOfFence": "Currently outside the 100m range",
+  "arrivalWithinFence": "Within 100m of the shop",
   "arrivalDistance": "Currently {m}m from the shop",
   "@arrivalDistance": {
     "placeholders": {
@@ -453,5 +465,6 @@
   "otpStaffCodeHint": "Enter staff code",
   "loginUseOtp": "Sign in with email code",
   "otpResend": "Resend code",
+  "loginTagline": "Repair Service Management Platform",
   "otpLoginTitle": "Sign in with email code"
 }

@@ -187,6 +187,17 @@
   "jobCatNoMa": "没有保养客户",
   "jobCatBookedFuture": "有预订时间但不是今天",
   "jobCatNormal": "普通维修项目",
+  "jobOverdue": "已逾期",
+  "jobRemoved": "已移除",
+  "jobBookingIn": "{minutes} 分钟后预约",
+  "@jobBookingIn": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "jobDetailTitle": "工单详情",
   "detailReadOnly": "只读",
   "detailGoNow": "我现在过去",
   "detailGoConfirmTitle": "确认前往",
@@ -204,6 +215,7 @@
   "arrivalCancelArrive": "取消到达",
   "arrivalCancelArriveMessage": "确定取消到场？将退回前往中状态。",
   "arrivalOutOfFence": "目前位于100米范围外",
+  "arrivalWithinFence": "已进入店铺100米范围内",
   "arrivalDistance": "目前距离店铺 {m} 米",
   "@arrivalDistance": {
     "placeholders": {
@@ -452,6 +464,7 @@
   "otpStaffCodeInvalid": "请输入 1–7 位员工编号", 
   "otpStaffCodeHint": "请输入员工编号",
   "loginUseOtp": "使用邮箱验证码登录",
-  "otpResend": "重新发送验证码",
+  "otpResend": "重发验证码",
+  "loginTagline": "维修服务管理平台",
   "otpLoginTitle": "邮箱验证码登录"
 }

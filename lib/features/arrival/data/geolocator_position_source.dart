@@ -28,7 +28,11 @@ class GeolocatorPositionSource implements PositionSource {
   Future<DevicePosition?> lastKnown() async {
     final p = await Geolocator.getLastKnownPosition();
     if (p == null) return null;
-    return DevicePosition(lat: p.latitude, lng: p.longitude, accuracyM: p.accuracy);
+    return DevicePosition(
+      lat: p.latitude,
+      lng: p.longitude,
+      accuracyM: p.accuracy,
+    );
   }
 
   @override
@@ -67,6 +71,10 @@ class GeolocatorPositionSource implements PositionSource {
         );
         _logger?.info('geo.current_ok', {
           'channel': i,
+          // 坐标截 3 位小数（~110m）：AppLogger 禁落坐标原文；
+          // 粒度仍够分辨 GCJ-02/WGS-84 的 ~600m 偏移
+          'lat': double.parse(p.latitude.toStringAsFixed(3)),
+          'lng': double.parse(p.longitude.toStringAsFixed(3)),
           'accuracyM': p.accuracy,
         });
         return DevicePosition(
@@ -95,14 +103,14 @@ class GeolocatorPositionSource implements PositionSource {
     // 默认档 forceLocationManager + high，围栏判定要精确位置。
     final settings = coarse
         ? (defaultTargetPlatform == TargetPlatform.iOS
-            ? AppleSettings(
-                accuracy: LocationAccuracy.medium,
-                distanceFilter: 100,
-              )
-            : AndroidSettings(
-                accuracy: LocationAccuracy.medium,
-                distanceFilter: 100,
-              ))
+              ? AppleSettings(
+                  accuracy: LocationAccuracy.medium,
+                  distanceFilter: 100,
+                )
+              : AndroidSettings(
+                  accuracy: LocationAccuracy.medium,
+                  distanceFilter: 100,
+                ))
         : _settings;
     yield* Geolocator.getPositionStream(locationSettings: settings).map(
       (p) => DevicePosition(
