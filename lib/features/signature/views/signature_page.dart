@@ -21,9 +21,8 @@ import '../../shop/domain/repositories/completed_records_store.dart';
 import '../../today_jobs/domain/entities/job.dart';
 import '../../today_jobs/domain/repositories/jobs_repository.dart';
 import '../bloc/submit_bloc.dart';
-import '../../../shared/widgets/settings_menu_button.dart';
+import '../../../shared/widgets/common_app_bar.dart';
 import '../../../shared/widgets/bottom_action_bar.dart';
-import '../../../shared/widgets/app_back_button.dart';
 
 /// P21 客戶簽署：姓名/岗位 + 签名画板 + 100m 围栏复核 → 提交。
 class SignaturePage extends StatelessWidget {
@@ -98,7 +97,7 @@ class _SignatureViewState extends State<_SignatureView> {
     super.dispose();
   }
 
-  // PRD P21：三個必填 —— 負責人姓名 / 崗位 / 簽署
+  // PRD P21：三個必填——負責人姓名 / 崗位 / 簽署
   bool get _formOk =>
       _nameCtrl.text.trim().isNotEmpty &&
       _roleCtrl.text.trim().isNotEmpty &&
@@ -107,7 +106,7 @@ class _SignatureViewState extends State<_SignatureView> {
   Future<void> _submit() async {
     final submitBloc = context.read<SubmitBloc>();
     final draftBloc = context.read<RepairDraftBloc>();
-    // 签名 PNG 导出 → 落临时文件 → 路径回写草稿（随单上传前的事实源）。
+    // 签名 PNG 导出 → 落临时文件，路径回写草稿（随单上传前的事实源）。
     final bytes = await _pad.toPngBytes();
     if (bytes == null) return;
     final dir = Directory.systemTemp;
@@ -152,11 +151,7 @@ class _SignatureViewState extends State<_SignatureView> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(
-          leading: const AppBackButton(),
-          title: Text(context.l10n.signTitle),
-          actions: const [SettingsMenuButton()],
-        ),
+        appBar: CommonAppBar(title: context.l10n.signTitle),
         body: SafeArea(
           child: Column(
             children: [

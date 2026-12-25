@@ -11,9 +11,8 @@ import '../bloc/shop_hardware_bloc.dart';
 import '../domain/entities/hardware.dart';
 import '../domain/repositories/shop_repository.dart';
 import '../widgets/hardware_card.dart';
-import '../../../shared/widgets/settings_menu_button.dart';
+import '../../../shared/widgets/common_app_bar.dart';
 import '../../../shared/widgets/bottom_action_bar.dart';
-import '../../../shared/widgets/app_back_button.dart';
 
 /// P07 店舖中枢页：硬件列表 + P08/P10/P11 入口。
 /// 「開始維修」按钮预留给 P12 维修执行流。
@@ -43,11 +42,7 @@ class _ShopView extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: Text(job.shopName),
-        actions: const [SettingsMenuButton()],
-      ),
+      appBar: CommonAppBar(title: job.shopName),
       body: SafeArea(
         child: Column(
           children: [

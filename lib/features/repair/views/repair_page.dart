@@ -16,10 +16,9 @@ import '../domain/entities/repair_draft.dart';
 import '../domain/entities/special_fee.dart';
 import '../widgets/draft_hardware_card.dart';
 import '../widgets/repair_labels.dart';
-import '../../../shared/widgets/settings_menu_button.dart';
+import '../../../shared/widgets/common_app_bar.dart';
 import '../../../shared/widgets/bottom_action_bar.dart';
 import '../../../shared/widgets/confirm_dialog_actions.dart';
-import '../../../shared/widgets/app_back_button.dart';
 import '../../../shared/widgets/dashed_border_card.dart';
 
 /// P12 repair execution: hardware list + special fees + charge name.
@@ -40,10 +39,8 @@ class RepairPage extends StatelessWidget {
       builder: (context, state) {
         final colors = context.appColors;
         return Scaffold(
-          appBar: AppBar(
-            leading: const AppBackButton(),
-            title: Text('${context.l10n.repairTitle} ${job.jobNo}'),
-            actions: const [SettingsMenuButton()],
+          appBar: CommonAppBar(
+            title: '${context.l10n.repairTitle} ${job.jobNo}',
           ),
           body: SafeArea(
             child: switch (state) {

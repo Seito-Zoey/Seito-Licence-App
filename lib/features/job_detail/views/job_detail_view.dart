@@ -11,11 +11,10 @@ import '../../today_jobs/domain/entities/job_status.dart';
 import '../bloc/job_detail_bloc.dart';
 import '../bloc/job_detail_event.dart';
 import '../bloc/job_detail_state.dart';
-import '../../../shared/widgets/settings_menu_button.dart';
+import '../../../shared/widgets/common_app_bar.dart';
 import '../../../shared/widgets/bottom_action_bar.dart';
 import '../../../shared/widgets/confirm_dialog_actions.dart';
 import '../../../shared/widgets/active_jobs_dialog.dart';
-import '../../../shared/widgets/app_back_button.dart';
 import '../../../shared/widgets/failure_snack_bar.dart';
 
 /// P05 工單詳情：READ ONLY 字段 + 「我現在過去/取消前往」。
@@ -54,18 +53,31 @@ class JobDetailView extends StatelessWidget {
         }
       },
       builder: (context, state) {
+        final colors = context.appColors;
         final job = state.job;
         final busy = state is JobDetailChecking || state is JobDetailSubmitting;
         return Scaffold(
-          appBar: AppBar(
-            leading: const AppBackButton(),
-            title: Text(job.jobNo),
-            actions: const [SettingsMenuButton()],
-          ),
+          appBar: CommonAppBar(title: context.l10n.jobDetailTitle),
           body: SafeArea(
             child: Column(
               children: [
-                const _ReadOnlyTag(),
+                Padding(
+                  padding: const EdgeInsets.all(Insets.lg),
+                  child: Row(
+                    children: [
+                      const _ReadOnlyTag(),
+                      const Spacer(),
+                      Text(
+                        job.jobNo,
+                        style: TextStyle(
+                          color: colors.textPrimary,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 Expanded(child: _FieldList(job: job)),
                 _DepartBar(job: job, busy: busy),
               ],
@@ -207,25 +219,21 @@ class _ReadOnlyTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.all(Insets.lg),
-        padding: const EdgeInsets.symmetric(
-          horizontal: Insets.sm,
-          vertical: Insets.xs,
-        ),
-        decoration: BoxDecoration(
-          color: colors.infoSurface,
-          borderRadius: BorderRadius.circular(Radii.sm),
-        ),
-        child: Text(
-          context.l10n.detailReadOnly,
-          style: TextStyle(
-            color: colors.info,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-          ),
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Insets.sm,
+        vertical: Insets.xs,
+      ),
+      decoration: BoxDecoration(
+        color: colors.infoSurface,
+        borderRadius: BorderRadius.circular(Radii.sm),
+      ),
+      child: Text(
+        context.l10n.detailReadOnly,
+        style: TextStyle(
+          color: colors.info,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );
@@ -240,10 +248,19 @@ class _FieldList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final locale = Localizations.localeOf(context);
     final rows = <(String, String)>[
       (context.l10n.detailFieldClientName, job.clientName ?? '—'),
       (context.l10n.detailFieldShopName, job.shopName),
-      (context.l10n.detailFieldAddress, job.shopAddress ?? '—'),
+      (
+        context.l10n.detailFieldAddress,
+        job.shopAddressFor(
+              locale.languageCode,
+              countryCode: locale.countryCode,
+              scriptCode: locale.scriptCode,
+            ) ??
+            '—',
+      ),
       (
         context.l10n.detailFieldContact,
         '${job.contactName ?? '—'} / ${job.contactTel ?? '—'}',
@@ -264,17 +281,22 @@ class _FieldList extends StatelessWidget {
       separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (context, i) => Padding(
         padding: const EdgeInsets.symmetric(vertical: Insets.md),
-        child: Column(
+        // label 固定 84 + 内容同行右侧；内容多行时 label 对齐首行
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              rows[i].$1,
-              style: TextStyle(color: colors.textSecondary, fontSize: 12),
+            SizedBox(
+              width: 84,
+              child: Text(
+                rows[i].$1,
+                style: TextStyle(color: colors.textSecondary, fontSize: 13),
+              ),
             ),
-            const SizedBox(height: Insets.xs),
-            Text(
-              rows[i].$2,
-              style: TextStyle(color: colors.textPrimary, fontSize: 15),
+            Expanded(
+              child: Text(
+                rows[i].$2,
+                style: TextStyle(color: colors.textPrimary, fontSize: 15),
+              ),
             ),
           ],
         ),
@@ -284,7 +306,7 @@ class _FieldList extends StatelessWidget {
 }
 
 /// 底部动作条（PRD 3.3/3.4：「我現在過去」非強制——pending 也可直达到场）：
-/// - pending →「我現在過去」（主，确认弹窗 → enRoute）+「到場確認」（次，进 P06）
+/// - pending →「我現在過去」（主，确认弹窗）→ enRoute；「到場確認」（次，进 P06）。
 /// - enRoute →「到場確認」（主，进 P06 地图页）+「取消前往」（次）
 /// - onSite →「進入店舖」（主）+「取消到場」（次，回退 enRoute，释放在途占用）
 class _DepartBar extends StatelessWidget {

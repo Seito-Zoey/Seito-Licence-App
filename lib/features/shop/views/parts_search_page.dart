@@ -7,8 +7,7 @@ import '../../../shared/l10n/failure_l10n.dart';
 import '../../../shared/l10n/l10n_x.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
-import '../../../shared/widgets/settings_menu_button.dart';
-import '../../../shared/widgets/app_back_button.dart';
+import '../../../shared/widgets/common_app_bar.dart';
 import '../../../shared/widgets/underline_text_field.dart';
 import '../bloc/parts_search_bloc.dart';
 import '../domain/entities/hardware.dart';
@@ -57,15 +56,11 @@ class _PartsSearchViewState extends State<_PartsSearchView> {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
+      appBar: CommonAppBar(
         // 硬件卡「合用零件」进入 = 列表语义；零件入口进入 = 搜索语义
-        title: Text(
-          widget.hardware == null
-              ? context.l10n.shopPartsTitle
-              : context.l10n.shopPartsCompatible,
-        ),
-        actions: const [SettingsMenuButton()],
+        title: widget.hardware == null
+            ? context.l10n.shopPartsTitle
+            : context.l10n.shopPartsCompatible,
       ),
       body: SafeArea(
         child: Column(

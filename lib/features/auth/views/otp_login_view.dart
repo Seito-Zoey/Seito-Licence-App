@@ -4,6 +4,7 @@ import '../../../shared/l10n/l10n_x.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../../../shared/widgets/header_actions.dart';
+import '../../../shared/widgets/common_app_bar.dart';
 import '../bloc/otp_login_state.dart';
 import 'otp_login_form.dart';
 
@@ -39,78 +40,82 @@ class OtpLoginView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: colors.background,
+      // 与其他页同一约定：navy 头部栏 + 白字标题 + 语言/主题切换
+      appBar: CommonAppBar(
+        title: context.l10n.appName,
+        showBack: false,
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: Insets.sm),
+            child: HeaderActions(),
+          ),
+        ],
+      ),
       body: SafeArea(
-        child: Stack(
-          children: [
-            // 横屏/矮屏时高度不够，卡片内容可滚动而不是溢出
-            LayoutBuilder(
-              builder: (context, constraints) => SingleChildScrollView(
+        // 横屏/矮屏时高度不够，卡片内容可滚动而不是溢出
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Center(
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 420),
-                      child: Card(
-                        margin: const EdgeInsets.all(Insets.xl),
-                        // 登录卡是页面主角，边框用交互描边档——深色下
-                        // 发丝线（divider）对比度低会显得"飘"
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(Radii.md),
-                          side: BorderSide(color: colors.border),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(Insets.xl),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(
-                                context.l10n.appName,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: colors.textPrimary,
-                                  fontSize: 32,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(height: Insets.sm),
-                              Text(
-                                context.l10n.otpLoginTitle,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: colors.textSecondary,
-                                  fontSize: 15,
-                                ),
-                              ),
-                              const SizedBox(height: Insets.xl),
-                              OtpLoginForm(
-                                state: state,
-                                errorText: errorText,
-                                onSendOtp: onSendOtp,
-                                onVerify: onVerify,
-                                onResend: onResend,
-                                onEditStaffCode: onEditStaffCode,
-                              ),
-                              const SizedBox(height: Insets.md),
-                              // TODO(microsoft-auth): 后端无 Entra 接口，入口暂时下线；
-                              // 恢复时取消注释（onUseMicrosoft 参数已保留）。
-                              // TextButton(
-                              //   onPressed: busy ? null : onUseMicrosoft,
-                              //   child: Text(context.l10n.loginUseMicrosoft),
-                              // ),
-                            ],
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: Card(
+                    margin: const EdgeInsets.all(Insets.xl),
+                    // 登录卡是页面主角，边框用交互描边档——深色下
+                    // 发丝线（divider）对比度低会显得"飘"
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(Radii.md),
+                      side: BorderSide(color: colors.border),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(Insets.xl),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            context.l10n.appName,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: colors.primary,
+                              fontSize: 32,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                        ),
+                          const SizedBox(height: Insets.sm),
+                          Text(
+                            context.l10n.otpLoginTitle,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: colors.textSecondary,
+                              fontSize: 15,
+                            ),
+                          ),
+                          const SizedBox(height: Insets.xl),
+                          OtpLoginForm(
+                            state: state,
+                            errorText: errorText,
+                            onSendOtp: onSendOtp,
+                            onVerify: onVerify,
+                            onResend: onResend,
+                            onEditStaffCode: onEditStaffCode,
+                          ),
+                          const SizedBox(height: Insets.md),
+                          // TODO(microsoft-auth): 后端无 Entra 接口，入口暂时下线；
+                          // 恢复时取消注释（onUseMicrosoft 参数已保留）。
+                          // TextButton(
+                          //   onPressed: busy ? null : onUseMicrosoft,
+                          //   child: Text(context.l10n.loginUseMicrosoft),
+                          // ),
+                        ],
                       ),
                     ),
                   ),
                 ),
               ),
             ),
-            // 必须放最后（z 顶）：Stack hit-test 从上往下命中即停，
-            // 放底下会被占满视口的 ScrollView 吃掉点击
-            const Positioned(top: 0, right: Insets.sm, child: HeaderActions()),
-          ],
+          ),
         ),
       ),
     );

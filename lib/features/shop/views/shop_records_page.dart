@@ -9,8 +9,7 @@ import '../bloc/shop_records_bloc.dart';
 import '../domain/entities/repair_record.dart';
 import '../domain/repositories/shop_repository.dart';
 import '../widgets/repair_record_list.dart';
-import '../../../shared/widgets/settings_menu_button.dart';
-import '../../../shared/widgets/app_back_button.dart';
+import '../../../shared/widgets/common_app_bar.dart';
 
 /// P11：店舖最近 10 条记录，顶部「現場(SR)/遙控(RM)」tab。
 class ShopRecordsPage extends StatelessWidget {
@@ -44,11 +43,7 @@ class _ShopRecordsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: Text(context.l10n.shopRecordsTitle),
-        actions: const [SettingsMenuButton()],
-      ),
+      appBar: CommonAppBar(title: context.l10n.shopRecordsTitle),
       body: SafeArea(
         child: BlocBuilder<ShopRecordsBloc, ShopRecordsState>(
           builder: (context, state) => switch (state) {

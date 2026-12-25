@@ -4,13 +4,12 @@ import 'package:intl/intl.dart';
 import '../../../shared/l10n/l10n_x.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
-import '../../../shared/widgets/app_back_button.dart';
-import '../../../shared/widgets/settings_menu_button.dart';
+import '../../../shared/widgets/common_app_bar.dart';
 import '../../repair/widgets/repair_labels.dart';
 import '../domain/entities/repair_sheet.dart';
 
-/// P26 维修单唯读详情：顶部 READ ONLY 蓝标，
-/// 版型沿用临时维修工作单（设备卡 + 5 问题栏 + 特别费用 + 签署资料）。
+/// P26 维修单唯读详情：顶部 READ ONLY 蓝标。
+/// 版型沿用临时维修工作单（设备 + 5 问题项 + 特别费用 + 签署资料）。
 class OrderSheetPage extends StatelessWidget {
   const OrderSheetPage({super.key, required this.sheet});
 
@@ -21,11 +20,7 @@ class OrderSheetPage extends StatelessWidget {
     final colors = context.appColors;
     final hm = DateFormat('HH:mm');
     return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: Text(context.l10n.ordersSheetTitle),
-        actions: const [SettingsMenuButton()],
-      ),
+      appBar: CommonAppBar(title: context.l10n.ordersSheetTitle),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(Insets.lg),

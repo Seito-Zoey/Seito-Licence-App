@@ -8,6 +8,7 @@ import '../../../shared/l10n/l10n_x.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../../../shared/widgets/account_actions.dart';
+import '../../../shared/widgets/common_app_bar.dart';
 import '../bloc/orders_cubit.dart';
 import '../domain/entities/repair_sheet.dart';
 import '../domain/repositories/orders_repository.dart';
@@ -34,8 +35,9 @@ class _OrdersView extends StatelessWidget {
     final colors = context.appColors;
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.ordersTitle),
+      appBar: CommonAppBar(
+        title: l10n.ordersTitle,
+        showBack: false,
         actions: const [
           Padding(
             padding: EdgeInsets.only(right: Insets.sm),

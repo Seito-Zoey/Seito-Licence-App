@@ -8,8 +8,7 @@ import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../bloc/record_detail_cubit.dart';
 import '../domain/repositories/shop_repository.dart';
-import '../../../shared/widgets/settings_menu_button.dart';
-import '../../../shared/widgets/app_back_button.dart';
+import '../../../shared/widgets/common_app_bar.dart';
 
 /// P09：硬件维修单唯读详情——單號/型號/SN + Problem/Problem set/
 /// Problem cause/Solution/Remark 五栏。
@@ -37,11 +36,7 @@ class _RecordDetailView extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: Text(context.l10n.shopRecordTitle),
-        actions: const [SettingsMenuButton()],
-      ),
+      appBar: CommonAppBar(title: context.l10n.shopRecordTitle),
       body: SafeArea(
         child: BlocBuilder<RecordDetailCubit, RecordDetailState>(
           builder: (context, state) => switch (state) {

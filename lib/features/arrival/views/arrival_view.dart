@@ -14,12 +14,11 @@ import '../bloc/arrival_event.dart';
 import '../bloc/arrival_state.dart';
 import '../bloc/geofence_cubit.dart';
 import '../bloc/geofence_state.dart';
-import '../../../shared/widgets/settings_menu_button.dart';
+import '../../../shared/widgets/common_app_bar.dart';
 import '../../../shared/widgets/active_jobs_dialog.dart';
 import '../../../shared/widgets/confirm_dialog_actions.dart';
 import '../domain/entities/device_position.dart';
 import '../domain/repositories/position_source.dart';
-import '../../../shared/widgets/app_back_button.dart';
 
 /// P06 到場確認（PRD 3.4）：地图 Pin + 定位点（无围栏圆圈）、
 /// 距离/警告状态条、底部「我已到場」——100m 外停用；
@@ -45,11 +44,7 @@ class ArrivalView extends StatelessWidget {
       builder: (context, arrival) {
         final job = arrival.job;
         return Scaffold(
-          appBar: AppBar(
-            leading: const AppBackButton(),
-            title: Text(context.l10n.arrivalTitle),
-            actions: const [SettingsMenuButton()],
-          ),
+          appBar: CommonAppBar(title: context.l10n.arrivalTitle),
           body: SafeArea(
             child: Column(
               children: [
@@ -100,12 +95,17 @@ class _MapArea extends StatelessWidget {
     return BlocBuilder<GeofenceCubit, GeofenceState>(
       builder: (context, geo) {
         final located = geo is GeofenceLocated ? geo : null;
+        final locale = Localizations.localeOf(context);
         return ShopMapView(
           region: job.region,
           shopLat: job.shopLat!,
           shopLng: job.shopLng!,
           shopName: job.shopName,
-          shopAddress: job.shopAddress,
+          shopAddress: job.shopAddressFor(
+            locale.languageCode,
+            countryCode: locale.countryCode,
+            scriptCode: locale.scriptCode,
+          ),
           userLat: located?.position.lat,
           userLng: located?.position.lng,
         );
@@ -177,7 +177,7 @@ class _FencePanel extends StatelessWidget {
                 ),
               ] else
                 // PRD 3.4：100 米范围外按钮为灰色停用状态，
-                // 原因由上方 _StatusLine 展示。
+                // 弹确认窗防误触（已到场状态由 _StatusLine 展示）
                 FilledButton(
                   onPressed:
                       busy || !canConfirm
@@ -371,14 +371,18 @@ class _StatusLine extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _line(
-              colors.textRegular,
+            // 距离做成 chip（同原型）：底色胶囊，比裸文字更醒目
+            _chip(
+              colors,
               context.l10n.arrivalDistance(distanceM.round()),
             ),
             if (lowAccuracy) ...[
               const SizedBox(height: Insets.xs),
               _line(colors.warning, context.l10n.arrivalLowAccuracy),
-            ] else if (!withinFence) ...[
+            ] else if (withinFence) ...[
+              const SizedBox(height: Insets.xs),
+              _line(colors.success, context.l10n.arrivalWithinFence),
+            ] else ...[
               const SizedBox(height: Insets.xs),
               _line(colors.danger, context.l10n.arrivalOutOfFence),
             ],
@@ -389,4 +393,30 @@ class _StatusLine extends StatelessWidget {
 
   Widget _line(Color color, String text) =>
       Text(text, style: TextStyle(color: color, fontSize: 14));
+
+  Widget _chip(AppThemeColors colors, String text) => Container(
+    padding: const EdgeInsets.symmetric(
+      horizontal: Insets.sm,
+      vertical: Insets.xs,
+    ),
+    decoration: BoxDecoration(
+      color: colors.infoSurface,
+      borderRadius: BorderRadius.circular(Radii.pill),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.near_me, size: 14, color: colors.info),
+        const SizedBox(width: Insets.xs),
+        Text(
+          text,
+          style: TextStyle(
+            color: colors.info,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    ),
+  );
 }

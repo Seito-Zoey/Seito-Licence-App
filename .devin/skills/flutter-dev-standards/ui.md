@@ -113,3 +113,35 @@ for (final action in WorkOrderStateMachine.actionsFrom(order.status))
 
 > 布局与尺寸规则（固定 vs 自适应、页面骨架、断点、安全区、双端）见
 > [layout.md](layout.md) §4.4–§4.13。
+
+### 4.x 图标与文字同行：一律垂直居中
+
+图标与文字放在同一 Row 时，必须保证**字形视觉中线对齐**，不能只依赖默认排版：
+
+`dart
+Row(
+  mainAxisSize: MainAxisSize.min,
+  crossAxisAlignment: CrossAxisAlignment.center, // 显式声明
+  children: [
+    Icon(Icons.near_me, size: 13, color: color),
+    const SizedBox(width: 2),
+    Text(label, style: TextStyle(fontSize: 11, height: 1.0, color: color)),
+  ],
+)
+`
+
+- Text 默认行高约 1.17：行框比字形大且字形不在行框正中，center 对齐的是行框而非
+  字形，小字号 + 图标场景会出现「图标居上」。修复手段是文字 height: 1.0 收紧行框。
+- 需要正常行距的多行文字不要加 height: 1.0；单行标签/徽章/状态行才用。
+- 优先复用 UnderlineTextField、StatPill、_CategoryBadge 这类已对齐的公共组件，
+  不要新写 InputDecorator.prefixIcon + isDense 的组合（它按 padding 区域居中，易错位）。
+
+### 4.y 头部栏一律用 CommonAppBar，不手抄 AppBar
+
+`lib/shared/widgets/common_app_bar.dart`（navy 底 + 白字，走 appBarTheme）：
+
+- 子页：`CommonAppBar(title: ...)` —— 默认 AppBackButton + ⚙ SettingsMenuButton
+- 根页/登录页：`CommonAppBar(title: ..., showBack: false, actions: [...])` ——
+  showBack:false 同时压掉 AppBar 自动推断返回（canPop 时也不冒箭头）
+- 需要额外动作（如 hardware_work_page「< 上一頁」）：传自定义 actions 列表，
+  SettingsMenuButton 仍收尾，不要绕过组件裸写 AppBar

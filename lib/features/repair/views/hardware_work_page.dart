@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -11,6 +12,7 @@ import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../../shop/domain/entities/hardware.dart';
+import '../../shop/domain/entities/part.dart';
 import '../../shop/domain/repositories/shop_repository.dart';
 import '../bloc/repair_draft_bloc.dart';
 import '../widgets/repair_labels.dart';
@@ -18,10 +20,11 @@ import '../bloc/repair_draft_event.dart';
 import '../bloc/repair_draft_state.dart';
 import '../domain/entities/draft_hardware.dart';
 import '../domain/entities/draft_photo.dart';
+import '../../../shared/widgets/common_app_bar.dart';
 import '../../../shared/widgets/settings_menu_button.dart';
 import '../../../shared/widgets/confirm_dialog_actions.dart';
-import '../../../shared/widgets/app_back_button.dart';
 import '../../../shared/widgets/dashed_border_card.dart';
+import '../../../shared/widgets/underline_text_field.dart';
 
 /// P15-19 单件硬件工作页：「相片 / 问题 / 借機記錄」3 tab +
 /// 底部「取消維修 / 維修完成」。
@@ -53,9 +56,8 @@ class HardwareWorkPage extends StatelessWidget {
           _ => null,
         };
         return Scaffold(
-          appBar: AppBar(
-            title: Text(context.l10n.repairHwWorkTitle),
-            leading: const AppBackButton(),
+          appBar: CommonAppBar(
+            title: context.l10n.repairHwWorkTitle,
             actions: [
               // PRD P15：標題右側「< 上一頁」返回键
               TextButton(
@@ -267,7 +269,7 @@ class _PhotoCard extends StatelessWidget {
   }
 
   /// P16：点「+」弹「新增相片」模态窗（只支援相片提示 +
-  /// 開相機拍攝/從相簿選擇/取消 三键）。
+  /// 開相機拍照 / 從相簿選取 / 取消 三键）。
   Future<void> _pickPhoto(BuildContext context, PhotoCategory category) async {
     final bloc = context.read<RepairDraftBloc>();
     final source = await showDialog<ImageSource>(
@@ -773,46 +775,146 @@ class _LendsTab extends StatelessWidget {
   Future<void> _pickPart(BuildContext context) async {
     final bloc = context.read<RepairDraftBloc>();
     final repo = context.read<ShopRepository>();
-    final parts = await repo.searchParts('');
-    if (!context.mounted) return;
     final part = await showModalBottomSheet<SelectedPart>(
       context: context,
-      builder: (sheetContext) {
-        final colors = sheetContext.appColors;
-        return SafeArea(
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(Insets.lg),
-                child: Text(
-                  sheetContext.l10n.repairPartsPickTitle,
-                  style: TextStyle(
-                    color: colors.textPrimary,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              for (final p in parts)
-                ListTile(
-                  title: Text('${p.partNo} ${p.nameZh} / ${p.nameEn}'),
-                  onTap: () => Navigator.of(sheetContext).pop(
-                    SelectedPart(
-                      partNo: p.partNo,
-                      nameZh: p.nameZh,
-                      nameEn: p.nameEn,
-                      qty: 1,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        );
-      },
+      isScrollControlled: true,
+      builder: (sheetContext) => _PartPickerSheet(repo: repo),
     );
     if (part != null) {
       bloc.add(RepairPartAdded(hardwareLocalId: hardware.localId, part: part));
     }
+  }
+}
+
+/// 選擇零件彈層：搜尋框 + 300ms 防抖走伺服器 `searchParts(kw)`
+/// （kw 命中零件編號/中文、英文名）——零件多時不再全量長滾動。
+class _PartPickerSheet extends StatefulWidget {
+  const _PartPickerSheet({required this.repo});
+
+  final ShopRepository repo;
+
+  @override
+  State<_PartPickerSheet> createState() => _PartPickerSheetState();
+}
+
+class _PartPickerSheetState extends State<_PartPickerSheet> {
+  final _ctrl = TextEditingController();
+  Timer? _debounce;
+  List<Part>? _parts;
+  bool _loading = false;
+  int _seq = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _search('');
+  }
+
+  void _onChanged(String q) {
+    _debounce?.cancel();
+    _debounce = Timer(
+      const Duration(milliseconds: 300),
+      () => _search(q.trim()),
+    );
+  }
+
+  Future<void> _search(String q) async {
+    final seq = ++_seq;
+    setState(() => _loading = true);
+    List<Part> parts;
+    try {
+      parts = await widget.repo.searchParts(q);
+    } on Object {
+      parts = const [];
+    }
+    if (seq != _seq || !mounted) return;
+    setState(() {
+      _parts = parts;
+      _loading = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final parts = _parts;
+    return Padding(
+      // 鍵盤彈起時讓出底部空間
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: SafeArea(
+        child: SizedBox(
+          height: MediaQuery.sizeOf(context).height * 0.7,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(Insets.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.l10n.repairPartsPickTitle,
+                      style: TextStyle(
+                        color: colors.textPrimary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: Insets.sm),
+                    // 公共输入框：图标与文字垂直居中对齐（同 P10 搜索页）
+                    UnderlineTextField(
+                      icon: Icons.search,
+                      controller: _ctrl,
+                      autofocus: true,
+                      hintText: context.l10n.shopPartsHint,
+                      onChanged: _onChanged,
+                    ),
+                  ],
+                ),
+              ),
+              if (_loading) const LinearProgressIndicator(minHeight: 2),
+              Expanded(
+                child: parts == null
+                    ? const Center(child: CircularProgressIndicator())
+                    : parts.isEmpty
+                    ? Center(
+                        child: Text(
+                          context.l10n.shopPartsEmpty,
+                          style: TextStyle(color: colors.textSecondary),
+                        ),
+                      )
+                    : ListView.builder(
+                        itemCount: parts.length,
+                        itemBuilder: (context, i) {
+                          final p = parts[i];
+                          return ListTile(
+                            title: Text(
+                              '${p.partNo} ${p.nameZh} / ${p.nameEn}',
+                            ),
+                            onTap: () => Navigator.of(context).pop(
+                              SelectedPart(
+                                partNo: p.partNo,
+                                nameZh: p.nameZh,
+                                nameEn: p.nameEn,
+                                qty: 1,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

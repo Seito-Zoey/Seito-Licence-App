@@ -18,8 +18,7 @@ import '../domain/entities/hardware.dart';
 import '../domain/repositories/shop_repository.dart';
 import '../widgets/hardware_context_line.dart';
 import '../widgets/repair_record_list.dart';
-import '../../../shared/widgets/settings_menu_button.dart';
-import '../../../shared/widgets/app_back_button.dart';
+import '../../../shared/widgets/common_app_bar.dart';
 
 /// P08：相机扫码或手动输 SN → 最近 5 条维修记录。
 /// `hardware`：P07 硬件卡片点入时传该设备——变记录页形态
@@ -109,15 +108,11 @@ class _SnSearchViewState extends State<_SnSearchView> {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
+      appBar: CommonAppBar(
         // 硬件卡进入 = 记录页语义；SN 入口进入 = 扫码查询语义
-        title: Text(
-          widget.hardware == null
-              ? context.l10n.shopSnTitle
-              : context.l10n.shopRecordsTitle,
-        ),
-        actions: const [SettingsMenuButton()],
+        title: widget.hardware == null
+            ? context.l10n.shopSnTitle
+            : context.l10n.shopRecordsTitle,
       ),
       body: SafeArea(
         child: LayoutBuilder(

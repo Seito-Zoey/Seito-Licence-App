@@ -15,8 +15,7 @@ import '../../today_jobs/domain/entities/job.dart';
 import '../bloc/delivery_bloc.dart';
 import '../domain/entities/delivery_info.dart';
 import '../domain/repositories/delivery_repository.dart';
-import '../../../shared/widgets/settings_menu_button.dart';
-import '../../../shared/widgets/app_back_button.dart';
+import '../../../shared/widgets/common_app_bar.dart';
 import '../../../shared/widgets/bottom_action_bar.dart';
 
 /// P22-24 發送維修單：JPG 预览 + 时效 QR（倒计时/重签）+
@@ -69,11 +68,7 @@ class _DeliveryViewState extends State<_DeliveryView> {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: Text(context.l10n.dlvTitle),
-        actions: const [SettingsMenuButton()],
-      ),
+      appBar: CommonAppBar(title: context.l10n.dlvTitle),
       body: SafeArea(
         child: BlocBuilder<DeliveryBloc, DeliveryState>(
           builder: (context, state) {

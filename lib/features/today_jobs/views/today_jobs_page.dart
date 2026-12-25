@@ -12,6 +12,7 @@ import '../../notifications/bloc/notifications_cubit.dart';
 import '../../../shared/theme/app_theme_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../../../shared/widgets/account_actions.dart';
+import '../../../shared/widgets/common_app_bar.dart';
 import '../bloc/today_jobs_bloc.dart';
 import '../bloc/today_jobs_event.dart';
 import '../bloc/today_jobs_state.dart';
@@ -62,10 +63,11 @@ class _TodayJobsPageState extends State<TodayJobsPage> {
 
   @override
   Widget build(BuildContext context) {
-    // 头部栏挂在页面层：加载失败/加载中只是 body 内容，不能整屏盖掉 AppBar
+    // 头部栏挂在页面层：加载失败/加载中只占 body 内容，不能整屏盖掉 AppBar
     return Scaffold(
-      appBar: AppBar(
-        title: Text(context.l10n.appName),
+      appBar: CommonAppBar(
+        title: context.l10n.appName,
+        showBack: false,
         actions: const [
           Padding(
             padding: EdgeInsets.only(right: Insets.sm),

@@ -16,9 +16,8 @@ import '../../today_jobs/domain/entities/job.dart';
 import '../bloc/repair_draft_bloc.dart';
 import '../bloc/repair_draft_event.dart';
 import '../bloc/repair_draft_state.dart';
-import '../../../shared/widgets/settings_menu_button.dart';
+import '../../../shared/widgets/common_app_bar.dart';
 import '../../../shared/widgets/confirm_dialog_actions.dart';
-import '../../../shared/widgets/app_back_button.dart';
 
 /// P13 新增维修硬件：拍/选 Barcode 照片 → 识别 SN →
 /// 查店舖硬件带出型号/归属 →「記錄到硬件清單」（默认紅色「未完」）。
@@ -86,7 +85,7 @@ class _AddHardwarePageState extends State<AddHardwarePage> {
     );
   }
 
-  /// 用 SN 反查店舖登记硬件，带出型号/名称/归属。失败静默（不阻塞录入）。
+  /// 以 SN 反查店舖登记硬件，带出型号/名称/归属。失败静默（不阻塞录入）。
   Future<void> _lookup(String sn) async {
     final List<ShopHardware> list;
     try {
@@ -170,11 +169,7 @@ class _AddHardwarePageState extends State<AddHardwarePage> {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: Text(context.l10n.repairAddHwTitle),
-        actions: const [SettingsMenuButton()],
-      ),
+      appBar: CommonAppBar(title: context.l10n.repairAddHwTitle),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(Insets.lg),

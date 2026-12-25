@@ -13,9 +13,8 @@ import '../../repair/domain/entities/draft_hardware.dart';
 import '../../repair/domain/entities/repair_draft.dart';
 import '../../repair/widgets/repair_labels.dart';
 import '../../today_jobs/domain/entities/job.dart';
-import '../../../shared/widgets/settings_menu_button.dart';
+import '../../../shared/widgets/common_app_bar.dart';
 import '../../../shared/widgets/bottom_action_bar.dart';
-import '../../../shared/widgets/app_back_button.dart';
 
 /// P20 臨時維修單預覽：整单 READ ONLY 渲染
 /// （硬件/相片/問題/零件/費用/簽署人），確認後「前往簽署」。
@@ -28,11 +27,7 @@ class PreviewPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: Text(context.l10n.signPreviewTitle),
-        actions: const [SettingsMenuButton()],
-      ),
+      appBar: CommonAppBar(title: context.l10n.signPreviewTitle),
       body: SafeArea(
         child: BlocBuilder<RepairDraftBloc, RepairDraftState>(
           builder: (context, state) {
